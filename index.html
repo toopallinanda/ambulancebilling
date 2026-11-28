@@ -1,484 +1,906 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f3b57"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<title>Tirupati Ambulance (SVIMS Unit) Billing</title>
-<style>
-:root{--ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#fff;--line:#dbe4f0;--ok:#1b9a6c;--r:14px;--sh:0 4px 18px rgba(31,59,87,.08)}
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#e8f0fd 0,#f6f9fe 260px,var(--bg) 100%);color:var(--ink);min-height:100vh}
-header{background:linear-gradient(120deg,#1f3b57,#2f6fed);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(31,59,87,.25)}
-header h1{font-size:18px;margin:0;letter-spacing:.2px}header a{color:#fff;font-size:13px}
-header button,header select{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:999px;cursor:pointer;font-size:13px}
-header select option{color:#1f3b57}
-nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px 0;max-width:1250px;margin:auto}
-nav button{border:0;background:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(31,59,87,.1)}
-nav button:hover{background:#e3ecfc}nav button.on{background:var(--brand);color:#fff}
-main{padding:14px;max-width:1250px;margin:auto}
-.tab{display:none;background:var(--card);padding:18px;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}.tab.on{display:block}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-label{display:block;font-size:12px;font-weight:600;margin-bottom:3px;color:#47607b}
-input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fbfcff;color:var(--ink);transition:border .15s,box-shadow .15s}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,111,237,.18);background:#fff}
-input[readonly]{background:#eef2f8}
-h3{margin:0 0 10px;font-size:15px;color:var(--ink)}
-.card{border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px;background:#fff;box-shadow:0 2px 8px rgba(31,59,87,.05)}
-button.b{background:var(--brand);color:#fff;border:0;padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:600;margin:4px 6px 4px 0;transition:transform .1s,box-shadow .15s;box-shadow:0 2px 6px rgba(47,111,237,.25)}
-button.b:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(47,111,237,.3)}
-button.r{background:var(--red);box-shadow:0 2px 6px rgba(229,72,77,.25)}button.s{padding:5px 10px;font-size:12px;margin:2px}
-table{border-collapse:separate;border-spacing:0;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line)}th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-bottom:0}
-.wrap{overflow-x:auto}.box{background:#f4f8ff;border:1px solid var(--line);padding:12px;border-radius:12px;margin:10px 0}
-.tot{font-size:15px}.tot b{color:var(--red)}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
-.kpi div{background:linear-gradient(135deg,#f4f8ff,#fff);border:1px solid var(--line);border-radius:var(--r);padding:12px}.kpi b{display:block;font-size:21px;color:var(--brand)}
-.pay{display:grid;grid-template-columns:1.2fr 1fr 1.5fr auto;gap:8px;margin-bottom:6px}
-#msg{font-size:12px;opacity:.9}
-#login{position:fixed;inset:0;background:linear-gradient(135deg,#1f3b57,#2f6fed);display:flex;align-items:center;justify-content:center;z-index:99}#login div{background:#fff;padding:26px;border-radius:18px;width:min(350px,90vw);box-shadow:0 12px 40px rgba(0,0,0,.25)}#login h2{margin:0 0 14px;font-size:18px}#le{color:var(--red);min-height:18px;font-size:13px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.tile{background:linear-gradient(160deg,#fff,#f0f5fd);border:1px solid var(--line);border-radius:18px;padding:24px 14px;cursor:pointer;text-align:center;font:inherit;color:var(--ink);box-shadow:var(--sh);transition:transform .12s}
-.tile:hover{transform:translateY(-3px);background:#fff;border-color:var(--brand)}.tile span{display:block;font-size:36px}.tile b{display:block;font-size:17px;margin:6px 0 2px}.tile small{opacity:.75}
-.bk{display:grid;grid-template-columns:3fr 1fr;gap:18px;align-items:start}.side{position:sticky;top:12px}
-.pbox{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 10px;margin-bottom:10px;cursor:pointer;text-align:center;transition:border-color .12s,background .12s;user-select:none}
-.pbox:hover{border-color:var(--brand);background:#f4f8ff}.pbox small{display:block;font-size:13px;font-weight:700;color:#47607b;text-transform:uppercase;letter-spacing:.5px}
-.pbox .big{display:block;font-size:30px;font-weight:800;color:var(--ink);margin-top:2px}
-.pbox.sel{border-color:var(--red);background:#fff5f5}.pbox.sel .big{color:var(--red)}
-.pbox.sm{padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border-radius:12px}.pbox.sm small{font-size:11px}.pbox.sm .big{font-size:15px;margin:0}
-.trip{background:#f4f8ff;border-radius:12px;padding:10px;margin:0 0 10px;font-size:13px}
-@media(max-width:900px){.bk{grid-template-columns:1fr}.side{position:static}}
-@media(max-width:600px){input,select,textarea{font-size:16px}.pay{grid-template-columns:1fr 1fr}.kpi{grid-template-columns:1fr 1fr}}
-</style></head><body>
-<div id="login"><div><h2>Tirupati Ambulance (SVIMS Unit)<br>Staff sign in</h2><form id="lf" onsubmit="doLogin();return false"><label>Username</label><input id="lu" name="username" autocomplete="username" autocapitalize="none"><label style="margin-top:8px">Password</label><input id="lp" name="password" type="password" autocomplete="current-password"><p id="le"></p><button class="b r" type="submit" style="width:100%">Sign in</button><p id="sto" style="font-size:11px;opacity:.7;margin:10px 0 0"></p></form></div></div>
-<header><h1 style="cursor:pointer" title="Home" onclick="show(9)">TIRUPATI AMBULANCE (SVIMS UNIT) · Billing</h1>
-<div><select id="paper" style="width:auto;padding:4px"><option value="a4">Paper: A4</option><option value="thermal">Paper: 3-inch thermal</option></select> <button id="rp" style="display:none" onclick="if(LASTPRINT)openPrint(LASTPRINT[0],LASTPRINT[1])">Print again</button> <b id="who"></b> <button onclick="logout()">Log out</button> <span id="msg">Ready</span> <a id="sh1" target="_blank" href="https://docs.google.com/spreadsheets/d/1EFmRYk7dq7t3tWWQyPgw9n0gMot7Iar9_W4JBhX2pNg/edit">Open Google Sheet</a> <button onclick="pull()">Refresh Cloud</button></div></header>
-<nav id="nav"></nav>
-<main>
-<section class="tab on" id="t0"><div class="bk"><div>
-<div id="nextEst" class="box" style="display:none"></div>
-<p><b>Step 1 · Booking.</b> Enter the route first, then the patient details. Save the booking, then use the Print buttons when you need a paper copy. Nothing prints automatically.</p>
-<div class="card"><h3>1 · Trip route</h3><div class="g"><div><label>Pickup</label><input id="pickup"></div><div><label>Drop</label><input id="drop"></div><div><label>Estimated round-trip KM</label><input type="number" id="distance" step="1" min="0" value="0"></div><div><label>Service</label><select id="service"></select></div><div><label>Vehicle</label><select id="vehicle"></select></div></div></div>
-<div class="card"><h3>2 · Patient / customer</h3><div class="g"><div><label>Date</label><input type="date" id="date"></div><div><label>Bill / Serial No.</label><input id="serial" readonly></div><div><label>Mobile number * (10 digits)</label><input id="phone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile" autocomplete="off"></div><div><label>Patient / Customer *</label><input id="customer"></div><div id="profBox" class="box" style="display:none;grid-column:1/-1"></div><div><label>Institution</label><select id="institution"></select></div><div><label>Hospital ID / Patient ID No.</label><input id="caseNo"></div></div></div>
-<div class="card"><h3>3 · Crew</h3><div class="g"><div><label>Driver name</label><input id="driver"></div><div><label>Driver type</label><select id="driverType"><option>Salary Driver</option><option>Acting Driver</option></select></div><div><label>Technician</label><input id="technicianName"></div><div><label>Bill entered by</label><input id="billEnteredBy" readonly placeholder="Set automatically"></div></div></div>
-<div class="card"><h3>Advance taken at booking</h3><div id="advRows"></div><button class="b s" onclick="addPay('adv')">+ Advance</button><button class="b s r" onclick="fullAdv()">Collect full estimate</button></div>
-<div class="card"><h3>Additional charges (billed to the customer)</h3><div id="chRows"></div><button class="b s" onclick="addCharge()">+ Add charge</button></div>
-<div class="box tot" id="sum"></div><div id="estNotes"></div>
-<button class="b r" onclick="printDoc('save')">Save Booking</button>
-<button class="b" onclick="printDoc('req')">Print Request Form</button>
-<button class="b" onclick="printDoc('est')">Print Estimate</button>
-<button class="b" onclick="newTrip()">New booking</button>
-</div><aside class="side"><h3>Estimated trip details</h3><div id="est"></div></aside></div>
-</section>
-<section class="tab" id="tc"><div id="closedBar" class="box" style="display:none"></div><div id="plist"><p><b>Step 2 · Pending trips.</b> Booked trips waiting for payment. Click Payment when the trip is finished; closed trips move to Trip History.</p><input id="pq" placeholder="Search pending trips…"><div class="wrap" id="pend"></div></div>
-<div id="cform" style="display:none"><button class="b s" onclick="showClose(false)">← Back to pending trips</button>
-<div class="g"><div><label>Final round-trip KM (whole number)</label><input type="number" id="finalKm" step="1" min="0"></div>
-<div><label>Waiting hours (first 2 free)</label><input type="number" id="waitingHours" step="0.5" min="0" value="0"></div>
-<div><label>Discount / round-off (₹)</label><input type="number" id="discount" min="0" value="0"></div>
-<div><label>Bill closed by</label><input id="billClosedBy" readonly placeholder="Set automatically"></div></div><div class="box" id="tinfo"></div>
-<h3>Additional charges (final)</h3><div id="chRows2"></div><button class="b s" onclick="addCharge()">+ Add charge</button>
-<h3>Balance settlements</h3><div id="balRows"></div><button class="b s" onclick="addPay('bal')">+ Balance payment</button>
-<div class="box tot" id="sum2"></div>
-<button class="b" onclick="savePay()">Save payment (keep trip pending)</button><button class="b" onclick="if(editing){readForm();openPrint(cur,'rcp')}">Print payment receipt</button><button class="b r" onclick="closeBill()">Close Trip &amp; Generate Bill</button>
-<p>The GST invoice and trip closing are allowed only when the balance due is ₹0. Otherwise the trip stays in Pending Trips.</p>
-<p>Fuel and other internal expenses are added afterwards in Step 3 · Accounts.</p></div></section>
-<section class="tab" id="t1"><input id="q" placeholder="Search finished trips…"><div class="wrap" id="reg"></div></section>
-<section class="tab" id="t2"><div class="kpi" id="kpi"></div>
-<p><a target="_blank" href="https://docs.google.com/spreadsheets/d/1EFmRYk7dq7t3tWWQyPgw9n0gMot7Iar9_W4JBhX2pNg/edit">Open Google Sheet</a> · Internal expenses are never added to patient bills.</p>
-<h3>Expense vouchers</h3><div class="g">
-<div><label>Voucher no. *</label><input id="vNo"></div><div><label>Date *</label><input type="date" id="vDate"></div>
-<div><label>Category</label><select id="vCat" onchange="vToggle()"><option>Petrol / Fuel</option><option>Driver payment</option><option>Acting driver</option><option>Technician</option><option>Reference / Commission</option><option>Other</option></select></div>
-<div><label>Amount (₹) *</label><input type="number" id="vAmt" min="0"></div><div><label>Paid to / narration</label><input id="vNote"></div><div><label>Trip no. (optional)</label><input id="vTrip" placeholder="SVIMS/NOV/01"></div><div><label>Vehicle (required for fuel)</label><select id="vVeh"></select></div><div class="fuelF"><label>Odometer reading (km) *</label><input type="number" id="vOdo" min="0"></div><div class="fuelF"><label>Fuel quantity (litres) *</label><input type="number" id="vLit" min="0" step="0.01"></div><div class="fuelF"><label>Full tank fill?</label><select id="vFull"><option>Yes</option><option>No</option></select></div></div>
-<button class="b" onclick="addVoucher()">Add voucher</button> <span>The next voucher number is filled in for continuous entry.</span>
-<h3>Vouchers</h3><input id="vq" placeholder="Search vouchers (number, category, narration, trip)…"><div class="wrap" id="vList"></div>
-<h3>Daily collections &amp; net profit</h3><div class="wrap" id="ledger"></div></section>
-<section class="tab" id="t3"><div class="wrap" id="inst"></div></section>
-<section class="tab" id="t4"><div class="wrap" id="tariff"></div></section>
-<section class="tab" id="t5"><button class="b" onclick="exportJ()">Export JSON</button><button class="b" onclick="importJ()">Import JSON (from box)</button>
-<input type="file" id="jf" accept=".json" style="width:auto"><textarea id="jbox" rows="12" placeholder="Backup JSON appears here. Paste JSON and click Import to restore."></textarea>
-<h3>Import old trips (CSV or Excel)</h3><input type="file" id="impf" accept=".csv,.xlsx,.xls" style="width:auto"><div id="imp"></div></section>
-<section class="tab" id="td"><div class="g"><div><label>From</label><input type="date" id="df"></div><div><label>To</label><input type="date" id="dt"></div></div><div id="dash"></div></section>
-<section class="tab" id="ts"><div id="settings"></div></section>
-<section class="tab" id="th"><div class="g"><div><label>Quick search: mobile, name or bill no.</label><input id="hq" placeholder="Type at least 3 characters"></div></div><div class="wrap" id="hres"></div><div id="home"></div></section>
-<section class="tab" id="tr"><div class="g"><div><label>Report</label><select id="rk"><option value="gst">GST monthly register</option><option value="cash">Daily cash closing</option><option value="veh">Vehicle report (income, expenses, fuel &amp; KMPL)</option><option value="drv">Driver report</option><option value="pay">Payments register</option></select></div><div><label>From</label><input type="date" id="rf"></div><div><label>To</label><input type="date" id="rt"></div></div>
-<button class="b" onclick="renderRpt()">Show report</button><button class="b" onclick="loadRange()">Load these dates from the Sheet</button><button class="b" onclick="dlCsv()">Download CSV</button>
-<p>Only recent months are loaded by default. For older dates, click "Load these dates from the Sheet", then "Show report".</p><div id="rout"></div><textarea id="rcsv" rows="5" placeholder="CSV text appears here, copy it into Excel if the download is blocked"></textarea></section>
-<section class="tab" id="tb"><p><b>Driver batta and meal allowance calculator</b></p><div class="g"><div><label>Trip no. (optional, fills KM and driver)</label><input id="bTrip" placeholder="SVIMS/NOV/01"></div><div><label>Driver / staff name</label><input id="bName"></div><div><label>Duty type</label><select id="bDuty"></select></div><div><label>Total round-trip KM</label><input type="number" id="bKm" min="0" step="1"></div></div>
-<p>Meals taken (counted only when the trip is more than 150 KM):<br><label style="display:inline;margin-right:14px"><input type="checkbox" id="bB" style="width:auto"> Breakfast</label><label style="display:inline;margin-right:14px"><input type="checkbox" id="bL" style="width:auto"> Lunch</label><label style="display:inline"><input type="checkbox" id="bD" style="width:auto"> Dinner</label></p>
-<div class="box tot" id="bOut"></div><button class="b" onclick="printBatta()">Print batta slip</button></section>
-</main>
-<script>
-const WEB_APP_URL="https://script.google.com/macros/s/AKfycbyXrL5GKAWUCokihxd1pSTxHw0pmxh9DVBZrskMXru5NC0Zwl2Sep95S_zSDeHcCREh/exec";
-const COLS=["serial","date","customer","phone","institution","caseNo","service","vehicle","driver","actingDriver","technicianName","technicianAmount","actDriverAmount","pickup","drop","distance","basic","waitingCharges","freezerOption","freezer","medicalSale","other","total","advance","balance","received","due","status","petrolExpense","otherExpense","referenceAmount","referenceName","referenceContact","billEnteredBy","billClosedBy"];
-let RATES={ACLS:[99,32.5,800],BLS:[40,24,350],PTAS:[35,17,150],MV:[30,16,100],BCI:[0,0,0]};
-let FRZ={base:1500,per:13},MP={free:200,rate:16},RESETAT=0,RS=0,SEEDED=[],SEEDCHG=false,CLEAN={death:600,mlc:1500};
-let BAT=[{k:"NONE",n:"None / In-House Driver",base:0,limit:0,rate:0},{k:"LOCAL_DROP",n:"Local Drop",base:350,limit:60,rate:0},{k:"DAY_EECO_OMNI",n:"Duty - Day - EECO / OMNI",base:600,limit:200,rate:3},{k:"DAY_TEMPO",n:"Duty - Day - TEMPO [5 yrs exp]",base:700,limit:200,rate:3.5},{k:"NIGHT_EECO_OMNI",n:"Duty - Night - EECO / OMNI",base:600,limit:200,rate:3},{k:"NIGHT_TEMPO",n:"Duty - Night - TEMPO [5 yrs exp]",base:700,limit:200,rate:3.5},{k:"MAHAPRASTHNAM",n:"Mahaprasthnam Duty",base:600,limit:200,rate:2.5}],MEAL={b:50,l:80,d:50,after:150};let LOGO="";let INST=["SVIMS","PADMAVATHI","MORTUARY","EMERGENCY"];
-let VEH=["T/ AP 39 WF 6012","T/ AP 39 TP 5374","E/ AP 39 WJ 9780","E/ AP 39 WJ 3240","E/ AP 39 WJ 9776","E/ AP 39 WJ 9778","E/ KA 05 AK 3523","O/ AP 39 TD 7834","O/ AP 16 TG 9553","O/ AP 39 JJ 1917","O/ AP 07 TE 1614"];
-const SERV=["ACLS","BLS","PTAS","MV","BCI","Mahaprasthanam"];
-const MODES=["Cash","UPI","Bank Transfer","Card","Cheque"];
-const CATS=["Medicals","Freezer","Others","Cleaning Charges / Blood Stains Removal","Paramedic Charges"],frzAuto=d=>d>0?FRZ.base+Math.max(0,d-20)*FRZ.per:0,clean=v=>String(v==null?"":v).replace(/[|;=:]/g," ").trim(),PAYS=t=>[].concat((t.advRows||[]).map(x=>["A",x]),(t.balRows||[]).map(x=>["B",x])).filter(p=>n(p[1].amt)).map(p=>p[0]+"="+clean(p[1].mode)+"="+n(p[1].amt)+"="+clean(p[1].ref)+"="+clean(p[1].date||t.date)+"="+clean(p[1].by)).join(";");
-const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
-const FIELDS=["date","customer","phone","institution","caseNo","service","vehicle","driver","driverType","technicianName","pickup","drop","distance","waitingHours","discount","billEnteredBy","billClosedBy"];
-const $=id=>document.getElementById(id),n=v=>Math.max(0,parseFloat(v)||0),inr=v=>"₹"+(+v).toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2});
-const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let expenses=[],trips=[],cur={advRows:[],balRows:[]},editing=null;
-const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
-function store(){try{localStorage.setItem("svims_trips",JSON.stringify(trips))}catch(e){}}
-function msg(t){$("msg").textContent=t}
-/* ---------- serial ---------- */
-function nextSerial(date){const p="SVIMS/"+MON[(+date.slice(5,7))-1]+"/";let m=0;
- trips.forEach(t=>{if(String(t.serial).startsWith(p))m=Math.max(m,parseInt(String(t.serial).slice(p.length))||0)});
- return p+String(m+1).padStart(2,"0")}
-/* ---------- calculation ---------- */
-function calc(t){const d=Math.floor(n(t.distance)),sv=t.service,r={lump:0,extraKm:0,extraAmt:0,waitAmt:0,frz:0,free:0};
- if(sv==="Mahaprasthanam"){r.free=Math.min(d,MP.free);r.extraKm=Math.max(0,d-MP.free);r.extraAmt=r.extraKm*MP.rate}
- else if(RATES[sv]&&d>0){const [a,b,w]=RATES[sv];r.lump=a*20;r.extraKm=Math.max(0,d-20);r.extraAmt=r.extraKm*b;r.waitAmt=Math.max(0,n(t.waitingHours)-2)*w}
- r.chg=(t.charges||[]).reduce((s,c)=>s+n(c.amt),0);
- r.basic=r.lump+r.extraAmt;
- r.sub=r.basic+r.waitAmt+r.chg;if(n(t.legacy)>0){r.basic=n(t.legacy);r.sub=n(t.legacy)}
- r.net=Math.max(0,r.sub-n(t.discount));
- r.adv=(t.advRows||[]).reduce((s,x)=>s+n(x.amt),0);r.bal=(t.balRows||[]).reduce((s,x)=>s+n(x.amt),0);
- r.rec=r.adv+r.bal;r.due=Math.max(0,r.net-r.rec);if(t.cancelled){r.sub=0;r.net=0;r.due=0}return r}
-/* ---------- form ---------- */
-function readForm(){FIELDS.forEach(f=>cur[f]=$(f).value);cur.serial=$("serial").value;return cur}
-function fillForm(){["institution","vehicle"].forEach(f=>{const v=cur[f];if(v&&![...$(f).options].some(o=>o.value===v))$(f).add(new Option(v,v))});FIELDS.forEach(f=>{$(f).value=cur[f]!=null?cur[f]:""});$("serial").value=cur.serial||"";payRows();renderCharges();lookup();upd()}
-function payRows(){["adv","bal"].forEach(k=>{const a=cur[k+"Rows"];$(k+"Rows").innerHTML=a.map((x,i)=>`<div class="pay"><select data-k="${k}" data-i="${i}" data-f="mode">${MODES.map(m=>`<option ${m===x.mode?"selected":""}>${m}</option>`).join("")}</select><input type="number" min="0" placeholder="Amount" data-k="${k}" data-i="${i}" data-f="amt" value="${esc(x.amt)}"><input placeholder="Ref" data-k="${k}" data-i="${i}" data-f="ref" value="${esc(x.ref)}"><button class="b s r" onclick="delPay('${k}',${i})">✕</button></div>`).join("")})}
-function addPay(k){cur[k+"Rows"].push({mode:"Cash",amt:"",ref:"",date:today(),by:USER?USER.name:""});payRows()}
-function delPay(k,i){cur[k+"Rows"].splice(i,1);payRows();upd()}
-function upd(){readForm();(cur.charges||[]).forEach(c=>{if(c.cat==="Freezer"&&c.auto)c.amt=frzAuto(Math.floor(n(cur.distance)))});syncCh();const r=calc(cur);
- const H=`First 20 KM: <b>${inr(r.lump)}</b> · Above: ${r.extraKm} KM = ${inr(r.extraAmt)} · Waiting: ${inr(r.waitAmt)} · Extra charges: ${inr(r.chg)}<br>Subtotal ${inr(r.sub)} · Discount −${inr(n(cur.discount))} · Net total <b>${inr(r.net)}</b> (GST 0%) · Received ${inr(r.rec)} · Balance due <b>${inr(r.due)}</b><br>100% of the estimate must be paid before dispatch: <b>${inr(r.net)}</b> · still to collect: <b>${inr(Math.max(0,r.net-r.rec))}</b>`;$("sum").innerHTML=H;$("sum2").innerHTML=H;{const eb=estBoxes(),en=estNotes();if(eb!==EST_LAST){EST_LAST=eb;$("est").innerHTML=eb}if(en!==NOTE_LAST){NOTE_LAST=en;$("estNotes").innerHTML=en}}if(document.activeElement.id!=="finalKm")$("finalKm").value=cur.distance||"";$("tinfo").innerHTML=`${esc(cur.serial)} · ${esc(cur.customer)} · ${esc(cur.phone)} · ${esc(cur.service)} · ${esc(cur.vehicle)}<br>${esc(cur.pickup)} → ${esc(cur.drop)} · Stage: ${cur.closed?"Closed":"Booked"}`}
-function goBooking(){if(editing)newTrip();else show(0)}
-function newTrip(stay){cur={closed:false,advRows:[],balRows:[],charges:[],date:today(),service:"ACLS",institution:INST[0],vehicle:VEH[0],driverType:"Salary Driver",distance:0,waitingHours:0,discount:0};editing=null;cur.serial=nextSerial(cur.date);fillForm();if(!stay)show(0)}
-/* ---------- row <-> trip ---------- */
-function toRow(t){const r=calc(t),o=Object.assign({},t);
- o.basic=r.basic;o.waitingCharges=r.waitAmt;o.total=r.net;o.advance=r.adv;o.balance=r.bal;o.received=r.rec;o.due=r.due;
- o.status=t.cancelled?"Cancelled":t.closed?"Paid":(r.rec>0?"Part-paid":"Booked");
- const ch=t.charges||[],sc=k=>ch.filter(c=>c.cat===k).reduce((q,c)=>q+n(c.amt),0),ot={OT:sc("Others"),CL:sc(CATS[3]),PM:sc("Paramedic Charges")};
- o.freezer=sc("Freezer");o.freezerOption=o.freezer>0?"Yes":"No";o.medicalSale=sc("Medicals");
- o.driver=t.driverType==="Acting Driver"?"":(t.driver||"");o.actingDriver=t.driverType==="Acting Driver"?(t.driver||""):"";
- o.other=String(ot.OT+ot.CL+ot.PM)+(n(t.discount)>0?" | Discount: "+n(t.discount):"")+(n(t.waitingHours)?" | W:"+n(t.waitingHours):"")+(ot.OT+ot.CL+ot.PM?" | C:"+Object.keys(ot).filter(k=>ot[k]).map(k=>k+"="+ot[k]).join(";"):"")+(ot.OT&&ch.some(c=>c.cat==="Others"&&c.note)?" | N:"+clean(ch.filter(c=>c.cat==="Others"&&c.note).map(c=>c.note).join(" / ")):"")+(PAYS(t)?" | P:"+PAYS(t):"")+(t.cancelled?" | X:"+clean(t.cancelReason):"")+(n(t.legacy)>0?" | L:"+n(t.legacy):"")+(t.reqPrinted||t.estPrinted?" | F:"+(t.reqPrinted?"R":"")+(t.estPrinted?"E":""):"")+(t.dispatched?" | D:"+clean(t.dispatched):"");
- const out={};COLS.forEach(c=>out[c]=o[c]==null?"":o[c]);return out}
-function fromRow(x){const t=Object.assign({},x),s=String(x.other==null?"":x.other),m=re=>{const q=s.match(re);return q?q[1]:0};
- {const ch=[],fz=n(x.freezer)+n(m(/FR:([\d.]+)/)),cm=s.match(/C:([A-Z=\d.;]+)/);if(fz)ch.push({cat:"Freezer",amt:fz,auto:false});if(n(x.medicalSale))ch.push({cat:"Medicals",amt:n(x.medicalSale),auto:false});
- if(cm)cm[1].split(";").forEach(q=>{const k=q.split("="),c={OT:"Others",CL:CATS[3],PM:"Paramedic Charges"}[k[0]];if(c&&n(k[1]))ch.push({cat:c,amt:n(k[1]),auto:false})});else if(parseFloat(s)>0)ch.push({cat:"Others",amt:parseFloat(s),auto:false});{const r0=ch.find(c=>c.cat==="Others"),nm=s.match(/N:([^|]*)/);if(r0&&nm)r0.note=nm[1].trim()}t.charges=ch}
- t.driver=x.actingDriver?x.actingDriver:x.driver;t.driverType=x.actingDriver?"Acting Driver":"Salary Driver";t.discount=m(/Discount:\s*([\d.]+)/);t.waitingHours=m(/W:([\d.]+)/);
- t.closed=String(x.status)==="Paid";t.date=String(x.date||"").slice(0,10);t.distance=n(x.distance);
- t.advRows=n(x.advance)?[{mode:"Cash",amt:n(x.advance),ref:"",date:t.date,by:""}]:[];t.balRows=n(x.balance)?[{mode:"Cash",amt:n(x.balance),ref:"",date:t.date,by:""}]:[];
- const pm=s.match(/P:([^|]*)/);if(pm&&pm[1].trim()){t.advRows=[];t.balRows=[];pm[1].trim().split(";").forEach(q=>{const a=q.split("="),row={mode:a[1]||"Cash",amt:n(a[2]),ref:a[3]||"",date:a[4]||t.date,by:a[5]||""};(a[0]==="A"?t.advRows:t.balRows).push(row)})}
- const cx=s.match(/X:([^|]*)/),lg=s.match(/L:([\d.]+)/);if(lg)t.legacy=n(lg[1]);{const fm=s.match(/F:([A-Z]*)/),dm=s.match(/D:([^|]*)/);t.reqPrinted=!!(fm&&fm[1].includes("R"));t.estPrinted=!!(fm&&fm[1].includes("E"));t.dispatched=dm?dm[1].trim():""}t.cancelled=String(x.status)==="Cancelled";t.cancelReason=cx?cx[1].trim():"";return t}
-/* ---------- sync ---------- */
-function push(t){let fr=$("hidden_sheet_sync_frame");if(!fr){fr=document.createElement("iframe");fr.name=fr.id="hidden_sheet_sync_frame";fr.style.display="none";document.body.appendChild(fr)}
- const f=document.createElement("form");f.method="POST";f.action=WEB_APP_URL;f.target="hidden_sheet_sync_frame";f.style.display="none";
- const i=document.createElement("input");i.type="hidden";i.name="postData";i.value=JSON.stringify(toRow(t));f.appendChild(i);document.body.appendChild(f);f.submit();setTimeout(()=>f.remove(),1500);try{fetch(WEB_APP_URL,{method:"POST",mode:"no-cors",body:new URLSearchParams({postData:JSON.stringify(toRow(t))})}).catch(()=>{})}catch(e){}msg("Sending "+t.serial+" to Sheet…");setTimeout(()=>verify(t.serial),5000)}
-function verify(s){fetch(WEB_APP_URL+"?action=has&serial="+encodeURIComponent(s)).then(r=>r.json()).then(d=>{if(d.found)msg("✔ "+s+" is in the Google Sheet");else{msg("✖ "+s+" NOT found in Sheet");alert("Saved on this device, but "+s+" did not reach the Google Sheet. Check the Apps Script: doPost must exist, and the web app must run as you with access set to Anyone.")}}).catch(()=>msg("Could not read the Sheet to confirm "+s))}
-const monthsAgo=m=>{const d=new Date(today()+"T00:00:00");d.setMonth(d.getMonth()-m);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01"};
-const pullQ=o=>o&&o.all?"":"?since="+(o&&o.since||monthsAgo(2))+(o&&o.until?"&until="+o.until:"");
-function pull(opt){msg("Loading cloud…");fetch(WEB_APP_URL+pullQ(opt)).then(r=>r.json()).then(d=>{if(d.result!=="success")throw 0;if(d.config&&d.config.users&&d.config.users.length)loadCfg(d.config);if(Array.isArray(d.expenses)){const keep=expenses.filter(x=>!d.expenses.some(y=>String(y.voucher)===String(x.voucher)));expenses=d.expenses.map(v=>Object.assign(v,{date:String(v.date||"").slice(0,10)})).concat(keep);storeExp()}
- const cloud=d.trips.filter(x=>String(x.status)!=="Reserved").map(fromRow),local=Object.fromEntries(trips.map(t=>[t.serial,t]));
- cloud.forEach(c=>{const l=local[c.serial];if(l){c.advRows=l.advRows;c.balRows=l.balRows}});
- const keep=trips.filter(t=>!cloud.some(c=>c.serial===t.serial));trips=cloud.concat(keep);store();msg("Cloud loaded ("+cloud.length+" trips)");renderAll();
- if(!editing)cur.serial=$("serial").value=nextSerial($("date").value||today())}).catch(()=>msg("Cloud read failed — working from local copy"))}
-/* ---------- save ---------- */
-function saveCur(toast){readForm();const bad=["customer","phone","date"].filter(f=>!String(cur[f]||"").trim());
- if(bad.length){alert("Please fill: "+bad.join(", "));return false}if(!/^\d{10}$/.test(String(cur.phone).trim())){alert("Mobile number must be exactly 10 digits");return false}{const r0=calc(cur);if(r0.rec>r0.net&&r0.net>0){alert(PAYERR(r0));return false}}
- if(USER){if(!cur.billEnteredBy)cur.billEnteredBy=USER.name;if(cur.closed&&!cur.billClosedBy)cur.billClosedBy=USER.name}$("billEnteredBy").value=cur.billEnteredBy||"";$("billClosedBy").value=cur.billClosedBy||"";if(!editing&&!cur._resv)cur.serial=nextSerial(cur.date);$("serial").value=cur.serial;
- const t=JSON.parse(JSON.stringify(cur)),i=trips.findIndex(x=>x.serial===t.serial);
- if(i>=0){const o=toRow(trips[i]),w=toRow(t),ch=COLS.filter(k=>String(o[k])!==String(w[k])).map(k=>k+": "+o[k]+" → "+w[k]);if(ch.length)audit(t.closed&&!trips[i].closed?"CLOSE":"UPDATE",t.serial,ch.join("; "));trips[i]=Object.assign(trips[i],t)}else{trips.push(t);audit("CREATE",t.serial,t.customer+" · total "+calc(t).net)}
- editing=t.serial;store();push(t);renderAll();return true}
-/* ---------- renders ---------- */
-const sum=(a,f)=>a.reduce((s,t)=>s+f(t),0),exp=t=>n(t.petrolExpense)+n(t.otherExpense)+n(t.referenceAmount)+n(t.technicianAmount)+n(t.actDriverAmount);
-function renderAll(){renderPend();renderReg();renderAcc();renderInst();renderDash();renderSettings();renderHome();upd()}
-function renderReg(){const q=$("q").value.toLowerCase(),L=trips.filter(t=>(t.closed||t.cancelled)&&(!q||[t.serial,t.customer,t.phone,t.vehicle,t.institution,t.service].join(" ").toLowerCase().includes(q))).sort((a,b)=>String(b.date).localeCompare(a.date)||String(b.serial).localeCompare(a.serial));
- $("reg").innerHTML=`<table><tr><th>Serial</th><th>Date</th><th>Customer</th><th>Phone</th><th>Inst.</th><th>Service</th><th>Stage</th><th>Entered by</th><th>Dispatched by</th><th>KM</th><th>Total</th><th>Due</th><th>Actions</th></tr>`+L.map(t=>{const r=calc(t);return `<tr><td>${esc(t.serial)}</td><td>${esc(t.date)}</td><td>${esc(t.customer)}</td><td>${esc(t.phone)}</td><td>${esc(t.institution)}</td><td>${esc(t.service)}</td><td>${t.cancelled?"Cancelled":t.closed?"Closed":"Booked"}</td><td>${esc(t.billEnteredBy||"")}</td><td>${esc(dispBy(t))}${t.dispatched?" <small>("+esc(String(t.dispatched).split(" by ")[0])+")</small>":""}</td><td>${esc(t.distance)}</td><td>${inr(r.net)}</td><td>${inr(r.due)}</td><td><button class="b s" data-a="edit" data-s="${esc(t.serial)}">Edit</button><button class="b s" data-a="close" data-s="${esc(t.serial)}">Bill</button><button class="b s" data-a="req" data-s="${esc(t.serial)}">Req</button><button class="b s" data-a="inv" data-s="${esc(t.serial)}">Inv</button></td></tr>`}).join("")+"</table>"}
-const vSum=f=>expenses.filter(f).reduce((q,v)=>q+n(v.amount),0),vIn=(f,e)=>vSum(v=>(!f||v.date>=f)&&(!e||v.date<=e)),storeExp=()=>{try{localStorage.setItem("svims_exp",JSON.stringify(expenses))}catch(e){}};
-function nextVoucher(d){const p="VCH/"+MON[(+d.slice(5,7))-1]+"/";let m=0;expenses.forEach(v=>{if(String(v.voucher).startsWith(p))m=Math.max(m,parseInt(String(v.voucher).slice(p.length))||0)});return p+String(m+1).padStart(3,"0")}
-function vToggle(){const f=$("vCat").value==="Petrol / Fuel";document.querySelectorAll(".fuelF").forEach(e=>e.style.display=f?"":"none")}
-function vehOpts(){const v=$("vVeh").value;$("vVeh").innerHTML='<option value="">— select vehicle —</option>'+VEH.map(x=>`<option>${esc(x)}</option>`).join("");$("vVeh").value=v}
-function fuelSeg(){const by={},segs=[],V={};expenses.filter(x=>x.category==="Petrol / Fuel"&&x.vehicle&&n(x.odo)>0&&n(x.litres)>0).forEach(x=>(V[x.vehicle]=V[x.vehicle]||[]).push(x));
- Object.keys(V).forEach(k=>{let last=null,lit=0;V[k].sort((p,q)=>n(p.odo)-n(q.odo)).forEach(x=>{lit+=n(x.litres);if(String(x.full)!=="No"){if(last!==null&&lit>0){const km=n(x.odo)-last,sg={vehicle:k,voucher:x.voucher,date:String(x.date),km:km,litres:lit,kmpl:km/lit};segs.push(sg);by[x.voucher]=sg.kmpl.toFixed(2)}last=n(x.odo);lit=0}})});return{by:by,segs:segs}}
-function addVoucher(){const fuel=$("vCat").value==="Petrol / Fuel",v={voucher:$("vNo").value.trim(),date:$("vDate").value,category:$("vCat").value,amount:n($("vAmt").value),note:$("vNote").value.trim(),trip:$("vTrip").value.trim(),by:USER?USER.name:"",vehicle:$("vVeh").value,odo:fuel?n($("vOdo").value):"",litres:fuel?n($("vLit").value):"",full:fuel?$("vFull").value:""};
- if(!v.voucher||!v.date||!(v.amount>0))return alert("Enter a voucher number, date and an amount above 0");
- if(fuel){if(!v.vehicle)return alert("Select the vehicle for a fuel voucher");if(!(v.odo>0))return alert("Odometer reading is required for fuel vouchers");if(!(v.litres>0))return alert("Fuel quantity (litres) is required for fuel vouchers");
-  const prev=Math.max(0,...expenses.filter(x=>x.category==="Petrol / Fuel"&&x.vehicle===v.vehicle&&x.voucher!==v.voucher).map(x=>n(x.odo)));if(v.odo<prev)return alert("Odometer ("+v.odo+") is lower than the last fuel entry for this vehicle ("+prev+"). Please check the reading.")}
- const i=expenses.findIndex(x=>x.voucher===v.voucher);
- const go=()=>{if(i>=0)expenses[i]=v;else expenses.push(v);storeExp();post({__expense:v});audit("VOUCHER",v.voucher,v.category+" ₹"+v.amount+(v.vehicle?" · "+v.vehicle:"")+(fuel?" · odo "+v.odo+" · "+v.litres+" L":""));["vAmt","vNote","vTrip","vOdo","vLit"].forEach(k=>$(k).value="");$("vNo").value=nextVoucher(v.date);renderAcc();msg("Voucher "+v.voucher+" saved");$("vAmt").focus()};
- if(i>=0)ask("Voucher "+v.voucher+" already exists. Replace it?").then(ok=>{if(ok)go()});else go()}
-function delVoucher(no){ask("Delete voucher "+no+"?").then(ok=>{if(ok){audit("VOUCHER-DELETE",no,"");expenses=expenses.filter(x=>x.voucher!==no);storeExp();post({__expDelete:no});renderAcc()}})}
-function renderAcc(){const E=sum(trips,exp)+vSum(()=>true),B=sum(trips,t=>calc(t).net),C=sum(trips,t=>calc(t).rec);
- $("kpi").innerHTML=[["Total billed",B],["Total collected",C],["Internal expenses (vouchers)",E],["Net profit (collected − expenses)",C-E]].map(x=>`<div>${x[0]}<b>${inr(x[1])}</b></div>`).join("");
- if(!$("vNo").value)$("vNo").value=nextVoucher($("vDate").value||today());
- const q=($("vq").value||"").toLowerCase(),V=expenses.filter(v=>!q||[v.voucher,v.category,v.note,v.trip].join(" ").toLowerCase().includes(q)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.voucher).localeCompare(String(a.voucher))).slice(0,300);
- const KM=fuelSeg();$("vList").innerHTML="<table><tr><th>Voucher</th><th>Date</th><th>Category</th><th>Amount</th><th>Narration</th><th>Trip</th><th>Vehicle</th><th>Odo</th><th>Litres</th><th>KMPL</th><th>By</th><th></th></tr>"+V.map(v=>`<tr><td>${esc(v.voucher)}</td><td>${esc(v.date)}</td><td>${esc(v.category)}</td><td>${inr(n(v.amount))}</td><td>${esc(v.note)}</td><td>${esc(v.trip)}</td><td>${esc(v.vehicle)}</td><td>${v.odo||""}</td><td>${v.litres||""}</td><td>${KM.by[v.voucher]||""}</td><td>${esc(v.by)}</td><td><button class="b s r" onclick="delVoucher('${esc(v.voucher).replace(/'/g,"")}')">Delete</button></td></tr>`).join("")+`</table><p>Showing ${V.length} voucher(s) · total ${inr(V.reduce((z,v)=>z+n(v.amount),0))}</p>`;
- const D={};trips.forEach(t=>{const k=t.date||"—";D[k]=D[k]||{c:0,e:0,k:0};D[k].c+=calc(t).rec;D[k].e+=exp(t);D[k].k++});expenses.forEach(v=>{const k=v.date||"—";D[k]=D[k]||{c:0,e:0,k:0};D[k].e+=n(v.amount)});
- $("ledger").innerHTML="<table><tr><th>Date</th><th>Trips</th><th>Collected</th><th>Expenses</th><th>Net profit</th></tr>"+Object.keys(D).sort().reverse().map(k=>`<tr><td>${k}</td><td>${D[k].k}</td><td>${inr(D[k].c)}</td><td>${inr(D[k].e)}</td><td>${inr(D[k].c-D[k].e)}</td></tr>`).join("")+"</table>"}
-function renderInst(){$("inst").innerHTML="<table><tr><th>Institution</th><th>Trips</th><th>Billed</th><th>Collected</th><th>Due</th></tr>"+INST.map(i=>{const L=trips.filter(t=>t.institution===i&&!t.cancelled);return `<tr><td>${i}</td><td>${L.length}</td><td>${inr(sum(L,t=>calc(t).net))}</td><td>${inr(sum(L,t=>calc(t).rec))}</td><td>${inr(sum(L,t=>calc(t).due))}</td></tr>`}).join("")+"</table>"}
-function renderTariff(){$("tariff").innerHTML="<table><tr><th>Service</th><th>First 20 KM (lump sum)</th><th>Above 20 KM</th><th>Waiting / hr</th></tr>"+Object.keys(RATES).map(k=>{const a=RATES[k];return `<tr><td>${k}</td><td>${inr(a[0]*20)} (1 KME)</td><td>${inr(a[1])}/km</td><td>${inr(a[2])}</td></tr>`}).join("")+`<tr><td>Mahaprasthanam</td><td>First ${MP.free} KM free</td><td>₹${MP.rate}/km above ${MP.free} KM</td><td>None</td></tr></table>
-<ul><li>Minimum 20 KM billing on ACLS, BLS, PTAS, MV for any trip above 0 KM.</li><li>First 2 hours of waiting are free; extra hours are charged at the hourly rate.</li><li>Running freezer box: ${inr(FRZ.base)} up to 20 KM, plus ₹${FRZ.per}/km above 20 KM.</li><li>GST is charged at 0% on the ambulance service. Discount is subtracted from the subtotal.</li><li>Internal expenses never appear on patient bills.</li></ul>`}
-/* ---------- backup ---------- */
-function exportJ(){const s=JSON.stringify({trips:trips,expenses:expenses,config:cfgObj()},null,1);$("jbox").value=s;try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"application/json"}));a.download="svims_backup_"+today()+".json";a.click()}catch(e){}}
-function importJ(){try{const a=JSON.parse($("jbox").value),T=Array.isArray(a)?a:a.trips;if(!Array.isArray(T))throw 0;trips=T;store();if(!Array.isArray(a)&&Array.isArray(a.expenses)){expenses=a.expenses;storeExp()}if(!Array.isArray(a)&&a.config&&a.config.users&&USER.role==="superadmin"){USERS=a.config.users;if(a.config.vehicles)VEH=a.config.vehicles;if(a.config.institutions)INST=a.config.institutions;saveCfg()}renderAll();alert("Imported "+T.length+" trips. Open each and save to sync it to the sheet.")}catch(e){alert("Invalid JSON")}}
-/* ---------- printing ---------- */
-function words(x){x=Math.round(x);if(!x)return"Zero Rupees Only";const o="One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen".split(" "),T=",,Twenty,Thirty,Forty,Fifty,Sixty,Seventy,Eighty,Ninety".split(",");
- const b=v=>v<20?o[v-1]||"":T[Math.floor(v/10)]+(v%10?" "+o[v%10-1]:"");
- const c=v=>(v>99?o[Math.floor(v/100)-1]+" Hundred"+(v%100?" ":""):"")+b(v%100);
- let s="";[[1e7,"Crore"],[1e5,"Lakh"],[1e3,"Thousand"]].forEach(p=>{const q=Math.floor(x/p[0]);if(q){s+=c(q)+" "+p[1]+" ";x%=p[0]}});
- return (s+(x?c(x):"")).trim()+" Rupees Only"}
-const CSS=`@page{size:A4 portrait;margin:10mm}body{font:12px/1.45 'Noto Sans Telugu',Arial,sans-serif;color:#000;margin:0}.pg{border:2px solid #000;padding:12px}.hd{display:flex;align-items:center;gap:12px;border:1px solid #000;padding:8px;margin-bottom:8px}.hd img{max-height:70px;max-width:130px}h1{font-size:19px;margin:0}h2{font-size:14px;text-align:center;margin:6px 0;border:1px solid #000;padding:4px;background:#eee}.c{text-align:center}table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #000;padding:5px 7px;text-align:left}.r{text-align:right}.sig{display:flex;justify-content:space-between;margin-top:60px}.sig div{border-top:1px solid #000;padding-top:3px;width:30%;text-align:center}.fare{border:2px solid #000;padding:8px;margin:8px 0;font-size:14px}ol{margin:4px 0;padding-left:20px}ol li{margin-bottom:4px}.t li{font-size:11px}`;
-const CSS_T=`@page{size:80mm auto;margin:2mm}body{font:10px/1.35 'Noto Sans Telugu',Arial,sans-serif;color:#000;margin:0;width:72mm}.pg{padding:0}.hd{display:block;text-align:center;border-bottom:1px dashed #000;padding:2px 0;margin-bottom:4px}.hd img{max-height:38px;max-width:60mm}h1{font-size:12px;margin:2px 0}h2{font-size:11px;text-align:center;margin:4px 0;border-top:1px dashed #000;border-bottom:1px dashed #000;padding:2px 0}.c{text-align:center}table{border-collapse:collapse;width:100%;margin:3px 0}td,th{border-bottom:1px dotted #000;padding:2px 1px;text-align:left;font-size:9.5px}.r{text-align:right}.sig{display:block;margin-top:6px}.sig div{border-top:1px solid #000;margin-top:24px;padding-top:2px;text-align:center}.fare{border:1px dashed #000;padding:3px;margin:4px 0;font-size:11px}ol{margin:3px 0;padding-left:14px}ol li{margin-bottom:2px}.t li{font-size:8.5px}`;
-const head=()=>`<div class="hd">${LOGO?`<img src="${LOGO}">`:""}<div style="flex:1;text-align:center"><h1>తిరుపతి అంబులెన్స్ - TIRUPATI AMBULANCE</h1>SVIMS UNIT · 18-7-56/103, Prashanthi Nagar, Khadi Colony, Tirupati, AP - 517507<br>Mobile: 7310810821</div></div>`;
-const TERMS=[["Fare is as per the agreed tariff.","అంగీకరించిన టారిఫ్ ప్రకారం చార్జీలు వర్తిస్తాయి."],["First 20 KM is billed as a minimum lump sum.","మొదటి 20 కి.మీ. కనీస మొత్తంగా లెక్కించబడుతుంది."],["First 2 hours of waiting are free; further waiting is charged hourly.","మొదటి 2 గంటల నిరీక్షణ ఉచితం; ఆపై గంటకు ఛార్జీ వర్తిస్తుంది."],["Distance is calculated on round-trip odometer reading.","దూరం రౌండ్ ట్రిప్ ఓడోమీటర్ ప్రకారం లెక్కించబడుతుంది."],["Tolls and parking charges, if any, are extra.","టోల్, పార్కింగ్ ఛార్జీలు ఉంటే అదనం."],["Patient's belongings are the attendant's responsibility.","రోగి వస్తువులకు సహాయకులే బాధ్యులు."],["Cancellation after dispatch may attract charges.","వాహనం బయలుదేరిన తర్వాత రద్దు చేస్తే ఛార్జీలు వర్తించవచ్చు."],["Delays due to traffic, road or weather conditions are not the company's liability.","ట్రాఫిక్, రోడ్డు, వాతావరణం వల్ల ఆలస్యానికి సంస్థ బాధ్యత వహించదు."],["All disputes are subject to Tirupati jurisdiction.","అన్ని వివాదాలు తిరుపతి న్యాయపరిధికి లోబడి ఉంటాయి."]];
-const termsAll=()=>[["100% of the estimated amount must be paid before the vehicle is dispatched. No payment, no vehicle.","వాహనం బయలుదేరే ముందు అంచనా మొత్తంలో 100% చెల్లించాలి. చెల్లింపు లేకపోతే వాహనం పంపబడదు."],["If the actual distance is more than the estimate, the extra KM is payable. If it is less, the fixed estimated amount must still be paid.","వాస్తవ దూరం అంచనా కంటే ఎక్కువైతే అదనపు కి.మీ. చెల్లించాలి. తక్కువైతే నిర్ణయించిన అంచనా మొత్తం చెల్లించాలి."]].concat(TERMS,[["Cleaning charges of "+inr(CLEAN.death)+" are applicable on all death cases. For Medico Legal Cases (MLC), cleaning charges of "+inr(CLEAN.mlc)+" are applicable in case of blood stains.","అన్ని మరణ కేసులకు శుభ్రపరిచే ఛార్జీ "+inr(CLEAN.death)+" వర్తిస్తుంది. MLC కేసుల్లో రక్తపు మరకలు ఉంటే శుభ్రపరిచే ఛార్జీ "+inr(CLEAN.mlc)+" వర్తిస్తుంది."],["Disposable items are charged at MRP.","డిస్పోజబుల్ వస్తువులు MRP ధరకు వసూలు చేయబడతాయి."]]);
-function reqHTML(t,r){return `${head()}<h2>PATIENT TRANSPORT REQUEST FORM / రోగి రవాణా అభ్యర్థన పత్రం</h2>
-<table><tr><td>No: <b>${esc(t.serial)}</b></td><td>Date: ${esc(t.date)}</td></tr><tr><td>Patient: ${esc(t.customer)}</td><td>Phone: ${esc(t.phone)}</td></tr><tr><td>Institution: ${esc(t.institution)}</td><td>Hospital ID: ${esc(t.caseNo)}</td></tr><tr><td>Service: ${esc(t.service)}</td><td>Vehicle: ${esc(t.vehicle)}</td></tr><tr><td>Pickup: ${esc(t.pickup)}</td><td>Drop: ${esc(t.drop)}</td></tr><tr><td>Driver: ${esc(t.driver)}</td><td>Approx. KM: ${esc(t.distance)}</td></tr></table>
-<div class="fare">Agreed fare / అంగీకరించిన చార్జీ: <b>${inr(r.net)}</b> &nbsp; Advance / అడ్వాన్స్: <b>${inr(r.adv)}</b> &nbsp; Due / బాకీ: <b>${inr(r.net-r.adv>0?r.net-r.adv:0)}</b></div>
-<b>Terms / నిబంధనలు</b><ol class="t">${termsAll().map(x=>`<li>${x[0]}<br>${x[1]}</li>`).join("")}</ol>
-<div class="sig"><div>Attendant / సహాయకుడు</div><div>Driver / డ్రైవర్</div><div>Supervisor / సూపర్వైజర్</div></div>`}
-function invHTML(t,r){const row=(a,b,c)=>`<tr><td>${a}</td><td class="r">${b}</td><td class="r">${c}</td></tr>`,rt=RATES[t.service],L=[];
- const oth=(t.charges||[]).filter(c=>c.cat==="Others").reduce((q,c)=>q+n(c.amt),0);
- L.push(row("Ambulance service charges"+(n(t.distance)?" ("+esc(t.distance)+" KM)":""),"",inr(n(t.legacy)>0?n(t.legacy):r.basic+r.waitAmt+oth)));
- (t.charges||[]).filter(c=>n(c.amt)&&c.cat!=="Others").forEach(c=>L.push(row(esc(c.cat),"",inr(n(c.amt)))));
- const pays=[].concat((t.advRows||[]).map(x=>["Advance",x]),(t.balRows||[]).map(x=>["Balance",x])).filter(p=>n(p[1].amt)).map(p=>`${p[0]}: ${esc(p[1].mode)} ${inr(n(p[1].amt))}${p[1].ref?" (Ref "+esc(p[1].ref)+")":""}`).join("<br>");
- return `${head()}<div class="c">GSTIN: 37AAQFT4056T1Z9 · PAN: AAQFT4056T · SAC: 999315 (Medical Transport Service)</div><h2>GST TAX INVOICE / BILL OF SUPPLY</h2>
-<table><tr><td>Invoice No: <b>${esc(t.serial)}</b></td><td>Date: ${esc(t.date)}</td></tr><tr><td>Patient: ${esc(t.customer)}</td><td>Phone: ${esc(t.phone)}</td></tr><tr><td>Vehicle: ${esc(t.vehicle)}</td><td>Institution: ${esc(t.institution)} · Hospital ID: ${esc(t.caseNo)}</td></tr><tr><td colspan="2">Route: ${esc(t.pickup)} → ${esc(t.drop)} · Distance: ${esc(t.distance)} KM</td></tr></table>
-<table><tr><th>Description</th><th class="r">Qty</th><th class="r">Amount</th></tr>${L.join("")}${row("<b>Subtotal</b>","",inr(r.sub))}${row("Discount / round-off","−"+inr(n(t.discount)),"")}${row("<b>Net Total</b>","","<b>"+inr(r.net)+"</b>")}${row("GST @ 0% (ambulance / medical transport service)","","₹0.00")}</table>
-<b>Amount in words: ${words(r.net)}</b><br>${pays?"<br>"+pays+"<br>":""}Received: ${inr(r.rec)} · Balance due: <b>${inr(r.due)}</b>
-<div class="box" style="border:1px solid #000;padding:6px;margin-top:8px">Account: TIRUPATI AMBULANCE · Federal Bank, TIRUPATI BRANCH<br>A/C No: 16830200004556 · IFSC: FDRL0001683 · UPI: TRP4556@FBL</div>
-<div class="sig"><div>Customer</div><div>Driver</div><div>Authorised Signatory</div></div>
-<h2>SERVICE FEEDBACK / సేవ అభిప్రాయం</h2><table><tr><td>1. Was the crew courteous? / సిబ్బంది మర్యాదగా ఉన్నారా?</td><td>☐ అవును / Yes &nbsp; ☐ కాదు / No</td></tr><tr><td>2. Was the vehicle clean and on time? / వాహనం శుభ్రంగా, సమయానికి వచ్చిందా?</td><td>☐ అవును / Yes &nbsp; ☐ కాదు / No</td></tr></table>`}
-function openPrint(t,kind){const r=calc(t),w=window.open("","_blank");if(!w){LASTPRINT=[t,kind];$("rp").style.display="";return alert("The booking is saved. The print window was blocked by the browser. Click Print again (top of the page), or allow pop-ups for this site.")}$("rp").style.display="none";
- w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(t.serial)}</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu&display=swap" rel="stylesheet"><style>${$("paper").value==="thermal"?CSS_T:CSS}</style></head><body><div class="pg">${kind==="req"?reqHTML(t,r):kind==="rcp"?rcpHTML(t,r):kind==="est"?estHTML(t,r):kind==="bat"?batHTML(t):invHTML(t,r)}</div></body></html>`);w.document.close();setTimeout(()=>{w.focus();w.print()},700)}
-let LASTPRINT=null,PRINTING=false;
-function validate(){readForm();const bad=["customer","phone","date"].filter(f=>!String(cur[f]||"").trim());if(bad.length){alert("Please fill: "+bad.join(", "));return false}if(!/^\d{10}$/.test(String(cur.phone).trim())){alert("Mobile number must be exactly 10 digits");return false}const r0=calc(cur);if(r0.rec>r0.net&&r0.net>0){alert(PAYERR(r0));return false}return true}
-async function printDoc(kind){if(PRINTING)return;PRINTING=true;try{if(!validate())return;
- if(!editing&&!cur._resv){try{const d=await (await fetch(WEB_APP_URL+"?action=reserve&date="+cur.date)).json();if(d&&d.serial){cur.serial=d.serial;cur._resv=true;$("serial").value=d.serial}}catch(e){msg("Could not get a bill number from the Sheet; using a local number")}}
- if(kind==="req")cur.reqPrinted=true;if(kind==="est"&&cur.reqPrinted)cur.estPrinted=true;
- let ok=false;try{ok=saveCur()}catch(e){alert("Could not save: "+e.message);return}if(!ok)return;const t=trips.find(x=>x.serial===cur.serial);
- if(kind==="est"&&!t.reqPrinted){alert("The entry is saved as "+t.serial+". Print the Request Form first. The order is Request Form, then Estimate, then Bill.");return}
- if(kind==="save"){showNextEst(t.serial);msg("Saved "+t.serial+". Nothing was printed.");newTrip();return}
- LASTPRINT=[t,kind];try{openPrint(t,kind)}catch(e){alert("Saved, but printing failed: "+e.message)}
- if(kind==="req")showNextEst(t.serial);else hideNextEst();newTrip()}finally{PRINTING=false}}
-function showNextEst(sn){$("nextEst").style.display="";$("nextEst").innerHTML=`Saved <b>${esc(sn)}</b>. Print when needed: <button class="b s r" onclick="reqFor('${esc(sn)}')">Request Form</button><button class="b s" onclick="estFor('${esc(sn)}')">Estimate</button>`}
-function reqFor(sn){const t=trips.find(x=>x.serial===sn);if(!t)return;stage(t,"reqPrinted");LASTPRINT=[t,"req"];openPrint(t,"req");renderAll()}
-function showClosed(sn){$("closedBar").style.display="";$("closedBar").innerHTML=`Trip <b>${esc(sn)}</b> is closed and the bill is ready. <button class="b s r" onclick="invFor('${esc(sn)}')">Print GST Invoice</button>`}
-function invFor(sn){const t=trips.find(x=>x.serial===sn);if(!t)return;if(!t.closed)return alert("The trip must be fully paid and closed before the bill can be printed.");LASTPRINT=[t,"inv"];openPrint(t,"inv")}
-function hideNextEst(){$("nextEst").style.display="none"}
-const dispBy=t=>{const m=String(t.dispatched||"").split(" by ");return m[1]?m[1].trim():""};
-function stage(t,k){if(!t[k]){t[k]=true;store();push(t);audit("STAGE",t.serial,k)}}
-function estFor(sn){const t=trips.find(x=>x.serial===sn);if(!t)return;if(!t.reqPrinted&&!n(t.legacy))return alert("Print the Request Form first. The order is Request Form, then Estimate, then Bill.");stage(t,"estPrinted");hideNextEst();LASTPRINT=[t,"est"];openPrint(t,"est");renderAll()}
-function fullAdv(){readForm();const r=calc(cur),need=Math.max(0,r.net-r.rec);if(!(r.net>0))return alert("Enter the KM, service and charges first so the estimate is known");if(!need)return alert("The full estimate is already collected");cur.advRows.push({mode:"Cash",amt:need,ref:"",date:today(),by:USER?USER.name:""});payRows();upd()}
-function dispatchTrip(sn){const t=trips.find(x=>x.serial===sn);if(!t)return;if(t.dispatched)return alert("Already dispatched: "+t.dispatched);
- if(!t.estPrinted&&!n(t.legacy))return alert("Issue the Estimate first. The order is Request Form, then Estimate, then Bill.");const r=calc(t);
- if(r.rec<r.net)return alert("NO PAYMENT, NO VEHICLE.\n"+inr(r.net-r.rec)+" of the estimate ("+inr(r.net)+") is still to be collected before dispatch.");
- const tm=new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit"}).replace(":",".");t.dispatched=today()+" "+tm+" by "+(USER?USER.name:"");store();push(t);audit("DISPATCH",sn,t.dispatched);renderAll();msg("Dispatched "+sn)}
-function loadTrip(s,tab){const t=trips.find(x=>x.serial===s);if(!t)return;cur=JSON.parse(JSON.stringify(t));cur.advRows=cur.advRows||[];cur.balRows=cur.balRows||[];cur.charges=cur.charges||[];editing=t.serial;fillForm();show(tab);showClose(tab===1)}
-function renderPend(){const q=($("pq").value||"").toLowerCase(),L=trips.filter(t=>!t.closed&&!t.cancelled&&(!q||[t.serial,t.customer,t.phone,t.vehicle,t.institution].join(" ").toLowerCase().includes(q))).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- $("pend").innerHTML=`<table><tr><th>Serial</th><th>Date</th><th>Customer</th><th>Phone</th><th>Inst.</th><th>Service</th><th>Vehicle</th><th>Paid</th><th>Due</th><th>Entered by</th><th>Request / Estimate</th><th>Dispatch</th><th>Actions</th></tr>`+(L.length?L.map(t=>`<tr><td>${esc(t.serial)}</td><td>${esc(t.date)}</td><td>${esc(t.customer)}</td><td>${esc(t.phone)}</td><td>${esc(t.institution)}</td><td>${esc(t.service)}</td><td>${esc(t.vehicle)}</td><td>${inr(calc(t).rec)}</td><td>${inr(calc(t).due)}</td><td>${esc(t.billEnteredBy||"")}</td><td>${t.reqPrinted?"Req ✓":"Req –"} · ${t.estPrinted?"Est ✓":"Est –"}</td><td>${t.dispatched?"✔ "+esc(t.dispatched):`<button class="b s" data-a="disp" data-s="${esc(t.serial)}">Dispatch</button>`}</td><td><button class="b s r" data-a="close" data-s="${esc(t.serial)}">Payment</button><button class="b s" data-a="edit" data-s="${esc(t.serial)}">Edit</button><button class="b s" data-a="req" data-s="${esc(t.serial)}">Req</button><button class="b s" data-a="est" data-s="${esc(t.serial)}">Est</button><button class="b s" data-a="rcp" data-s="${esc(t.serial)}">Receipt</button><button class="b s" data-a="cancel" data-s="${esc(t.serial)}">Cancel</button></td></tr>`).join(""):'<tr><td colspan="13">No pending trips</td></tr>')+"</table>"}
-function showClose(on){if(on)$("closedBar").style.display="none";$("plist").style.display=on?"none":"";$("cform").style.display=on?"":"none"}
-const PAYERR=(r)=>"Payments (₹"+r.rec+") are more than the bill total (₹"+r.net+"). Reduce the payment amount.";
-function savePay(){if(!editing)return alert("Select a pending trip first");readForm();const r=calc(cur);if(r.rec>r.net)return alert(PAYERR(r));if(saveCur()){msg("Payment saved. Trip stays in Pending Trips until fully paid.");newTrip(true);showClose(false)}}
-function closeBill(){if(!editing)return alert("Select a pending trip first");readForm();const r=calc(cur);if(r.rec>r.net)return alert(PAYERR(r));if(r.due>0)return alert("Payment is not complete. Balance due: ₹"+r.due+".\nThe GST invoice can be generated and the trip closed only after full payment. Use Save payment to keep the trip in Pending Trips.");const go=()=>{cur.closed=true;if(!saveCur()){cur.closed=false;return}const sn=cur.serial;newTrip(true);showClose(false);showClosed(sn)};
- if(!cur.dispatched&&!n(cur.legacy))ask("This trip is not marked as dispatched. Close and bill it anyway?").then(ok=>{if(ok)go()});else go()}
-document.addEventListener("input",e=>{if(e.target.id==="finalKm"){$("distance").value=e.target.value;upd()}});
-/* ---------- login ---------- */
-/* Default users. Super Admin and Admin manage users, vehicles and institutions in Admin Settings; users hide Accounts, Backup, Dashboard and Settings. Passwords are stored as SHA-256 hashes of "username:password". */
-let USERS=[{name:"kishore",role:"superadmin",h:"7938b09fd98698e9ff6e12be426b6277a2f2df629cbe37a849d9a60342faf775"},{name:"pooja",role:"admin",h:"9df02fcf0823c0c9a4f976becf98db1b43a1fe9a99ce70a6269238a8ca3d57ac"},{name:"gmsvimsop",role:"user",h:"d87dff488d7cb1df8c4570a7503045f1e4a813a7177c604e2b158bf5be7d82b5"},{name:"sup1svims",role:"user",h:"24bd44bf8657d69d41d6aedfab35fc106b29a484c22113527164e05d93b67448"},{name:"sup2svims",role:"user",h:"6957c63e824e316508a2af292b92c8352bc11a52bf042a3cc221d8de9cadaa7b"},{name:"sup3svims",role:"user",h:"210c823a6b54148725e4e16a8a7c96d77b9092b52351113d0fe62763afae7280"},{name:"sup4svims",role:"user",h:"f99f8c3b7d4d764671eb06db2db41bf71eb849a69d84e5c0c30abeff95262c47"},{name:"sup5svims",role:"user",h:"f0bd7dda5a4b1bf8733b2f513de8b1bacf4c686f1696d772d90194a7f92c2fed"},{name:"sup6svims",role:"user",h:"390ef863f6f8d1fa8bb9785492f1ac634d294e61d7048e14e68adf6f2c7bbcbe"}];
-const SEED=[{name:"accsvims",role:"accountant",h:"d50a75cc9e8511b58920c11f650351e908302c75db143b7a6c0f25d8f03284c8"}];
-function seedUsers(){let ch=false;SEED.forEach(x=>{if(!SEEDED.includes(x.name)){if(!USERS.some(u=>u.name===x.name))USERS.push(Object.assign({},x));SEEDED.push(x.name);ch=true}});if(ch)SEEDCHG=true;return ch}
-const ROLES=["user","supervisor","accountant","admin","superadmin"],HIDE={user:[3,6,7,8,10],supervisor:[3,4,6,7,8,10],accountant:[0,6,8],admin:[],superadmin:[]},MIGR=u=>{if(u.role==="user"&&/^sup\d/i.test(u.name))u.role="supervisor"},hidden=(u,i)=>(HIDE[u.role]||[]).includes(i);
-let USER=null,SAVED=null;
-/* Stay signed in until Log out is clicked (kept in localStorage, with fallbacks for embedded pages) */
-function keepUser(n){["localStorage","sessionStorage"].forEach(k=>{try{n?window[k].setItem("svims_user",n):window[k].removeItem("svims_user")}catch(e){}});try{document.cookie="svims_user="+(n?encodeURIComponent(n):"")+"; max-age="+(n?31536000:0)+"; path=/; SameSite=None; Secure"}catch(e){}SAVED=n}
-function savedUser(){let v=null;["localStorage","sessionStorage"].forEach(k=>{try{v=v||window[k].getItem("svims_user")}catch(e){}});if(!v){try{const m=document.cookie.match(/(?:^|; )svims_user=([^;]*)/);if(m)v=decodeURIComponent(m[1])}catch(e){}}return v||null}
-function setUser(u){MIGR(u);USER=u;$("who").textContent="👤 "+u.name;$("login").style.display="none";document.querySelectorAll("#nav button").forEach(b=>b.style.display=hidden(u,+b.dataset.t)?"none":"");keepUser(u.name);show(9)}
-async function doLogin(){const nm=$("lu").value.trim().toLowerCase(),u=USERS.find(x=>x.name===nm);
- if(!(window.crypto&&crypto.subtle)){$("le").textContent="This browser blocks secure login. Open the site over https.";return}
- const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(nm+":"+$("lp").value)),h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
- if(u&&h===u.h){$("lp").value="";$("lu").value="";$("le").textContent="";setUser(u)}else $("le").textContent="Wrong username or password."}
-function logout(){USER=null;keepUser(null);$("who").textContent="";$("login").style.display="flex";newTrip()}
-{let ok=false;try{localStorage.setItem("svims_t","1");ok=localStorage.getItem("svims_t")==="1"}catch(e){}$("sto").textContent=ok?"This browser can remember your sign-in.":"Sign-in cannot be remembered here (browser storage is blocked inside this page). Save the password in your browser when it asks, so it fills in next time."}
-/* ---------- config, dashboard, settings ---------- */
-const cfgObj=()=>({users:USERS,vehicles:VEH,institutions:INST,logo:LOGO,rates:RATES,frz:FRZ,mp:MP,bat:BAT,meal:MEAL,resetAt:RESETAT,clean:CLEAN,seeded:SEEDED}),SA=()=>USER&&USER.role==="superadmin",LISTS={veh:()=>VEH,inst:()=>INST};
-const canEdit=u=>USER&&(USER.role==="superadmin"||(USER.role==="admin"&&["user","supervisor"].includes(u.role)));
-function post(o){let fr=$("hidden_sheet_sync_frame");if(!fr){fr=document.createElement("iframe");fr.name=fr.id="hidden_sheet_sync_frame";fr.style.display="none";document.body.appendChild(fr)}
- const f=document.createElement("form");f.method="POST";f.action=WEB_APP_URL;f.target="hidden_sheet_sync_frame";f.style.display="none";const i=document.createElement("input");i.type="hidden";i.name="postData";i.value=JSON.stringify(o);f.appendChild(i);document.body.appendChild(f);f.submit();setTimeout(()=>f.remove(),1500);
- try{fetch(WEB_APP_URL,{method:"POST",mode:"no-cors",body:new URLSearchParams({postData:JSON.stringify(o)})}).catch(()=>{})}catch(e){}}
-function saveCfg(){try{localStorage.setItem("svims_cfg",JSON.stringify(cfgObj()))}catch(e){}post({__config:cfgObj()});msg("Settings saved & sent to Sheet");audit("SETTINGS","","users / vehicles / tariff / logo updated");applyCfg()}
-function fixRates(){if(!RATES.BCI)RATES.BCI=[0,0,0]}
-function applyCfg(){fixRates();opts("institution",INST);opts("vehicle",VEH);vehOpts();battaOpts();renderTariff();renderInst();renderSettings()}
-function loadCfg(c){if(c.users)c.users.forEach(MIGR);if(c.resetAt&&c.resetAt>RS){RS=c.resetAt;trips=[];expenses=[];store();storeExp();try{localStorage.setItem("svims_reset",String(RS))}catch(e){}}USERS=c.users;SEEDED=c.seeded||[];seedUsers();if(c.logo!==undefined)LOGO=c.logo;if(c.rates)RATES=c.rates;if(c.frz)FRZ=c.frz;if(c.mp)MP=c.mp;if(c.bat)BAT=c.bat;if(c.meal)MEAL=c.meal;if(c.resetAt)RESETAT=c.resetAt;if(c.clean)CLEAN=c.clean;if(c.vehicles&&c.vehicles.length)VEH=c.vehicles;if(c.institutions&&c.institutions.length)INST=c.institutions;try{localStorage.setItem("svims_cfg",JSON.stringify(cfgObj()))}catch(e){}
- if(USER){const nu=USERS.find(x=>x.name===USER.name);if(!nu){logout();return}USER=nu;document.querySelectorAll("#nav button").forEach(b=>b.style.display=hidden(USER,+b.dataset.t)?"none":"")}if(SEEDCHG){SEEDCHG=false;try{localStorage.setItem("svims_cfg",JSON.stringify(cfgObj()))}catch(e){}post({__config:cfgObj()})}applyCfg();if(!USER&&SAVED){const ru=USERS.find(x=>x.name===SAVED);if(ru)setUser(ru)}}
-async function hashPw(nm,pw){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(nm+":"+pw));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-const nSA=()=>USERS.filter(x=>x.role==="superadmin").length;
-async function addUser(){const nm=$("nu").value.trim().toLowerCase(),pw=$("npw").value,r=$("nr").value;
- if(!/^[a-z0-9_.-]{3,}$/.test(nm))return alert("Username: at least 3 characters, letters/numbers only, no spaces");if(pw.length<6)return alert("Password must be at least 6 characters");
- if(USERS.some(u=>u.name===nm))return alert("That username already exists");if(USER.role!=="superadmin"&&!["user","supervisor"].includes(r))return alert("Admins can only add user or supervisor accounts");
- USERS.push({name:nm,role:r,h:await hashPw(nm,pw)});saveCfg()}
-async function saveUser(i){const u=USERS[i];if(!canEdit(u))return;const pw=$("up"+i).value,r=$("ur"+i)?$("ur"+i).value:u.role;
- if(u.role==="superadmin"&&r!=="superadmin"&&nSA()<2)return alert("Keep at least one Super Admin");if(pw){if(pw.length<6)return alert("Password must be at least 6 characters");u.h=await hashPw(u.name,pw)}
- if(USER.role==="superadmin")u.role=r;saveCfg()}
-function delUser(i){const u=USERS[i];if(!canEdit(u))return;if(u.name===USER.name)return alert("You cannot delete your own account");if(u.role==="superadmin"&&nSA()<2)return alert("Keep at least one Super Admin");ask("Delete user "+u.name+"?").then(ok=>{if(ok){USERS.splice(i,1);saveCfg()}})}
-function lAdd(k){const L=LISTS[k](),v=$("n"+k).value.trim();if(v&&!L.includes(v)){L.push(v);saveCfg()}}
-function lSave(k,i){const v=$("l"+k+i).value.trim();if(v){LISTS[k]()[i]=v;saveCfg()}}
-function lDel(k,i){const L=LISTS[k]();if(L.length>1)ask("Remove "+L[i]+" from the list? Past trips keep their value.").then(ok=>{if(ok){L.splice(i,1);saveCfg()}})}
-function listBlock(k,L,t){return `<h3>${t}</h3><table>`+L.map((v,i)=>`<tr><td><input id="l${k}${i}" value="${esc(v)}"></td><td style="width:150px"><button class="b s" onclick="lSave('${k}',${i})">Save</button><button class="b s r" onclick="lDel('${k}',${i})">Remove</button></td></tr>`).join("")+`<tr><td><input id="n${k}" placeholder="Add new"></td><td><button class="b s" onclick="lAdd('${k}')">Add</button></td></tr></table>`}
-function renderSettings(){if(!USER||hidden(USER,8)||!$("settings"))return;const sa=USER.role==="superadmin";
- $("settings").innerHTML=`<h3>Users</h3><div class="wrap"><table><tr><th>Username</th><th>Role</th><th>New password (blank = keep)</th><th></th></tr>`+USERS.map((u,i)=>{const e=canEdit(u);return `<tr><td>${esc(u.name)}</td><td>${e&&sa?`<select id="ur${i}">${ROLES.map(r=>`<option ${r===u.role?"selected":""}>${r}</option>`).join("")}</select>`:u.role}</td><td>${e?`<input id="up${i}" type="password" autocomplete="new-password">`:""}</td><td>${e?`<button class="b s" onclick="saveUser(${i})">Save</button><button class="b s r" onclick="delUser(${i})">Delete</button>`:""}</td></tr>`}).join("")+`<tr><td><input id="nu" placeholder="new username"></td><td><select id="nr">${(sa?ROLES:["user","supervisor"]).map(r=>`<option>${r}</option>`).join("")}</select></td><td><input id="npw" type="password" placeholder="password (min 6)" autocomplete="new-password"></td><td><button class="b s" onclick="addUser()">Add user</button></td></tr></table></div><p>To rename a user, add a new one and delete the old one.</p>`+listBlock("veh",VEH,"Vehicles")+listBlock("inst",INST,"Institutions")+tariffBlock()+battaBlock()+logoBlock()+auditBlock()+resetBlock()}
-let AUD="";
-function tariffBlock(){if(!SA())return "";const rows=Object.keys(RATES).map((k,i)=>`<tr><td>${esc(k)}</td>${RATES[k].map((v,j)=>`<td><input type="number" step="0.5" id="tf${i}_${j}" value="${v}"></td>`).join("")}</tr>`).join("");
- return `<h3>Tariff (Super Admin)</h3><div class="wrap"><table><tr><th>Service</th><th>Per KM, first 20 KM</th><th>Per KM above 20 KM</th><th>Waiting per hour</th></tr>${rows}</table></div><div class="g"><div><label>Freezer base (₹, up to 20 KM)</label><input type="number" id="tfb" value="${FRZ.base}"></div><div><label>Freezer per KM above 20</label><input type="number" id="tfp" value="${FRZ.per}"></div><div><label>Mahaprasthanam free KM</label><input type="number" id="tmf" value="${MP.free}"></div><div><label>Mahaprasthanam rate per KM after</label><input type="number" id="tmr" value="${MP.rate}"></div><div><label>Cleaning charge, death cases (₹)</label><input type="number" id="tcd" value="${CLEAN.death}"></div><div><label>Cleaning charge, MLC with blood stains (₹)</label><input type="number" id="tcm" value="${CLEAN.mlc}"></div></div><button class="b" onclick="saveTariff()">Save tariff</button><p>New rates apply to bills saved from now on. Old trips are recalculated when opened and saved again.</p>`}
-function saveTariff(){if(!SA())return;const R={};Object.keys(RATES).forEach((k,i)=>{R[k]=[0,1,2].map(j=>n($("tf"+i+"_"+j).value))});RATES=R;FRZ={base:n($("tfb").value),per:n($("tfp").value)};MP={free:n($("tmf").value),rate:n($("tmr").value)};CLEAN={death:n($("tcd").value),mlc:n($("tcm").value)};audit("TARIFF","",JSON.stringify({RATES:RATES,FRZ:FRZ,MP:MP}));saveCfg();upd()}
-function auditBlock(){return `<h3>Audit log</h3><button class="b" onclick="loadAudit()">Load latest 300 entries</button><div class="wrap">${AUD}</div>`}
-function loadAudit(){fetch(WEB_APP_URL+"?action=audit").then(r=>r.json()).then(d=>{AUD="<table><tr><th>When</th><th>Who</th><th>Action</th><th>Ref</th><th>Details</th></tr>"+(d.audit||[]).map(a=>`<tr><td>${esc(a.at)}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td>${esc(a.ref)}</td><td>${esc(a.detail)}</td></tr>`).join("")+"</table>";renderSettings()}).catch(()=>alert("Could not load the audit log. Update the Apps Script first."))}
-function logoBlock(){return `<h3>Logo (printed on request forms and bills)</h3>${LOGO?`<img src="${LOGO}" style="max-height:80px;display:block;margin:6px 0">`:"<p>No logo uploaded yet.</p>"}<input type="file" accept="image/*" onchange="logoUp(this)" style="width:auto">${LOGO?` <button class="b s r" onclick="logoDel()">Remove logo</button>`:""}`}
-function logoUp(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let w=Math.min(300,im.width),q=.85,d;const c=document.createElement("canvas");do{c.width=w;c.height=Math.round(im.height*w/im.width);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",q);q-=.1;w=Math.round(w*.9)}while(d.length>35000&&q>.2);LOGO=d;saveCfg()};im.src=r.result};r.readAsDataURL(f)}
-function logoDel(){LOGO="";saveCfg()}
-function renderHome(){if(!USER||!$("home"))return;const pend=trips.filter(t=>!t.closed&&!t.cancelled).length,td=today(),tb=trips.filter(t=>t.date===td).length;
- const T=[[0,"📋","New Booking","Take a booking and print the request form"],[1,"💳","Payments & GST Bill",pend+" pending trip"+(pend===1?"":"s")],[2,"📁","Trip History","Finished trips and invoices"],[3,"🧾","Accounts & Vouchers","Expense vouchers and daily profit"],[7,"📊","Dashboard","Trips, collections and profit"],[10,"📑","Reports","GST register, cash closing, vehicle & fuel"],[11,"🧮","Driver Batta","Wages and meal allowances"],[4,"🏥","Institution Summary",""],[5,"₹","Tariff & Rules",""],[6,"💾","Backup & Restore",""],[8,"⚙️","Admin Settings","Users, vehicles, logo"]].filter(x=>!hidden(USER,x[0]));
- $("home").innerHTML=`<p style="font-size:16px">Welcome, <b>${esc(USER.name)}</b>. Today: ${tb} booking${tb===1?"":"s"} · ${pend} pending payment${pend===1?"":"s"} · ${trips.filter(t=>!t.closed&&!t.cancelled&&!t.dispatched&&!n(t.legacy)).length} awaiting dispatch.</p><div class="tiles">`+T.map(x=>`<button class="tile" onclick="${x[0]===0?"goBooking()":"show("+x[0]+")"}"><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join("")+"</div>"}
-const grp=(L,key,lab)=>{const G={};L.forEach(t=>{const k=key(t)||"—";(G[k]=G[k]||[]).push(t)});return `<h3>${lab}</h3><div class="wrap"><table><tr><th>${lab}</th><th>Trips</th><th>KM</th><th>Billed</th><th>Collected</th><th>Expenses</th></tr>`+Object.keys(G).sort().map(k=>{const a=G[k];return `<tr><td>${esc(k)}</td><td>${a.length}</td><td>${sum(a,t=>n(t.distance))}</td><td>${inr(sum(a,t=>calc(t).net))}</td><td>${inr(sum(a,t=>calc(t).rec))}</td><td>${inr(sum(a,exp))}</td></tr>`}).join("")+"</table></div>"};
-function renderDash(){if(!USER||hidden(USER,7)||!$("dash"))return;const f=$("df").value,e=$("dt").value,L=trips.filter(t=>!t.cancelled&&(!f||t.date>=f)&&(!e||t.date<=e)),C=L.filter(t=>t.closed);
- const K=[["Trips booked",L.length],["Closed",C.length],["Pending (all dates)",trips.filter(t=>!t.closed&&!t.cancelled).length],["Total KM",sum(L,t=>n(t.distance))],["Billed",inr(sum(C,t=>calc(t).net))],["Collected",inr(sum(L,t=>calc(t).rec))],["Due on closed trips",inr(sum(C,t=>calc(t).due))],["Expenses",inr(sum(L,exp)+vIn(f,e))],["Net profit",inr(sum(L,t=>calc(t).rec)-sum(L,exp)-vIn(f,e))]];
- const days=[...Array(7)].map((_,i)=>new Date(Date.now()-i*864e5).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"})).reverse(),v=days.map(d=>sum(trips.filter(t=>t.date===d),t=>calc(t).rec)),mx=Math.max(1,...v);
- $("dash").innerHTML=`<div class="kpi" style="margin-top:12px">${K.map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join("")}</div><h3>Collections, last 7 days</h3><div style="display:flex;align-items:flex-end;gap:8px;height:120px">${days.map((d,i)=>`<div style="flex:1;text-align:center;font-size:11px"><div style="background:var(--red);height:${Math.round(v[i]/mx*80)}px"></div>${inr(v[i])}<br>${d.slice(5)}</div>`).join("")}</div>`+grp(L,t=>t.service,"Service")+grp(L,t=>t.vehicle,"Vehicle")+grp(L,t=>t.institution,"Institution")+grp(L,t=>t.billEnteredBy,"Entered by")}
-document.addEventListener("input",e=>{if(e.target.id==="df"||e.target.id==="dt")renderDash()});
-/* ---------- in-page dialogs (alert/confirm are blocked inside Google Sites) ---------- */
-function dlg(text,mode){return new Promise(res=>{const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:flex;align-items:center;justify-content:center";
- o.innerHTML='<div style="background:#fff;padding:20px;border-radius:8px;max-width:440px;width:90%"><p style="white-space:pre-wrap;margin:0 0 10px"></p><input style="display:none;margin-bottom:12px"><div style="text-align:right"></div></div>';o.querySelector("p").textContent=text;
- const inp=o.querySelector("input"),bx=o.firstChild.lastChild;if(mode===2){inp.style.display="";setTimeout(()=>inp.focus(),50)}
- const mk=(t,v,c)=>{const b=document.createElement("button");b.className="b"+(c?" r":"");b.textContent=t;b.onclick=()=>{o.remove();res(mode===2&&v?inp.value:v)};bx.appendChild(b)};
- if(mode)mk("Cancel",mode===2?null:false);mk("OK",true,true);document.body.appendChild(o)})}
-window.alert=t=>{dlg(String(t),0)};const ask=t=>dlg(String(t),1),askText=t=>dlg(String(t),2);
-window.addEventListener("error",e=>{msg("Error: "+e.message)});
-/* ---------- estimate ---------- */
-function estTable(km,ch){if(!(km>0))return "<p>Enter the round-trip KM to see the estimate.</p>";const add=(ch||[]).filter(c=>n(c.amt)>0),A=add.reduce((q,c)=>q+n(c.amt),0),f=sv=>calc({service:sv,distance:km}).basic;
- const rows=[["ACLS","ACLS"],["BLS","BLS"],["Patient Transport (PTAS)","PTAS"],["MV","MV"]].concat(RATES.BCI&&RATES.BCI[0]>0?[["BCI","BCI"]]:[]).map(a=>{const b=f(a[1]);return `<tr><td>${a[0]}</td><td class="r">${inr(b)}</td><td class="r">${inr(A)}</td><td class="r"><b>${inr(b+A)}</b></td></tr>`}).join("");
- return `<table><tr><th>Service</th><th class="r">Trip fare (${km} KM)</th><th class="r">Additional charges</th><th class="r">Total estimate</th></tr>${rows}</table>${add.length?`<p><b>Additional charges included:</b> ${add.map(c=>esc(c.cat)+" "+inr(n(c.amt))).join(" · ")}</p>`:""}${add.some(c=>c.cat==="Freezer")?"":`<p>Freezer box, if required: ${inr(frzAuto(km))} (added to the estimate when selected).</p>`}`}
-let EST_LAST="",NOTE_LAST="";
-function estBoxes(){const km=Math.floor(n(cur.distance));if(!(km>0&&String(cur.pickup||"").trim()&&String(cur.drop||"").trim()))return `<div class="box">Enter the <b>Pickup</b> and <b>Drop</b> locations and the round-trip KM to see the estimated trip details and prices.</div>`;
- const A=(cur.charges||[]).reduce((q,c)=>q+n(c.amt),0),pr=sv=>calc({service:sv,distance:km}).basic+A,box=(k,l,cls)=>{const unset=k==="BCI"&&!(RATES.BCI&&RATES.BCI[0]>0);return `<div class="pbox ${cls||""} ${cur.service===k?"sel":""}" data-svc="${k}"><small>${l}</small><span class="big">${unset?"Rate not set":inr(pr(k))}</span></div>`};
- return `<p class="trip"><b>${esc(cur.pickup)}</b> → <b>${esc(cur.drop)}</b><br>${km} KM round trip${A?" · includes "+inr(A)+" additional charges":""}</p>`+[["BLS","BLS"],["BCI","BCI"],["PTAS","Patient Transport"],["MV","Mortuary Van"],["Mahaprasthanam","Mahaprasthanam"]].map(x=>box(x[0],x[1])).join("")+box("ACLS","ACLS","sm")}
-document.addEventListener("input",e=>{if(e.target.classList.contains("chnote")){const c=cur.charges[+e.target.dataset.i];if(c)c.note=e.target.value}});
-document.addEventListener("click",e=>{const x=e.target.closest("[data-svc]");if(x){$("service").value=x.dataset.svc;upd()}});
-function estNotes(){return `<ul style="margin:6px 0;padding-left:18px"><li><b>100% of the estimate must be paid before the vehicle is dispatched. No payment, no vehicle.</b></li><li>If the actual KM is more than the estimate, the extra KM is payable. If it is less, the fixed estimated amount must still be paid.</li><li>Cleaning charges of ${inr(CLEAN.death)} apply on all death cases. For Medico Legal Cases (MLC), cleaning charges of ${inr(CLEAN.mlc)} apply in case of blood stains.</li><li>Disposable items are charged at MRP.</li></ul>`}
-function estHTML(t,r){const km=Math.floor(n(t.distance));return `${head()}<h2>ESTIMATE / అంచనా</h2><table><tr><td>Estimate for request no: <b>${esc(t.serial)}</b></td><td>Date: ${esc(t.date)}</td></tr><tr><td>Patient: ${esc(t.customer)}</td><td>Mobile: ${esc(t.phone)}</td></tr><tr><td>Hospital ID: ${esc(t.caseNo)}</td><td>Round-trip distance: <b>${km} KM</b></td></tr><tr><td colspan="2">Pickup: ${esc(t.pickup)} → Drop: ${esc(t.drop)}</td></tr></table>${estTable(km,t.charges)}
-<div class="fare">Selected service: <b>${esc(t.service)}</b> · Payable before dispatch (100%): <b>${inr(r.net)}</b> · Paid: ${inr(r.rec)} · Still to collect: <b>${inr(Math.max(0,r.net-r.rec))}</b><br><b>NO PAYMENT, NO VEHICLE / చెల్లింపు లేకపోతే వాహనం లేదు</b></div>
-<b>Terms and conditions / నిబంధనలు</b><ol class="t">${termsAll().map(x=>`<li>${x[0]}<br>${x[1]}</li>`).join("")}</ol><p>GST 0%.</p><div class="sig"><div>Customer</div><div>Authorised Signatory</div></div>`}
-/* ---------- driver batta ---------- */
-function battaOpts(){const e=$("bDuty");if(!e)return;const v=e.value;e.innerHTML=BAT.map(d=>`<option value="${esc(d.k)}">${esc(d.n)}</option>`).join("");if(v)e.value=v}
-function battaCalc(k,km,m){const d=BAT.find(x=>x.k===k)||BAT[0],extra=(km>d.limit&&d.rate>0)?km-d.limit:0,extraAmt=extra*d.rate,baseBatta=d.base+extraAmt;let meal=0;if(km>MEAL.after){if(m.b)meal+=MEAL.b;if(m.l)meal+=MEAL.l;if(m.d)meal+=MEAL.d}return{d:d,base:d.base,extra:extra,extraAmt:extraAmt,baseBatta:baseBatta,meal:meal,total:baseBatta+meal}}
-function battaState(){const km=Math.floor(n($("bKm").value)),m={b:$("bB").checked,l:$("bL").checked,d:$("bD").checked};return{name:$("bName").value.trim(),trip:$("bTrip").value.trim(),duty:$("bDuty").value,km:km,m:m,res:battaCalc($("bDuty").value,km,m)}}
-function renderBatta(){if(!$("bOut"))return;const b=battaState(),r=b.res,mealNote=(!b.m.b&&!b.m.l&&!b.m.d)||b.km>MEAL.after?"":" (meals not applicable at "+MEAL.after+" KM or less)";
- $("bOut").innerHTML=`${esc(r.d.n)} · ${b.km} KM<br>Base wage: <b>${inr(r.base)}</b> (up to ${r.d.limit} KM)<br>Extra KM: ${r.extra} × ${inr(r.d.rate)} = <b>${inr(r.extraAmt)}</b><br>Batta: <b>${inr(r.baseBatta)}</b><br>Meal allowance: <b>${inr(r.meal)}</b>${mealNote}<br>Total payable: <b>${inr(r.total)}</b><p style="font-size:12px;margin:8px 0 0">Meal allowance after ${MEAL.after} KM: Breakfast ${inr(MEAL.b)}, Lunch ${inr(MEAL.l)}, Dinner ${inr(MEAL.d)}. Any expense beyond these limits must be borne by the staff. No other allowances are permitted.</p>`}
-function printBatta(){const b=battaState();if(!(b.km>0))return alert("Enter the total KM first");openPrint(b,"bat")}
-function batHTML(b){const r=b.res;return `${head()}<h2>DRIVER BATTA SLIP</h2><table><tr><td>Date: ${today()}</td><td>Trip no: ${esc(b.trip)}</td></tr><tr><td>Name: ${esc(b.name)}</td><td>Duty: ${esc(r.d.n)}</td></tr><tr><td colspan="2">Total round-trip KM: <b>${b.km}</b></td></tr></table><table><tr><td>Base wage (up to ${r.d.limit} KM)</td><td class="r">${inr(r.base)}</td></tr><tr><td>Extra ${r.extra} KM × ${inr(r.d.rate)}</td><td class="r">${inr(r.extraAmt)}</td></tr><tr><td>Meal allowance</td><td class="r">${inr(r.meal)}</td></tr><tr><td><b>Total payable</b></td><td class="r"><b>${inr(r.total)}</b></td></tr></table><p>Meals after ${MEAL.after} KM: Breakfast ${inr(MEAL.b)}, Lunch ${inr(MEAL.l)}, Dinner ${inr(MEAL.d)}. Any expense beyond these limits must be borne by the staff. No other allowances are permitted.</p><div class="sig"><div>Driver / staff</div><div>Supervisor</div><div>Accountant</div></div>`}
-document.addEventListener("input",e=>{const id=e.target.id;if(id==="bTrip"){const t=trips.find(x=>String(x.serial).toLowerCase()===e.target.value.trim().toLowerCase());if(t){$("bKm").value=t.distance||"";$("bName").value=t.driver||""}}if(["bTrip","bName","bKm"].includes(id))renderBatta()});
-document.addEventListener("change",e=>{if(["bDuty","bB","bL","bD"].includes(e.target.id))renderBatta()});
-function battaBlock(){if(!SA())return "";return `<h3>Driver batta rates (Super Admin)</h3><div class="wrap"><table><tr><th>Duty type</th><th>Base wage ₹</th><th>KM limit</th><th>Extra ₹ per KM</th></tr>${BAT.map((d,i)=>`<tr><td>${esc(d.n)}</td><td><input type="number" id="bt${i}_0" step="0.5" value="${d.base}"></td><td><input type="number" id="bt${i}_1" value="${d.limit}"></td><td><input type="number" id="bt${i}_2" step="0.25" value="${d.rate}"></td></tr>`).join("")}</table></div><div class="g"><div><label>Breakfast ₹</label><input type="number" id="bmb" value="${MEAL.b}"></div><div><label>Lunch ₹</label><input type="number" id="bml" value="${MEAL.l}"></div><div><label>Dinner ₹</label><input type="number" id="bmd" value="${MEAL.d}"></div><div><label>Meals apply after KM</label><input type="number" id="bma" value="${MEAL.after}"></div></div><button class="b" onclick="saveBatta()">Save batta rates</button>`}
-function saveBatta(){if(!SA())return;BAT=BAT.map((d,i)=>Object.assign({},d,{base:n($("bt"+i+"_0").value),limit:n($("bt"+i+"_1").value),rate:n($("bt"+i+"_2").value)}));MEAL={b:n($("bmb").value),l:n($("bml").value),d:n($("bmd").value),after:n($("bma").value)};audit("BATTA","",JSON.stringify({BAT:BAT,MEAL:MEAL}));saveCfg();renderBatta()}
-/* ---------- system reset ---------- */
-function resetBlock(){if(!SA())return "";return `<h3>System reset (Super Admin only)</h3><p>Archives all trips and expense vouchers into new tabs in your Google Sheet, confirms the backup, then clears the active data for a clean new period. Users, vehicles, tariff and logo are kept.</p><button class="b r" onclick="systemReset()">System Reset…</button>`}
-async function systemReset(){if(!SA())return;const t=await askText("SYSTEM RESET\nAll trips and expense vouchers will be archived to new tabs in your Google Sheet, then cleared. Users, vehicles, tariff and logo are kept.\nType RESET to continue.");if(t!=="RESET")return;
- try{exportJ()}catch(e){}msg("Backing up to the Google Sheet…");let a=null;try{a=await (await fetch(WEB_APP_URL+"?action=archive")).json()}catch(e){}
- if(!a||!a.ok){alert("Backup FAILED. Nothing was changed. Update the Apps Script to the latest version and try again.");msg("Reset cancelled");return}
- if(!(await ask("Backup complete: "+a.rows+" trips and "+a.expRows+" vouchers saved in the tab "+a.name+".\nClear the active data and start a new period now?")))return;
- let r=null;try{r=await (await fetch(WEB_APP_URL+"?action=reset&name="+encodeURIComponent(a.name))).json()}catch(e){}
- if(!r||!r.ok){alert("The reset did not complete"+(r&&r.error?": "+r.error:"")+". Your data is still in place and the backup tab exists.");return}
- trips=[];expenses=[];store();storeExp();RESETAT=Date.now();RS=RESETAT;try{localStorage.setItem("svims_reset",String(RS))}catch(e){}audit("RESET","",a.name);saveCfg();newTrip(true);renderAll();alert("Reset complete. Previous data is archived in the tab "+a.name+". The system is clean.")}
-/* ---------- import old trips ---------- */
-let IMP={head:[],rows:[],map:{},res:[]};
-const IMPF=[["serial","Old invoice / trip no."],["date","Date *"],["customer","Patient / customer *"],["phone","Mobile"],["institution","Institution"],["caseNo","Hospital ID"],["service","Service"],["vehicle","Vehicle"],["driver","Driver"],["pickup","Pickup"],["drop","Drop"],["distance","KM"],["total","Total amount *"],["received","Amount received"]];
-const IMPRE={serial:/inv|bill|serial|trip\s*no|sl\.?\s*no/i,date:/date/i,customer:/name|patient|customer/i,phone:/mobile|phone|contact|cell/i,caseNo:/hospital\s*id|patient\s*id|case|uhid|ip\s*no|mr\s*no/i,institution:/institut|hospital/i,service:/service|ambulance|type/i,vehicle:/vehicle|veh/i,driver:/driver/i,pickup:/pick|from|source/i,drop:/drop|destination|\bto\b/i,distance:/km|dist/i,total:/total|amount|fare|bill\s*amt/i,received:/received|paid|collect/i};
-function csvParse(t){const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);c="";rows.push(r);r=[]}else c+=ch}if(c!==""||r.length){r.push(c);rows.push(r)}return rows.filter(x=>x.some(v=>String(v).trim()!==""))}
-function chk(y,mo,d){y=+y;mo=+mo;d=+d;if(y<2000||y>2100||mo<1||mo>12||d<1||d>31)return "";return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
-function pDate(v){v=String(v||"").trim();if(!v)return "";let m;if(/^\d{5}(\.\d+)?$/.test(v))return new Date(Math.round((+v-25569)*864e5)).toISOString().slice(0,10);
- if(m=v.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))return chk(m[1],m[2],m[3]);
- if(m=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/)){let y=m[3];if(y.length===2)y="20"+y;return chk(y,m[2],m[1])}
- if(m=v.match(/^(\d{1,2})[-\s]([A-Za-z]{3})[a-z]*[-\s,]*(\d{2,4})/)){const mo=MON.indexOf(m[2].toUpperCase())+1;let y=m[3];if(y.length===2)y="20"+y;return mo?chk(y,mo,m[1]):""}return ""}
-const pNum=v=>parseFloat(String(v==null?"":v).replace(/[^\d.]/g,""))||0;
-function loadXlsx(buf){const go=()=>{try{const wb=XLSX.read(buf,{type:"array"});impLoad(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""}))}catch(e){alert("Could not read the Excel file. Save it as CSV and try again.")}};
- if(window.XLSX)return go();const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=go;sc.onerror=()=>alert("The Excel reader could not load (internet needed). Save the file as CSV and upload that instead.");document.head.appendChild(sc)}
-$("impf").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();if(/\.xlsx?$/i.test(f.name)){r.onload=()=>loadXlsx(r.result);r.readAsArrayBuffer(f)}else{r.onload=()=>impLoad(csvParse(String(r.result).replace(/^\uFEFF/,"")));r.readAsText(f)}});
-function impLoad(rows){if(rows.length<2)return alert("The file has no data rows");IMP.head=rows[0].map(x=>String(x==null?"":x).trim());IMP.rows=rows.slice(1);IMP.map={};const used={};
- ["caseNo","serial","phone","date","customer","institution","service","vehicle","driver","pickup","drop","distance","received","total"].forEach(k=>{const i=IMP.head.findIndex((h,j)=>!used[j]&&IMPRE[k].test(h));IMP.map[k]=i;if(i>=0)used[i]=1});impUI()}
-function impUI(){const H=IMP.head,opt=sel=>'<option value="">— not in file —</option>'+H.map((h,i)=>`<option value="${i}" ${sel===i?"selected":""}>${esc(h||"(column "+(i+1)+")")}</option>`).join("");
- $("imp").innerHTML=`<p>File has <b>${IMP.rows.length}</b> rows. Match each field to a column of your file:</p><div class="g">${IMPF.map(f=>`<div><label>${f[1]}</label><select id="im_${f[0]}">${opt(IMP.map[f[0]])}</select></div>`).join("")}</div>
-<h3>Batch settings</h3><div class="g"><div><label>Payment status for all imported trips</label><select id="imStat"><option value="paid">All Paid (closed)</option><option value="partial">Partial (uses the Amount received column, else the % below)</option><option value="unpaid">Not Paid (pending)</option></select></div><div><label>Partial: % received if no column</label><input id="imPct" type="number" value="50" min="0" max="100"></div><div><label>Invoice numbers</label><select id="imInv"><option value="retain">Keep old numbers from the file</option><option value="new">Generate new numbers (SVIMS/MON/NN)</option></select></div><div><label>Service if not matched</label><select id="imSvc">${SERV.map(x=>`<option>${x}</option>`).join("")}</select></div><div><label>Institution if not matched</label><select id="imInst">${INST.map(x=>`<option>${esc(x)}</option>`).join("")}</select></div></div>
-<button class="b" onclick="impPreview()">Preview records</button><div id="impPrev"></div>`;impPreview()}
-function impParse(){const m={};IMPF.forEach(f=>{const v=$("im_"+f[0]).value;m[f[0]]=v===""?-1:+v});IMP.map=m;const g=(r,k)=>m[k]>=0&&r[m[k]]!=null?String(r[m[k]]).trim():"";
- const mode=$("imStat").value,pct=n($("imPct").value),dS=$("imSvc").value,dI=$("imInst").value;
- return IMP.rows.map(r=>{const bad=[],warn=[],d=pDate(g(r,"date")),tot=pNum(g(r,"total"));if(!d)bad.push("date");if(!g(r,"customer"))bad.push("name");if(!(tot>0))bad.push("amount");
-  let ph=g(r,"phone").replace(/\D/g,"");if(ph.length>10)ph=ph.slice(-10);if(ph.length!==10)warn.push("phone");
-  let sv=g(r,"service").toUpperCase().replace(/\s+/g,"");sv=SERV.find(x=>x.toUpperCase()===sv)||(/MAHA/.test(sv)?"Mahaprasthanam":dS);
-  const ins=INST.find(x=>x.toUpperCase()===g(r,"institution").toUpperCase())||dI;
-  let rec=mode==="paid"?tot:mode==="unpaid"?0:(m.received>=0?Math.min(tot,pNum(g(r,"received"))):Math.round(tot*pct/100));
-  const t={serial:null,date:d,customer:g(r,"customer"),phone:ph||g(r,"phone"),institution:ins,caseNo:g(r,"caseNo"),service:sv,vehicle:g(r,"vehicle"),driver:g(r,"driver"),driverType:"Salary Driver",pickup:g(r,"pickup"),drop:g(r,"drop"),distance:Math.floor(pNum(g(r,"distance"))),legacy:tot,closed:tot>0&&rec>=tot,cancelled:false,advRows:[],balRows:rec>0?[{mode:"Cash",amt:rec,ref:"Imported",date:d,by:"Import"}]:[],charges:[],waitingHours:0,discount:0,billEnteredBy:"Import",billClosedBy:(tot>0&&rec>=tot)?"Import":""};
-  return{t:t,old:g(r,"serial"),rec:rec,bad:bad,warn:warn}})}
-function impPreview(){const P=impParse();IMP.res=P;const ok=P.filter(x=>!x.bad.length).length;
- $("impPrev").innerHTML=`<p>Ready: <b>${ok}</b> · With problems (cannot be imported until fixed in the file): <b>${P.length-ok}</b> · Phone warnings: ${P.filter(x=>x.warn.length).length}</p><div class="wrap" style="max-height:340px;overflow:auto"><table><tr><th>Import</th><th>#</th><th>Old no</th><th>Date</th><th>Customer</th><th>Phone</th><th>Service</th><th>KM</th><th>Total</th><th>Received</th><th>Issues</th></tr>`+P.map((x,i)=>`<tr><td><input type="checkbox" class="imi" data-i="${i}" ${x.bad.length?"disabled":"checked"} style="width:auto"></td><td>${i+1}</td><td>${esc(x.old)}</td><td>${esc(x.t.date)}</td><td>${esc(x.t.customer)}</td><td>${esc(x.t.phone)}</td><td>${esc(x.t.service)}</td><td>${x.t.distance}</td><td>${inr(x.t.legacy)}</td><td>${inr(x.rec)}</td><td>${esc(x.bad.concat(x.warn).join(", "))}</td></tr>`).join("")+`</table></div><button class="b r" onclick="impRun()">Import selected trips</button>`}
-function impRun(){const P=IMP.res.filter((x,i)=>{const c=document.querySelector('.imi[data-i="'+i+'"]');return c&&c.checked&&!x.bad.length});if(!P.length)return alert("Nothing is selected to import");
- ask("Import "+P.length+" trips into the system and the Google Sheet?").then(go=>{if(!go)return;const inv=$("imInv").value,used=new Set(trips.map(t=>String(t.serial))),out=[];
-  P.sort((a,b)=>a.t.date.localeCompare(b.t.date)).forEach(x=>{const t=x.t;let sn=(inv==="retain"&&x.old&&!used.has(x.old))?x.old:null;if(!sn)sn=nextSerial(t.date);t.serial=sn;used.add(sn);trips.push(t);out.push(t)});
-  store();const rows=out.map(toRow);for(let i=0;i<rows.length;i+=100){const part=rows.slice(i,i+100);setTimeout(()=>post({__batch:part}),(i/100)*1500)}
-  audit("IMPORT","",out.length+" old trips imported");renderAll();$("imp").innerHTML="";const cl=out.filter(t=>t.closed).length;alert("Imported "+out.length+" trips: "+cl+" paid and closed, "+(out.length-cl)+" pending. They are being sent to the Google Sheet now. Wait a few seconds, then press Refresh Cloud to check.")})}
-/* ---------- reports ---------- */
-let RPT={t:"",h:[],r:[]};const f2=v=>(Math.round(n(v)*100)/100).toFixed(2),inR=(d,f,e)=>(!f||String(d)>=f)&&(!e||String(d)<=e);
-function showRpt(t,h,r,extra){RPT={t:t,h:h,r:r};$("rout").innerHTML=`<h3>${esc(t)}</h3>${extra||""}<div class="wrap"><table><tr>${h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
- $("rcsv").value=[h].concat(r).map(x=>x.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n")}
-function payRowsAll(f,e){const o=[];trips.forEach(t=>[["Advance",t.advRows],["Balance",t.balRows]].forEach(k=>(k[1]||[]).forEach(x=>{if(n(x.amt)>0&&inR(x.date||t.date,f,e))o.push({d:x.date||t.date,t:t,kind:k[0],mode:x.mode,amt:n(x.amt),ref:x.ref||"",by:x.by||""})})));return o}
-function renderRpt(){const k=$("rk").value,f=$("rf").value,e=$("rt").value,rng=" ("+f+" to "+e+")";
- if(k==="gst"){const L=trips.filter(t=>t.closed&&!t.cancelled&&inR(t.date,f,e)).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.serial).localeCompare(String(b.serial))),T=sum(L,t=>calc(t).net);
-  showRpt("GST sales register"+rng,["Invoice no","Date","Customer","Service","SAC","Taxable value","GST rate","GST amount","Invoice total"],L.map(t=>[t.serial,t.date,t.customer,t.service,"999315",f2(calc(t).net),"0%","0.00",f2(calc(t).net)]).concat([["TOTAL","","","","",f2(T),"","0.00",f2(T)]]),`<p>Invoices: <b>${L.length}</b> · Taxable value (GST at 0%): <b>${inr(T)}</b> · GST payable: <b>₹0</b>. Only closed (fully paid) trips with a GST invoice are included. Please confirm the filing format with your CA.</p>`)}
- else if(k==="cash"){const P=payRowsAll(f,e),M=["Cash","UPI","Bank Transfer","Card","Cheque"],G={},S={};
-  P.forEach(x=>{const a=G[x.d]=G[x.d]||{};a[x.mode]=(a[x.mode]||0)+x.amt;const b=S[x.by||"(unknown)"]=S[x.by||"(unknown)"]||{};b[x.mode]=(b[x.mode]||0)+x.amt});
-  const row=(l,a,ex)=>[l].concat(M.map(m=>f2(a[m]||0)),[f2(M.reduce((q,m)=>q+(a[m]||0),0)),ex==null?"":f2(ex)]);
-  showRpt("Daily cash closing"+rng,["Date / staff"].concat(M,["Total collected","Expenses (vouchers)"]),Object.keys(G).sort().map(d=>row(d,G[d],vIn(d,d))).concat([["— By staff —","","","","","","",""]],Object.keys(S).sort().map(u=>row("Staff: "+u,S[u],null))),"<p>Collections are grouped by payment date. Staff is the person who entered the payment.</p>")}
- else if(k==="veh"){const L=trips.filter(t=>!t.cancelled&&inR(t.date,f,e)),X=expenses.filter(v=>inR(v.date,f,e)),SG=fuelSeg().segs.filter(g=>inR(g.date,f,e)),names=[...new Set(VEH.concat(L.map(t=>t.vehicle),X.map(v=>v.vehicle)).filter(Boolean))];
-  showRpt("Vehicle report"+rng,["Vehicle","Trips","Trip KM","Billed","Collected","Fuel (litres)","Fuel cost","Other expenses","Avg KMPL","Last odometer"],names.map(v=>{const a=L.filter(t=>t.vehicle===v),fu=X.filter(q=>q.vehicle===v&&q.category==="Petrol / Fuel"),ot=X.filter(q=>q.vehicle===v&&q.category!=="Petrol / Fuel"),sg=SG.filter(g=>g.vehicle===v),lit=sum(sg,g=>g.litres),km=sum(sg,g=>g.km),od=Math.max(0,...expenses.filter(q=>q.vehicle===v&&n(q.odo)>0).map(q=>n(q.odo)));
-   return [v,a.length,sum(a,t=>n(t.distance)),f2(sum(a.filter(t=>t.closed),t=>calc(t).net)),f2(sum(a,t=>calc(t).rec)),f2(sum(fu,q=>n(q.litres))),f2(sum(fu,q=>n(q.amount))),f2(sum(ot,q=>n(q.amount))),lit>0?(km/lit).toFixed(2):"–",od||"–"]}),"<p>KMPL is worked out between consecutive full-tank fills using the odometer and litres from fuel vouchers. A vehicle needs at least two full-tank fills in the loaded data to show an average.</p>")}
- else if(k==="drv"){const L=trips.filter(t=>!t.cancelled&&inR(t.date,f,e)),G={};L.forEach(t=>{const key=(t.driver||"(not entered)")+"|"+(t.driverType||"");(G[key]=G[key]||[]).push(t)});
-  showRpt("Driver report"+rng,["Driver","Type","Trips","KM","Billed (closed trips)"],Object.keys(G).sort().map(q=>{const a=G[q],d=q.split("|");return [d[0],d[1],a.length,sum(a,t=>n(t.distance)),f2(sum(a.filter(t=>t.closed),t=>calc(t).net))]}))}
- else{const P=payRowsAll(f,e).sort((a,b)=>String(a.d).localeCompare(String(b.d)));showRpt("Payments register"+rng,["Date","Trip no","Customer","Type","Mode","Amount","Reference","Entered by"],P.map(x=>[x.d,x.t.serial,x.t.customer,x.kind,x.mode,f2(x.amt),x.ref,x.by]).concat([["TOTAL","","","","",f2(sum(P,x=>x.amt)),"",""]]))}}
-function loadRange(){pull({since:$("rf").value,until:$("rt").value});msg("Loading "+$("rf").value+" to "+$("rt").value+" from the Sheet…")}
-function dlCsv(){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("rcsv").value],{type:"text/csv"}));a.download=(RPT.t||"report").replace(/\W+/g,"_")+".csv";a.click()}catch(e){alert("Download blocked. Copy the text from the box below instead.")}}
-/* ---------- receipt, home search ---------- */
-function rcpHTML(t,r){const P=[].concat((t.advRows||[]).map(x=>["Advance",x]),(t.balRows||[]).map(x=>["Balance",x])).filter(p=>n(p[1].amt));
- return `${head()}<h2>PAYMENT RECEIPT / చెల్లింపు రసీదు</h2><table><tr><td>Trip / bill no: <b>${esc(t.serial)}</b></td><td>Date: ${esc(t.date)}</td></tr><tr><td>Patient: ${esc(t.customer)}</td><td>Phone: ${esc(t.phone)}</td></tr><tr><td colspan="2">Route: ${esc(t.pickup)} → ${esc(t.drop)} · Vehicle: ${esc(t.vehicle)}</td></tr></table>
-<table><tr><th>Type</th><th>Date</th><th>Mode</th><th>Reference</th><th class="r">Amount</th></tr>${P.map(p=>`<tr><td>${p[0]}</td><td>${esc(p[1].date||t.date)}</td><td>${esc(p[1].mode)}</td><td>${esc(p[1].ref)}</td><td class="r">${inr(n(p[1].amt))}</td></tr>`).join("")}</table>
-<p>Total bill: <b>${inr(r.net)}</b> · Received: <b>${inr(r.rec)}</b> · Balance due: <b>${inr(r.due)}</b></p><b>Received: ${words(r.rec)}</b><div class="sig"><div>Customer</div><div>Received by ${esc(USER?USER.name:"")}</div><div>Authorised Signatory</div></div>`}
-function homeSearch(){const q=$("hq").value.trim().toLowerCase();if(q.length<3){$("hres").innerHTML="";return}if(/^\d{10}$/.test(q))remotePhone(q);
- const L=trips.filter(t=>[t.serial,t.customer,t.phone,t.vehicle].join(" ").toLowerCase().includes(q)).slice(0,30);
- $("hres").innerHTML="<table><tr><th>Serial</th><th>Date</th><th>Customer</th><th>Phone</th><th>Stage</th><th>Total</th><th>Due</th><th></th></tr>"+L.map(t=>{const r=calc(t),sn=esc(t.serial);return `<tr><td>${sn}</td><td>${esc(t.date)}</td><td>${esc(t.customer)}</td><td>${esc(t.phone)}</td><td>${t.cancelled?"Cancelled":t.closed?"Closed":"Booked"}</td><td>${inr(r.net)}</td><td>${inr(r.due)}</td><td><button class="b s" data-a="edit" data-s="${sn}">Open</button>${!t.closed&&!t.cancelled?`<button class="b s r" data-a="close" data-s="${sn}">Payment</button>`:""}${t.closed?`<button class="b s" data-a="inv" data-s="${sn}">Inv</button>`:""}<button class="b s" data-a="req" data-s="${sn}">Req</button><button class="b s" data-a="est" data-s="${sn}">Est</button><button class="b s" data-a="rcp" data-s="${sn}">Receipt</button></td></tr>`}).join("")+(L.length?"":'<tr><td colspan="8">No match in the loaded trips</td></tr>')+"</table>"}
-/* ---------- audit, cancel, remote lookup ---------- */
-function audit(action,ref,detail){try{post({__audit:{by:USER?USER.name:"",action:action,ref:ref,detail:String(detail||"").slice(0,900)}})}catch(e){}}
-function cancelTrip(sn){const t=trips.find(x=>x.serial===sn);if(!t)return;const rc=calc(t).rec;askText("Reason for cancelling "+sn+" ("+t.customer+")?"+(rc>0?"\nAdvance received: "+inr(rc)+". Record any refund as an expense voucher.":"")).then(rs=>{if(rs===null)return;t.cancelled=true;t.cancelReason=rs||"Cancelled";store();push(t);audit("CANCEL",sn,t.cancelReason);renderAll()})}
-let REM={};function remotePhone(ph){if(REM[ph])return;REM[ph]=1;fetch(WEB_APP_URL+"?action=phone&phone="+ph).then(r=>r.json()).then(d=>{if(d.trips&&d.trips.length){d.trips.map(fromRow).forEach(t=>{if(!trips.some(x=>x.serial===t.serial))trips.push(t)});store();lookup();if($("hq").value)homeSearch()}}).catch(()=>{})}
-/* ---------- charges, repeat customers ---------- */
-function clampPay(row,el){readForm();const net=calc(cur).net;if(net>0){const oth=["advRows","balRows"].reduce((q,k)=>q+cur[k].reduce((z,x)=>z+(x===row?0:n(x.amt)),0),0),mx=Math.max(0,net-oth);if(n(row.amt)>mx){row.amt=mx;el.value=mx;msg("Payment limited to the balance due (₹"+mx+")")}}}
-function renderCharges(){const h=(cur.charges||[]).map((c,i)=>`<div class="pay"><select class="chcat" data-i="${i}">${CATS.map(x=>`<option ${x===c.cat?"selected":""}>${x}</option>`).join("")}</select><input type="number" min="0" class="chamt" data-i="${i}" value="${esc(c.amt)}" placeholder="Amount ₹">${c.cat==="Others"?`<input class="chnote" data-i="${i}" placeholder="What is this for? (staff note)" value="${esc(c.note||"")}">`:`<span>${c.cat==="Freezer"&&c.auto?"standard rate, editable":""}</span>`}<button class="b s r" data-chdel="${i}">✕</button></div>`).join("");["chRows","chRows2"].forEach(id=>$(id).innerHTML=h)}
-function addCharge(){cur.charges=cur.charges||[];cur.charges.push({cat:CATS[0],amt:"",auto:false});renderCharges();upd()}
-function syncCh(){document.querySelectorAll(".chamt").forEach(el=>{const c=(cur.charges||[])[+el.dataset.i];if(c&&document.activeElement!==el&&String(el.value)!==String(c.amt))el.value=c.amt})}
-function lookup(){const b=$("profBox"),ph=$("phone").value;if(editing||!/^\d{10}$/.test(ph)){b.style.display="none";return}
- const L=trips.filter(t=>String(t.phone)===ph).sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.serial).localeCompare(String(x.serial)));if(!L.length){b.style.display="none";remotePhone(ph);return}
- const seen={},P=[],key=t=>String(t.customer).trim().toLowerCase();L.forEach(t=>{if(key(t)&&!seen[key(t)]){seen[key(t)]=1;P.push(t)}});b._P=P;b.style.display="";
- b.innerHTML=`<b>${P.length>1?"This number has "+P.length+" patient profiles":"Repeat customer"}. Select the patient:</b><br>`+P.map((t,i)=>`<button class="b s" data-prof="${i}">${esc(t.customer)} (${L.filter(x=>key(x)===key(t)).length} trips)</button>`).join("")+`<button class="b s r" data-prof="new">+ New name</button>`;
- if(P.length===1&&!$("customer").value.trim())pickProf(0)}
-function pickProf(i){const t=$("profBox")._P[i];if(!t)return;$("customer").value=t.customer;if(t.institution&&INST.includes(t.institution))$("institution").value=t.institution;["pickup","drop"].forEach(f=>{if(!$(f).value.trim())$(f).value=t[f]||""});upd()}
-document.addEventListener("input",e=>{const el=e.target;if(el.classList.contains("chamt")){const c=cur.charges[+el.dataset.i];c.amt=el.value;c.auto=false;upd()}if(el.id==="vq")renderAcc();if(el.id==="hq")homeSearch();if(el.id==="phone"){el.value=el.value.replace(/\D/g,"").slice(0,10);lookup()}});
-document.addEventListener("change",e=>{const el=e.target;if(el.classList.contains("chcat")){const c=cur.charges[+el.dataset.i];c.cat=el.value;if(c.cat==="Freezer"){c.auto=true;c.amt=frzAuto(Math.floor(n(cur.distance)))}else{c.auto=false;c.amt=0}renderCharges();upd()}});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-prof]");if(b){if(b.dataset.prof==="new"){$("customer").value="";$("customer").focus()}else pickProf(+b.dataset.prof)}const c=e.target.closest("[data-chdel]");if(c){cur.charges.splice(+c.dataset.chdel,1);renderCharges();upd()}});
-/* ---------- tabs & events ---------- */
-const NAMES=["1 · Booking & Request","2 · Payment & GST Bill","Trip History","3 · Accounts & Expenses","Institution Summary","Tariff & Rules","Backup & Restore","Dashboard","Admin Settings","Home","Reports","Driver Batta"];
-function show(i){if(USER&&hidden(USER,i))return;if(i===1)showClose(false);document.querySelectorAll(".tab").forEach((e,j)=>e.classList.toggle("on",i===j));document.querySelectorAll("#nav button").forEach(e=>e.classList.toggle("on",+e.dataset.t===i));if(i)renderAll()}
-function opts(id,a){const v=$(id).value;$(id).innerHTML=a.map(x=>`<option>${esc(x)}</option>`).join("");if(a.includes(v))$(id).value=v}
-document.addEventListener("input",e=>{const d=e.target.dataset;if(d&&d.k){const row=cur[d.k+"Rows"][d.i];row[d.f]=e.target.value;if(d.f==="amt")clampPay(row,e.target);upd();return}if(FIELDS.includes(e.target.id)){if(e.target.id==="date"&&!editing)$("serial").value=nextSerial(e.target.value||today());upd()}if(e.target.id==="q")renderReg();if(e.target.id==="pq")renderPend()});
-document.addEventListener("change",e=>{const d=e.target.dataset;if(d&&d.k){cur[d.k+"Rows"][d.i][d.f]=e.target.value;upd()}else if(FIELDS.includes(e.target.id)){if(e.target.id==="date"&&!editing)$("serial").value=nextSerial(e.target.value||today());upd()}});
-const rowClick=e=>{const b=e.target.closest("button");if(!b)return;const t=trips.find(x=>x.serial===b.dataset.s);if(!t)return;
- if(b.dataset.a==="edit")loadTrip(t.serial,0);else if(b.dataset.a==="close")loadTrip(t.serial,1);else if(b.dataset.a==="cancel")cancelTrip(t.serial)
- else if(b.dataset.a==="est")estFor(t.serial);else if(b.dataset.a==="disp")dispatchTrip(t.serial);else if(b.dataset.a==="req"){stage(t,"reqPrinted");openPrint(t,"req")}else openPrint(t,b.dataset.a)};$("reg").addEventListener("click",rowClick);$("pend").addEventListener("click",rowClick);$("hres").addEventListener("click",rowClick);
-$("jf").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("jbox").value=r.result;importJ()};r.readAsText(f)});
-const ORDER=[9,0,1,2,7,10,3,11,4,5,6,8];$("nav").innerHTML=ORDER.map(i=>`<button data-t="${i}" onclick="${i===0?"goBooking()":"show("+i+")"}">${NAMES[i]}</button>`).join("");
-try{expenses=JSON.parse(localStorage.getItem("svims_exp")||"[]");RS=+localStorage.getItem("svims_reset")||0}catch(e){}
-try{const c=JSON.parse(localStorage.getItem("svims_cfg")||"null");if(c&&c.users&&c.users.length){USERS=c.users;SEEDED=c.seeded||[];if(c.logo)LOGO=c.logo;if(c.rates)RATES=c.rates;if(c.frz)FRZ=c.frz;if(c.mp)MP=c.mp;if(c.bat)BAT=c.bat;if(c.meal)MEAL=c.meal;if(c.resetAt)RESETAT=c.resetAt;if(c.clean)CLEAN=c.clean;if(c.vehicles&&c.vehicles.length)VEH=c.vehicles;if(c.institutions&&c.institutions.length)INST=c.institutions}}catch(e){}
-opts("institution",INST);opts("vehicle",VEH);opts("service",SERV);renderTariff();
-$("rf").value=today().slice(0,8)+"01";$("rt").value=today();seedUsers();fixRates();vehOpts();vToggle();battaOpts();renderBatta();try{const pp=localStorage.getItem("svims_paper");if(pp)$("paper").value=pp}catch(e){}$("paper").addEventListener("change",()=>{try{localStorage.setItem("svims_paper",$("paper").value)}catch(e){}});$("vDate").value=today();$("df").value=today().slice(0,8)+"01";$("dt").value=today();
-try{trips=JSON.parse(localStorage.getItem("svims_trips")||"[]")}catch(e){trips=[]}
-newTrip();show(0);pull();
-{SAVED=savedUser();const ru=USERS.find(x=>x.name===SAVED);if(ru)setUser(ru)}
-if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>SVIMS Ambulance Fleet V2 — Web & Mobile Sync</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-2: #16a34a;
+      --warn: #eab308;
+      --blue: #2563eb;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overscroll-behavior: none;
+    }
+    .app-shell {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .top-bar {
+      shrink: 0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: #14532d;
+      color: #86efac;
+      border: 1px solid #22c55e55;
+    }
+    .badge.syncing { background: #1e3a8a; color: #93c5fd; border-color: #3b82f655; }
+    .badge.offline { background: #7f1d1d; color: #fca5a5; border-color: #ef444455; }
+    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .main-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px;
+      padding-bottom: calc(112px + var(--safe-bottom));
+      touch-action: pan-y;
+    }
+    .bottom-bar {
+      flex-shrink: 0;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 10px 14px calc(10px + var(--safe-bottom));
+      background: var(--panel-2);
+      border-top: 1px solid var(--border);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 15px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--blue);
+    }
+    .btn.green { background: var(--accent-2); }
+    .btn.red { background: var(--accent); }
+    .btn.amber { background: #ca8a04; color: #fff; }
+    .btn.ghost { background: #334155; color: #f8fafc; }
+    .btn.sm { padding: 6px 10px; font-size: 12px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    th { color: var(--muted); }
+    .thumb { width: 72px; height: 54px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: #000000cc; z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      max-width: 640px; width: 100%; max-height: 90dvh; overflow-y: auto; padding: 16px;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <header class="top-bar">
+      <div class="brand">
+        <span>SVIMS V2</span>
+        <span class="badge" id="syncBadge">Synced</span>
+      </div>
+      <div class="controls">
+        <button class="btn ghost sm" id="langBtn" onclick="toggleLang()">తెలుగు</button>
+        <button class="btn ghost sm" id="refreshBtn" onclick="syncFromCloud()">Sync</button>
+        <button class="btn red sm" id="logoutBtn" style="display:none" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <main class="main-scroll" id="mainView"></main>
+
+    <nav class="bottom-bar" id="bottomBar">
+      <button class="btn ghost" id="backBtn" onclick="goBack()">Back / వెనక్కి</button>
+      <button class="btn green" id="homeBtn" onclick="goHome()">Home / హోమ్</button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="photoModal" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong id="modalTitle">Photo Preview</strong>
+        <button class="btn red sm" onclick="closeModal()">Close</button>
+      </div>
+      <img id="modalImg" style="width:100%;border-radius:8px;margin-bottom:10px;" alt="Stamped Preview" />
+      <div id="modalMeta" class="muted" style="margin-bottom:12px;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn green sm" id="verifyOkBtn">Confirm Pic / Report OK</button>
+        <button class="btn red sm" id="verifyFlagBtn">Flag Mismatch / Re-Check</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyXrL5GKAWUCokihxd1pSTxHw0pmxh9DVBZrskMXru5NC0Zwl2Sep95S_zSDeHcCREh/exec';
+    const STORAGE_KEY = 'svims_v2_state_v1';
+    const QUEUE_KEY = 'svims_v2_queue_v1';
+
+    const VEHICLES = [
+      'T/ AP 39 WJ 9701', 'T/ AP 39 WJ 9702', 'T/ AP 39 WJ 9703', 'T/ AP 39 WJ 9704',
+      'E/ AP 39 WJ 9780', 'E/ AP 39 WJ 9781', 'E/ AP 39 WJ 9782', 'E/ AP 39 WJ 9783',
+      'O/ AP 39 WJ 9790', 'O/ AP 39 WJ 9791', 'O/ AP 39 WJ 9792'
+    ];
+
+    const ACCOUNTS = {
+      'kishore': { role: 'Super Admin', name: 'Kishore' },
+      'pooja': { role: 'Admin', name: 'Pooja' },
+      'gmsvimsop': { role: 'GM', name: 'GM SVIMS' },
+      'accountsvims': { role: 'Accountant', name: 'Accounts SVIMS' },
+      'mechsvims': { role: 'Mechanic', name: 'Mechanic SVIMS' },
+      'supervisor': { role: 'Supervisor', name: 'Supervisor' }
+    };
+
+    const GEOFENCES = [
+      { name: 'SVIMS Bay', lat: 13.6373, lng: 79.4037, radiusM: 150 },
+      { name: 'Khadi Colony Office', lat: 13.6288, lng: 79.4192, radiusM: 150 }
+    ];
+
+    let state = loadState();
+    let activePhotoItem = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        lang: 'en',
+        session: null,
+        screen: 'login',
+        history: [],
+        trips: [],
+        expenses: [],
+        shifts: [],
+        inspections: [],
+        washes: [],
+        swaps: [],
+        tasks: [],
+        verifications: []
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getQueue() {
+      try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; }
+    }
+
+    function setQueue(q) {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+      updateSyncBadge();
+    }
+
+    function updateSyncBadge(mode) {
+      const el = document.getElementById('syncBadge');
+      const q = getQueue();
+      if (mode === 'syncing') {
+        el.className = 'badge syncing';
+        el.textContent = 'Syncing...';
+      } else if (!navigator.onLine || q.length > 0) {
+        el.className = 'badge offline';
+        el.textContent = q.length > 0 ? `Queued Offline (${q.length})` : 'Queued Offline';
+      } else {
+        el.className = 'badge';
+        el.textContent = 'Synced';
+      }
+    }
+
+    function bodyTypeFor(veh) {
+      if (!veh) return 'Unknown';
+      if (veh.startsWith('T/')) return 'Tempo Traveller';
+      if (veh.startsWith('E/')) return 'Maruti Eeco';
+      if (veh.startsWith('O/')) return 'Maruti Omni';
+      return 'Standard';
+    }
+
+    function istNowString() {
+      return new Date().toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+      }) + ' IST';
+    }
+
+    function getGpsCoords() {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) return resolve('13.6373, 79.4037');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`),
+          () => resolve('13.6373, 79.4037'),
+          { timeout: 4000 }
+        );
+      });
+    }
+
+    async function stampImageFile(fileOrDataUrl, checkpointLabel) {
+      const gps = await getGpsCoords();
+      const stampText1 = `${istNowString()} | Veh: ${state.session?.vehicle || 'OFFICE'}`;
+      const stampText2 = `Staff: ${state.session?.name || 'User'} | ${checkpointLabel || 'Capture'} | GPS: ${gps}`;
+
+      const dataUrl = typeof fileOrDataUrl === 'string'
+        ? fileOrDataUrl
+        : await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.onerror = rej;
+            r.readAsDataURL(fileOrDataUrl);
+          });
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1024;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const bannerH = Math.max(54, Math.round(canvas.height * 0.09));
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+          ctx.fillRect(0, canvas.height - bannerH, canvas.width, bannerH);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `bold ${Math.max(13, Math.round(bannerH * 0.30))}px sans-serif`;
+          ctx.fillText(stampText1, 12, canvas.height - bannerH + Math.round(bannerH * 0.38));
+
+          ctx.font = `${Math.max(12, Math.round(bannerH * 0.25))}px sans-serif`;
+          ctx.fillText(stampText2, 12, canvas.height - bannerH + Math.round(bannerH * 0.76));
+
+          resolve(canvas.toDataURL('image/jpeg', 0.75));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    async function postToCloud(payload) {
+      const q = getQueue();
+      q.push(payload);
+      setQueue(q);
+      saveState();
+      await flushQueue();
+    }
+
+    async function flushQueue() {
+      if (!navigator.onLine) {
+        updateSyncBadge('offline');
+        return;
+      }
+      const q = getQueue();
+      if (!q.length) {
+        updateSyncBadge();
+        return;
+      }
+      updateSyncBadge('syncing');
+      const remaining = [];
+      for (const item of q) {
+        try {
+          const body = new URLSearchParams();
+          body.append('postData', JSON.stringify(item));
+          await fetch(SCRIPT_URL, { method: 'POST', body, mode: 'no-cors' });
+        } catch (err) {
+          remaining.push(item);
+        }
+      }
+      setQueue(remaining);
+    }
+
+    async function syncFromCloud() {
+      updateSyncBadge('syncing');
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        if (data && data.result === 'success') {
+          if (Array.isArray(data.trips)) state.trips = data.trips;
+          if (Array.isArray(data.expenses)) state.expenses = data.expenses;
+          if (data.v2Data) {
+            if (Array.isArray(data.v2Data.shifts)) state.shifts = data.v2Data.shifts;
+            if (Array.isArray(data.v2Data.inspections)) state.inspections = data.v2Data.inspections;
+            if (Array.isArray(data.v2Data.washes)) state.washes = data.v2Data.washes;
+            if (Array.isArray(data.v2Data.swaps)) state.swaps = data.v2Data.swaps;
+            if (Array.isArray(data.v2Data.tasks)) state.tasks = data.v2Data.tasks;
+            if (Array.isArray(data.v2Data.verifications)) state.verifications = data.v2Data.verifications;
+          }
+          saveState();
+        }
+      } catch (e) {}
+      await flushQueue();
+      render();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'en' ? 'te' : 'en';
+      document.getElementById('langBtn').textContent = state.lang === 'en' ? 'తెలుగు' : 'English';
+      saveState();
+      render();
+    }
+
+    function lbl(en, te) {
+      return state.lang === 'te' ? te : en;
+    }
+
+    function navigate(nextScreen) {
+      if (state.screen !== nextScreen) {
+        state.history.push(state.screen);
+        state.screen = nextScreen;
+        saveState();
+        render();
+      }
+    }
+
+    function goBack() {
+      if (state.history.length > 0) {
+        state.screen = state.history.pop();
+        saveState();
+        render();
+      } else {
+        goHome();
+      }
+    }
+
+    function goHome() {
+      state.history = [];
+      state.screen = state.session ? 'home' : 'login';
+      saveState();
+      render();
+    }
+
+    function loginSubmit(e) {
+      e.preventDefault();
+      const mode = document.getElementById('loginMode').value;
+      const pwd = document.getElementById('loginPwd').value;
+      if (pwd !== '12345678') {
+        alert('Invalid password (use 12345678)');
+        return;
+      }
+      if (mode === 'driver') {
+        const veh = document.getElementById('loginVehicle').value;
+        state.session = { role: 'Driver', name: `Driver (${veh})`, vehicle: veh };
+      } else {
+        const acct = ACCOUNTS[mode] || { role: 'Supervisor', name: mode };
+        state.session = { role: acct.role, name: acct.name, username: mode, vehicle: '' };
+      }
+      state.screen = 'home';
+      state.history = [];
+      saveState();
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+      render();
+    }
+
+    function logout() {
+      state.session = null;
+      state.screen = 'login';
+      state.history = [];
+      saveState();
+      document.getElementById('logoutBtn').style.display = 'none';
+      render();
+    }
+
+    function openPhotoModal(item) {
+      activePhotoItem = item;
+      document.getElementById('modalTitle').textContent = item.label || 'Captured Photo';
+      document.getElementById('modalImg').src = item.url || '';
+      document.getElementById('modalMeta').textContent =
+        `Vehicle: ${item.vehicle || '-'} | By: ${item.by || '-'} | Verified: ${item.verifiedBy ? item.verifiedBy + ' (' + item.verifiedAt + ')' : 'Pending'}`;
+      document.getElementById('verifyOkBtn').onclick = () => submitVerification('CONFIRMED');
+      document.getElementById('verifyFlagBtn').onclick = () => submitVerification('FLAGGED');
+      document.getElementById('photoModal').classList.add('open');
+    }
+
+    function closeModal(e) {
+      if (!e || e.target.id === 'photoModal') {
+        document.getElementById('photoModal').classList.remove('open');
+        activePhotoItem = null;
+      }
+    }
+
+    async function submitVerification(decision) {
+      if (!activePhotoItem || !state.session) return;
+      const rec = {
+        id: 'VER_' + Date.now(),
+        recordType: activePhotoItem.recordType || 'Photo',
+        recordId: activePhotoItem.recordId || '',
+        vehicle: activePhotoItem.vehicle || '',
+        decision,
+        note: decision === 'FLAGGED' ? (prompt('Reason / Note for mismatch:') || 'Flagged') : 'Confirmed OK',
+        verifiedBy: state.session.name,
+        verifiedRole: state.session.role,
+        verifiedAt: istNowString()
+      };
+      state.verifications.unshift(rec);
+      activePhotoItem.verifiedBy = rec.verifiedBy;
+      activePhotoItem.verifiedAt = rec.verifiedAt;
+      await postToCloud({ __photoVerify: rec });
+      closeModal();
+      render();
+    }
+
+    async function handleWashSubmit(e) {
+      e.preventDefault();
+      const veh = state.session.vehicle || document.getElementById('washVeh').value;
+      const fileInput = document.getElementById('washPhoto');
+      if (!fileInput.files || !fileInput.files[0]) {
+        alert('Please capture a live photo first.');
+        return;
+      }
+      const existingOpen = state.washes.find(w => w.vehicle === veh && w.stage === 'WASHING_IN_PROGRESS');
+      const stamped = await stampImageFile(fileInput.files[0], existingOpen ? 'After Wash Photo' : 'Before Wash Photo');
+
+      if (!existingOpen) {
+        const rec = {
+          id: 'WASH_' + Date.now(),
+          date: new Date().toISOString().slice(0, 10),
+          vehicle: veh,
+          stage: 'WASHING_IN_PROGRESS',
+          washType: '',
+          beforePhoto: stamped,
+          afterPhoto: '',
+          startedAt: istNowString(),
+          completedAt: '',
+          amount: 0,
+          paymentMode: '',
+          by: state.session.name,
+          imageCategory: 'Water_Wash'
+        };
+        state.washes.unshift(rec);
+        await postToCloud({ __wash: rec });
+        alert('Before Wash photo saved. Vehicle is now WASHING_IN_PROGRESS.');
+      } else {
+        existingOpen.stage = 'COMPLETED';
+        existingOpen.afterPhoto = stamped;
+        existingOpen.completedAt = istNowString();
+        existingOpen.washType = document.getElementById('washType').value;
+        existingOpen.amount = Number(document.getElementById('washAmt').value || 0);
+        existingOpen.paymentMode = document.getElementById('washPayMode').value;
+        existingOpen.imageCategory = 'Water_Wash';
+        await postToCloud({ __wash: existingOpen });
+        alert('After Wash photo saved and wash completed.');
+      }
+      saveState();
+      render();
+    }
+
+    async function handleExpenseSubmit(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('expPhoto');
+      let photoUrl = '';
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        photoUrl = await stampImageFile(fileInput.files[0], 'Expense / Fuel Receipt');
+      }
+      const exp = {
+        voucher: 'VCH_' + Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        category: document.getElementById('expCat').value,
+        amount: Number(document.getElementById('expAmt').value || 0),
+        note: document.getElementById('expNote').value || '',
+        trip: document.getElementById('expTrip').value || '',
+        by: state.session.name,
+        vehicle: document.getElementById('expVeh').value || state.session.vehicle || '',
+        odo: document.getElementById('expOdo').value || '',
+        litres: document.getElementById('expLitres').value || '',
+        full: '',
+        photoUrl,
+        paymentMode: document.getElementById('expPayMode').value,
+        imageCategory: 'Fuel_Receipts'
+      };
+      state.expenses.unshift(exp);
+      await postToCloud({ __expense: exp });
+      render();
+    }
+
+    async function handleTaskAssign(e) {
+      e.preventDefault();
+      const task = {
+        id: 'TASK_' + Date.now(),
+        createdAt: istNowString(),
+        assignedBy: state.session.name,
+        assignedToRole: document.getElementById('taskRole').value,
+        assignedTo: document.getElementById('taskStaff').value,
+        vehicle: document.getElementById('taskVeh').value,
+        category: document.getElementById('taskCat').value,
+        priority: document.getElementById('taskPriority').value,
+        dueAt: document.getElementById('taskDue').value,
+        status: 'PENDING',
+        photoRequired: document.getElementById('taskPhotoReq').value === 'YES',
+        photoUrl: '',
+        startedAt: '',
+        completedAt: '',
+        notes: document.getElementById('taskNotes').value || '',
+        imageCategory: 'Tasks'
+      };
+      state.tasks.unshift(task);
+      await postToCloud({ __task: task });
+      render();
+    }
+
+    async function completeTaskWithPhoto(taskId, inputEl) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      if (t.photoRequired && (!inputEl || !inputEl.files || !inputEl.files[0])) {
+        alert('Live camera photo proof is required for this task.');
+        return;
+      }
+      if (inputEl && inputEl.files && inputEl.files[0]) {
+        t.photoUrl = await stampImageFile(inputEl.files[0], `Task: ${t.category}`);
+      }
+      t.status = 'COMPLETED';
+      t.completedAt = istNowString();
+      t.imageCategory = 'Tasks';
+      await postToCloud({ __task: t });
+      render();
+    }
+
+    function render() {
+      const main = document.getElementById('mainView');
+      if (!state.session || state.screen === 'login') {
+        document.getElementById('logoutBtn').style.display = 'none';
+        main.innerHTML = `
+          <div class="card">
+            <h3>${lbl('SVIMS Fleet V2 Login', 'SVIMS ఫ్లీట్ V2 లాగిన్')}</h3>
+            <form onsubmit="loginSubmit(event)">
+              <label>Login Role / Account</label>
+              <select id="loginMode" onchange="document.getElementById('vehPickWrap').style.display = this.value === 'driver' ? 'block' : 'none'">
+                <option value="driver">Driver (Vehicle Duty)</option>
+                <option value="supervisor">Supervisor</option>
+                <option value="mechsvims">Mechanic (mechsvims)</option>
+                <option value="accountsvims">Accountant (accountsvims)</option>
+                <option value="gmsvimsop">GM (gmsvimsop)</option>
+                <option value="pooja">Admin (pooja)</option>
+                <option value="kishore">Super Admin (kishore)</option>
+              </select>
+              <div id="vehPickWrap">
+                <label>Select Vehicle (11 SVIMS Fleet)</label>
+                <select id="loginVehicle">
+                  ${VEHICLES.map(v => `<option value="${v}">${v} (${bodyTypeFor(v)})</option>`).join('')}
+                </select>
+              </div>
+              <label>Password</label>
+              <input type="password" id="loginPwd" value="12345678" required />
+              <button class="btn green" type="submit" style="width:100%">${lbl('Sign In', 'లాగిన్ అవ్వండి')}</button>
+            </form>
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+      const role = state.session.role;
+
+      if (state.screen === 'home') {
+        if (role === 'Driver') {
+          const openTasks = state.tasks.filter(t => t.status !== 'COMPLETED').length;
+          main.innerHTML = `
+            <div class="card">
+              <h3>${state.session.name} — ${bodyTypeFor(state.session.vehicle)}</h3>
+              <div class="grid-2">
+                <button class="btn green" onclick="navigate('wash')">${lbl('Water Wash / O2', 'వాటర్ వాష్ ఎంట్రీ')}</button>
+                <button class="btn" onclick="navigate('expenses')">${lbl('Add Fuel / Expense', 'డీజిల్ / పెట్రోల్ ఎంట్రీ')}</button>
+                <button class="btn amber" onclick="navigate('tasks')">${lbl('My Tasks', 'నా పనులు')} (${openTasks})</button>
+                <button class="btn ghost" onclick="navigate('photos')">${lbl('Photo Log', 'ఫోటో లాగ్')}</button>
+              </div>
+            </div>
+          `;
+        } else if (role === 'Supervisor') {
+          main.innerHTML = `
+            <div class="card">
+              <h3>Supervisor Desk — ${state.session.name}</h3>
+              <div class="grid-2">
+                <button class="btn green" onclick="navigate('photos')">${lbl('Verify Driver & Mechanic Pics', 'ఫోటోలు నిర్ధారించండి')}</button>
+                <button class="btn" onclick="navigate('tasks')">${lbl('Assign & Monitor Tasks', 'పనులు కేటాయించండి')}</button>
+                <button class="btn amber" onclick="navigate('wash')">${lbl('Water Wash Status', 'వాటర్ వాష్ వివరాలు')}</button>
+                <button class="btn ghost" onclick="navigate('expenses')">${lbl('Expenses & Fuel', 'ఖర్చులు & ఫ్యూయల్')}</button>
+              </div>
+            </div>
+          `;
+        } else {
+          main.innerHTML = `
+            <div class="card">
+              <h3>${role} — ${state.session.name}</h3>
+              <div class="grid-2">
+                <button class="btn green" onclick="navigate('photos')">${lbl('Verify Pics & 9:00 AM Status', 'ఫోటోలు వెరిఫై చేయండి')}</button>
+                <button class="btn" onclick="navigate('tasks')">${lbl('Assign & Monitor Tasks', 'పనులు కేటాయించండి')}</button>
+                <button class="btn amber" onclick="navigate('expenses')">${lbl('Accounts & Fuel', 'అకౌంట్స్ & ఫ్యూయల్')}</button>
+                <button class="btn ghost" onclick="navigate('wash')">${lbl('Water Wash Log', 'వాటర్ వాష్ లాగ్')}</button>
+              </div>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      if (state.screen === 'wash') {
+        const veh = state.session.vehicle || VEHICLES[4];
+        const openWash = state.washes.find(w => w.vehicle === veh && w.stage === 'WASHING_IN_PROGRESS');
+        main.innerHTML = `
+          <div class="card">
+            <h3>${lbl('Two-Stage Water Wash', 'వాటర్ వాష్ ఎంట్రీ')} — ${openWash ? 'Stage 2: After Wash' : 'Stage 1: Before Wash'}</h3>
+            <form onsubmit="handleWashSubmit(event)">
+              <label>Vehicle</label>
+              <select id="washVeh">${VEHICLES.map(v => `<option value="${v}" ${v === veh ? 'selected' : ''}>${v}</option>`).join('')}</select>
+              ${openWash ? `
+                <div class="card" style="background:var(--panel-2)">
+                  <div class="muted">Before Wash Started: ${openWash.startedAt}</div>
+                  ${openWash.beforePhoto ? `<img class="thumb" src="${openWash.beforePhoto}" onclick="openPhotoModal({label:'Before Wash',url:this.src,vehicle:'${openWash.vehicle}',by:'${openWash.by}'})" />` : ''}
+                </div>
+                <label>Wash Type</label>
+                <select id="washType">
+                  <option value="Regular Wash">Regular Wash</option>
+                  <option value="Post-MLC / Mahaprasthanam Sanitization">Post-MLC / Mahaprasthanam Sanitization</option>
+                </select>
+                <label>Wash Amount (₹)</label>
+                <input type="number" id="washAmt" value="0" />
+                <label>Payment Mode</label>
+                <select id="washPayMode">
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Credit">Credit</option>
+                </select>
+              ` : ''}
+              <label>${openWash ? lbl('Capture After Wash Photo (Live Camera)', 'వాష్ తర్వాత ఫోటో తీయండి') : lbl('Capture Before Wash Photo (Live Camera)', 'వాష్ ముందు ఫోటో తీయండి')}</label>
+              <input type="file" id="washPhoto" accept="image/*" capture="environment" required />
+              <button class="btn green" type="submit" style="width:100%">
+                ${openWash ? lbl('Complete Wash', 'వాష్ పూర్తయింది') : lbl('Start Wash (Save Before Photo)', 'వాష్ స్టార్ట్')}
+              </button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Recent Water Wash Records</h3>
+            <table>
+              <thead><tr><th>Vehicle</th><th>Stage</th><th>Before</th><th>After</th></tr></thead>
+              <tbody>
+                ${state.washes.slice(0, 10).map(w => `
+                  <tr>
+                    <td>${w.vehicle || ''}</td>
+                    <td>${w.stage || ''}</td>
+                    <td>${w.beforePhoto ? `<img class="thumb" src="${w.beforePhoto}" onclick="openPhotoModal({label:'Before Wash',url:'${w.beforePhoto}',vehicle:'${w.vehicle}',by:'${w.by}',recordType:'Water_Wash',recordId:'${w.id}'})" />` : '-'}</td>
+                    <td>${w.afterPhoto ? `<img class="thumb" src="${w.afterPhoto}" onclick="openPhotoModal({label:'After Wash',url:'${w.afterPhoto}',vehicle:'${w.vehicle}',by:'${w.by}',recordType:'Water_Wash',recordId:'${w.id}'})" />` : '-'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.screen === 'expenses') {
+        main.innerHTML = `
+          <div class="card">
+            <h3>${lbl('Add Fuel / Expense', 'డీజిల్ / పెట్రోల్ ఎంట్రీ')}</h3>
+            <form onsubmit="handleExpenseSubmit(event)">
+              <label>Expense Category</label>
+              <select id="expCat">
+                <option value="Fuel (Diesel / Petrol / CNG)">Fuel (Diesel / Petrol / CNG)</option>
+                <option value="Water Wash">Water Wash</option>
+                <option value="O2 Refill">O2 Refill</option>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Other">Other</option>
+              </select>
+              <label>Payment Mode</label>
+              <select id="expPayMode">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Fleet Card">Fleet Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Credit">Credit</option>
+              </select>
+              <label>Vehicle</label>
+              <select id="expVeh">
+                <option value="">-- Select / Office --</option>
+                ${VEHICLES.map(v => `<option value="${v}" ${v === state.session.vehicle ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+              <div class="grid-2">
+                <div><label>Amount (₹)</label><input type="number" id="expAmt" required /></div>
+                <div><label>Odometer KM</label><input type="number" id="expOdo" /></div>
+                <div><label>Litres</label><input type="number" step="0.01" id="expLitres" /></div>
+                <div><label>Trip Serial (Optional)</label><input type="text" id="expTrip" /></div>
+              </div>
+              <label>Notes</label>
+              <input type="text" id="expNote" />
+              <label>Receipt / Meter Photo (Live Camera)</label>
+              <input type="file" id="expPhoto" accept="image/*" capture="environment" />
+              <button class="btn green" type="submit" style="width:100%">${lbl('Save Expense', 'సేవ్ చేయండి')}</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Logged Expenses</h3>
+            <table>
+              <thead><tr><th>Category</th><th>Mode</th><th>Amt</th><th>Photo</th></tr></thead>
+              <tbody>
+                ${state.expenses.slice(0, 12).map(x => `
+                  <tr>
+                    <td>${x.category || ''}</td>
+                    <td>${x.paymentMode || ''}</td>
+                    <td>₹${x.amount || 0}</td>
+                    <td>${x.photoUrl ? `<img class="thumb" src="${x.photoUrl}" onclick="openPhotoModal({label:'Expense Receipt',url:'${x.photoUrl}',vehicle:'${x.vehicle}',by:'${x.by}',recordType:'Expense',recordId:'${x.voucher}'})" />` : '-'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.screen === 'tasks') {
+        const canAssign = ['Super Admin', 'Admin', 'GM', 'Accountant', 'Supervisor'].includes(role);
+        main.innerHTML = `
+          ${canAssign ? `
+            <div class="card">
+              <h3>${lbl('Assign Task to Driver / Supervisor / Mechanic', 'పని కేటాయించండి')}</h3>
+              <form onsubmit="handleTaskAssign(event)">
+                <div class="grid-2">
+                  <div>
+                    <label>Assign To Role</label>
+                    <select id="taskRole">
+                      <option value="Driver">Driver</option>
+                      <option value="Supervisor">Supervisor</option>
+                      <option value="Mechanic">Mechanic</option>
+                    </select>
+                  </div>
+                  <div><label>Staff Name</label><input type="text" id="taskStaff" placeholder="e.g. Venu / Duty Driver" required /></div>
+                  <div>
+                    <label>Vehicle</label>
+                    <select id="taskVeh">
+                      <option value="">General / Office</option>
+                      ${VEHICLES.map(v => `<option value="${v}">${v}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label>Task Category</label>
+                    <select id="taskCat">
+                      <option value="FC / PUC / Insurance Renewal">FC / PUC / Insurance Renewal</option>
+                      <option value="Water Wash / Sanitization">Water Wash / Sanitization</option>
+                      <option value="O2 Cylinder Refill">O2 Cylinder Refill</option>
+                      <option value="Garage / Workshop Drop">Garage / Workshop Drop</option>
+                      <option value="Document / Cash Handover">Document / Cash Handover</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Priority</label>
+                    <select id="taskPriority"><option value="Normal">Normal</option><option value="Urgent">Urgent</option></select>
+                  </div>
+                  <div><label>Due Time (IST)</label><input type="text" id="taskDue" value="Today 05:00 PM" /></div>
+                </div>
+                <label>Require Live Photo Proof</label>
+                <select id="taskPhotoReq"><option value="YES">Yes (Mandatory Live Camera)</option><option value="NO">No</option></select>
+                <label>Instructions</label>
+                <input type="text" id="taskNotes" />
+                <button class="btn green" type="submit" style="width:100%">${lbl('Assign Task', 'పని పంపండి')}</button>
+              </form>
+            </div>
+          ` : ''}
+          <div class="card">
+            <h3>${lbl('Tasks & Live Monitoring', 'పనుల వివరాలు')}</h3>
+            ${state.tasks.length === 0 ? '<div class="muted">No tasks assigned yet.</div>' : state.tasks.map(t => `
+              <div class="card" style="background:var(--panel-2)">
+                <div><strong>${t.category}</strong> — <span class="muted">${t.status}</span></div>
+                <div class="muted">To: ${t.assignedTo} (${t.assignedToRole}) | Veh: ${t.vehicle || '-'} | Due: ${t.dueAt}</div>
+                ${t.photoUrl ? `<img class="thumb" style="margin-top:8px" src="${t.photoUrl}" onclick="openPhotoModal({label:'Task Proof',url:'${t.photoUrl}',vehicle:'${t.vehicle}',by:'${t.assignedTo}',recordType:'Task',recordId:'${t.id}'})" />` : ''}
+                ${t.status !== 'COMPLETED' ? `
+                  <div style="margin-top:8px;">
+                    <input type="file" id="tfile_${t.id}" accept="image/*" capture="environment" />
+                    <button class="btn green sm" onclick="completeTaskWithPhoto('${t.id}', document.getElementById('tfile_${t.id}'))">${lbl('Complete Task', 'పని పూర్తయింది')}</button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      // Default / Photo Verification view for Supervisor, Admin, Super Admin
+      const photoItems = [];
+      state.washes.forEach(w => {
+        if (w.beforePhoto) photoItems.push({ label: 'Before Wash', url: w.beforePhoto, vehicle: w.vehicle, by: w.by, recordType: 'Water_Wash', recordId: w.id });
+        if (w.afterPhoto) photoItems.push({ label: 'After Wash', url: w.afterPhoto, vehicle: w.vehicle, by: w.by, recordType: 'Water_Wash', recordId: w.id });
+      });
+      state.expenses.forEach(x => {
+        if (x.photoUrl) photoItems.push({ label: x.category || 'Expense', url: x.photoUrl, vehicle: x.vehicle, by: x.by, recordType: 'Expense', recordId: x.voucher });
+      });
+      state.tasks.forEach(t => {
+        if (t.photoUrl) photoItems.push({ label: t.category || 'Task Proof', url: t.photoUrl, vehicle: t.vehicle, by: t.assignedTo, recordType: 'Task', recordId: t.id });
+      });
+
+      main.innerHTML = `
+        <div class="card">
+          <h3>${lbl('Photo Review & Verification', 'ఫోటోల పరిశీలన')} (${photoItems.length})</h3>
+          ${photoItems.length === 0 ? '<div class="muted">No captured photos available yet. Capture a Water Wash, Expense, or Task photo to review here.</div>' : `
+            <div class="grid-2">
+              ${photoItems.map((p, idx) => {
+                const ver = state.verifications.find(v => v.recordId === p.recordId);
+                return `
+                  <div class="card" style="background:var(--panel-2)">
+                    <img src="${p.url}" style="width:100%;height:150px;object-fit:cover;border-radius:8px;cursor:pointer" onclick='openPhotoModal(${JSON.stringify(p).replace(/'/g, "&#39;")})' />
+                    <div style="margin-top:8px;font-weight:600">${p.label} — ${p.vehicle || 'Office'}</div>
+                    <div class="muted">By: ${p.by || '-'}</div>
+                    <div class="muted">Status: ${ver ? `${ver.decision} by ${ver.verifiedBy}` : 'Unverified'}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    window.addEventListener('online', flushQueue);
+    window.addEventListener('offline', () => updateSyncBadge('offline'));
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    render();
+    syncFromCloud();
+  </script>
+</body>
+</html>
