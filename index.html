@@ -61,7 +61,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 .badge.ok{background:#dcfce7;color:#166534}.badge.warn{background:#fef9c3;color:#854d0e}.badge.bad{background:#fee2e2;color:#991b1b}
 .thumb{width:70px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}
 .pay{display:grid;grid-template-columns:1.1fr 1fr 1.4fr auto;gap:6px;margin-bottom:6px}
-.chg-row{display:grid;grid-template-columns:1fr 1.4fr 0.9fr 0.9fr auto;gap:6px;margin-bottom:6px;align-items:center}
+.chg-row{display:grid;grid-template-columns:1.1fr 1.5fr 0.9fr 1fr auto;gap:6px;margin-bottom:8px;align-items:center;background:#f8fafc;padding:8px;border-radius:10px;border:1px solid var(--line)}
 .chkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
 .chkitem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fbfcff}
 .chkitem.crit{border-left:4px solid var(--red)}
@@ -79,7 +79,15 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 .steppill.on{background:var(--brand);color:#fff}.steppill.done{background:var(--ok);color:#fff}
 .qr-card{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--brand);border-radius:14px;padding:12px;margin:10px 0}
 .qr-card img{width:170px;height:170px;border-radius:10px;border:1px solid var(--line);background:#fff}
-@media(max-width:640px){input,select,textarea{font-size:16px}.pay,.chg-row{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){input,select,textarea{font-size:16px}.pay,.chg-row{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(2,1fr)}}
+
+#printSheet{display:none}
+@media print{
+  html,body,.shell{height:auto!important;overflow:visible!important;background:#fff!important}
+  body > *:not(#printSheet){display:none!important}
+  #printSheet{display:block!important;position:static!important;width:100%!important;padding:0;margin:0;color:#000;background:#fff}
+}
+
 </style>
 </head>
 <body>
@@ -162,8 +170,8 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
           <div><label>Hospital ID / Patient ID</label><input id="bkCaseNo" autocomplete="off"></div>
           <div><label>Pickup Location *</label><input id="bkPickup" autocomplete="off"></div>
           <div><label>Drop Location *</label><input id="bkDrop" autocomplete="off"></div>
-          <div><label>Assigned Driver (Enrolled Dropdown)</label><select id="bkDriver" onchange="onBookingDriverChange()"></select></div>
-          <div><label>Driver Classification (Auto from Enrollment)</label><input id="bkDriverType" readonly></div>
+          <div><label>Driver (Enrolled Dropdown)</label><select id="bkDriver" onchange="onBookDriverSelect()"></select></div>
+          <div><label>Driver Employment Type (Auto from Enrollment)</label><input id="bkDriverType" readonly></div>
           <div><label>Technician Name</label><input id="bkTech" autocomplete="off"></div>
         </div>
         <div style="margin-top:12px">
@@ -194,7 +202,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
         </div>
 
         <div class="card" style="margin-top:10px">
-          <h3>Additional Charges (Select Preset or Type Custom · Lumpsum or Per KM)</h3>
+          <h3>Additional Charges (Lumpsum or Per KM · Quick Select or Type Any Description)</h3>
           <div id="bkChargesList"></div>
           <button class="b s" type="button" onclick="addBookingCharge()">+ Add Additional Charge</button>
         </div>
@@ -260,7 +268,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
         </div>
         <p style="font-size:12px;color:#47607b;margin:4px 0 10px">Daily 09:00 AM IST Reset Cycle · All 7 stamped photos and 16 equipment checks are mandatory.</p>
         <div class="g">
-          <div><label>Driver Name (Enrolled Dropdown)</label><select id="shDriver"></select></div>
+          <div><label>Driver Name</label><select id="shDriver"></select></div>
           <div><label>Assigned Vehicle *</label><select id="shVehicle" onchange="onShiftVehicleChange()"></select></div>
           <div><label>Starting Odometer (KM) *</label><input type="number" id="shStartOdo" min="0"></div>
           <div><label>Driver Live Selfie *</label><input type="file" id="shSelfie" accept="image/*" capture="user"></div>
@@ -284,7 +292,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       </div>
     </section>
 
-    <!-- DRIVER ACTIVE TRIP & END TRIP -->
+    <!-- DRIVER ACTIVE TRIP & END TRIP QR -->
     <section class="tab" id="tab-active">
       <div class="card">
         <h3>Active Duty, End Trip QR &amp; Odometer Tracking</h3>
@@ -349,7 +357,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
         <p style="font-size:12px;color:#47607b;margin:0 0 8px">Select a trip from your End Trip logs. Payment mode (Cash vs. UPI) and amount are pulled automatically from the End Trip entry.</p>
         <div class="g">
           <div><label>Select Trip from End Trip Logs *</label><select id="chTripSelect" onchange="onCashTripSelect()"></select></div>
-          <div><label>Driver Name (Enrolled Dropdown)</label><select id="chDriver"></select></div>
+          <div><label>Driver (Dropdown)</label><select id="chDriver"></select></div>
           <div><label>End Trip Payment Mode</label><input id="chPayMode" readonly></div>
           <div><label>Collected Amount (₹)</label><input type="number" id="chAmt" readonly></div>
           <div><label>Handover To (Supervisor / Office)</label><input id="chTo" placeholder="sup1svims / Office Cashbox"></div>
@@ -358,25 +366,37 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
         <button class="b gbtn" type="button" onclick="submitDriverCash()">Submit Cash Handover</button>
       </div>
       <div class="card">
-        <h3>Driver Cash Tracker &amp; 24-Hour Overdue Monitor</h3>
+        <h3>Driver-Wise Cash Pending Summary (Click Driver Name for Trips)</h3>
+        <p style="font-size:12px;color:#47607b;margin:0 0 8px">₹0 entries are hidden. Click any driver name to view their trips with pending payment and accept/confirm cash.</p>
         <div class="wrap" id="cashTable"></div>
+      </div>
+
+      <div id="driverCashDetailCard" class="card" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <h3 id="driverCashDetailTitle" style="margin:0">Driver Pending Trips &amp; Payments</h3>
+          <div>
+            <button id="btnAcceptAllDriverCash" class="b s gbtn" type="button" onclick="acceptAllCashForSelectedDriver()">Accept All Pending Cash</button>
+            <button class="b s" type="button" onclick="closeDriverCashDetail()">Close</button>
+          </div>
+        </div>
+        <div class="wrap" style="margin-top:10px" id="driverCashTripsTable"></div>
       </div>
     </section>
 
     <!-- DRIVER BATTA CALCULATOR + ADDITIONAL AMOUNT + ADD TO EXPENSE -->
     <section class="tab" id="tab-batta">
       <div class="card">
-        <h3>Driver Batta, Meal Allowance &amp; Direct Expense Voucher</h3>
+        <h3>Driver Batta &amp; Meal Allowance Calculator (With Direct Accounts Expense)</h3>
         <div class="g">
           <div><label>Select Trip (optional — auto-fills KM &amp; Driver)</label><select id="btTripSel" onchange="onBattaTripSelect()"></select></div>
-          <div><label>Driver (Enrolled Dropdown) *</label><select id="btName" onchange="onBattaDriverChange()"></select></div>
-          <div><label>Driver Classification (From Enrollment)</label><input id="btDriverClass" readonly></div>
+          <div><label>Driver (Enrolled Dropdown) *</label><select id="btName" onchange="onBattaDriverSelect()"></select></div>
+          <div><label>Employment Type (Auto from Enrollment)</label><input id="btEmpType" readonly></div>
           <div><label>Duty Type</label><select id="btDuty" onchange="renderBattaCalc()"></select></div>
           <div><label>Total Round-Trip KM</label><input type="number" id="btKm" min="0" step="1" value="0" oninput="renderBattaCalc()"></div>
-          <div><label>Additional Amount (₹) (If more given)</label><input type="number" id="btAddAmt" min="0" step="1" value="0" oninput="renderBattaCalc()"></div>
-          <div><label>Additional Amount Note / Reason</label><input id="btAddNote" placeholder="e.g. Night halt bonus / Extra helper" oninput="renderBattaCalc()"></div>
+          <div><label>Additional Amount Paid (₹)</label><input type="number" id="btExtraAmt" min="0" step="1" value="0" oninput="renderBattaCalc()"></div>
+          <div><label>Additional Amount Reason / Note</label><input id="btExtraNote" placeholder="e.g. Night halt bonus / Extra helper" oninput="renderBattaCalc()"></div>
           <div><label>Expense Payment Mode</label><select id="btPayMode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option></select></div>
-          <div><label>Vehicle (Optional)</label><select id="btVeh"></select></div>
+          <div><label>Vehicle (for Voucher)</label><select id="btVeh"></select></div>
         </div>
         <div style="margin:10px 0">
           <span style="font-size:12px;font-weight:700;color:#47607b;display:block;margin-bottom:4px">Meals Taken (Applicable only above <span id="btMealLimitLbl">150</span> KM):</span>
@@ -443,11 +463,11 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       </div>
     </section>
 
-    <!-- FLEET READINESS -->
+    <!-- FLEET READINESS, 9:00 AM STATUS & MECHANIC HOLD -->
     <section class="tab" id="tab-fleet">
       <div class="card">
         <h3>Live 11-Vehicle Fleet Readiness &amp; 09:00 AM IST Reset Status</h3>
-        <p style="font-size:12px;color:#47607b">Class Locks: <b>T/</b> Tempo Traveller → ACLS · <b>E/</b> Maruti Eeco → BLS, PTAS, MV, Mahaprasthanam · <b>O/</b> Maruti Omni → All categories except ACLS (BLS, PTAS, MV, Mahaprasthanam)</p>
+        <p style="font-size:12px;color:#47607b">Class Locks: <b>T/</b> Tempo Traveller → ACLS · <b>E/</b> Maruti Eeco → BLS, PTAS, MV, Mahaprasthanam · <b>O/</b> Maruti Omni → All categories except ACLS (Mahaprasthanam, BLS, PTAS, MV)</p>
         <div class="wrap" id="fleetStatusTable"></div>
       </div>
     </section>
@@ -461,22 +481,21 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       </div>
     </section>
 
-    <!-- HR PORTAL & STAFF ENROLLMENT (SALARIED VS ACTING SET ONLY HERE) -->
+    <!-- HR PORTAL & DRIVER ENROLLMENT (SALARIED VS ACTING SET ONLY HERE) -->
     <section class="tab" id="tab-hr">
       <div class="card">
-        <h3>Staff Enrollment &amp; HR Compliance (Salaried vs. Acting Set Here Only)</h3>
-        <p style="font-size:12px;color:#47607b;margin:0 0 8px">Enrolled drivers appear automatically in all Driver dropdowns across Booking, Shift, Cash Handover, and Batta, with their Salaried/Acting type locked from this record.</p>
+        <h3>Staff &amp; Driver Enrollment (Salaried vs. Acting Determined Here Only)</h3>
         <div class="g">
-          <div><label>Staff / Driver Name *</label><input id="hrName"></div>
+          <div><label>Staff / Driver Name *</label><input id="hrName" placeholder="e.g. Ravi Kumar"></div>
           <div><label>Role *</label><select id="hrRole" onchange="toggleHrDriverType()"><option value="Driver">Driver</option><option value="Technician">Technician</option><option value="Supervisor">Supervisor</option><option value="Mechanic">Mechanic</option></select></div>
-          <div id="hrDriverTypeWrap"><label>Driver Employment Type (Set Only During Enrollment) *</label><select id="hrDriverType"><option value="Salaried">Salaried Driver</option><option value="Acting">Acting Driver</option></select></div>
+          <div id="hrDriverTypeWrap"><label>Driver Employment Classification *</label><select id="hrDriverType"><option value="Salaried">Salaried Driver</option><option value="Acting">Acting Driver</option></select></div>
           <div><label>Mobile</label><input id="hrPhone" maxlength="10"></div>
           <div><label>ID Reference</label><input id="hrAadhaar" placeholder="Staff ID / Ref"></div>
           <div><label>Driving License No.</label><input id="hrDlNo"></div>
           <div><label>DL Expiry Date</label><input type="date" id="hrDlExp"></div>
           <div><label>Hepatitis-B / Tetanus Vaccination Date</label><input type="date" id="hrVacDate"></div>
         </div>
-        <button class="b" type="button" onclick="saveHrRecord()">Save Staff Enrollment</button>
+        <button class="b" type="button" onclick="saveHrRecord()">Save Enrollment Record</button>
         <div class="wrap" style="margin-top:10px" id="hrTable"></div>
       </div>
 
@@ -495,7 +514,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       </div>
     </section>
 
-    <!-- TASKS & AUDIT -->
+    <!-- TASKS & AUDIT / BEHAVIOR LOGS -->
     <section class="tab" id="tab-tasks">
       <div class="card">
         <h3>Assign Operational Task</h3>
@@ -517,7 +536,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       </div>
     </section>
 
-    <!-- LIVE LOCATIONS -->
+    <!-- LIVE LOCATIONS (ADMIN & SUPER ADMIN ONLY) -->
     <section class="tab" id="tab-locations">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center">
@@ -536,7 +555,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
           <div><label>New Username *</label><input id="newUserName" placeholder="e.g. mech1svims" autocapitalize="none"></div>
           <div>
             <label>Role *</label>
-            <select id="newUserRole" onchange="toggleNewUserDriverType()">
+            <select id="newUserRole">
               <option value="driver">Driver</option>
               <option value="mechanic">Mechanic</option>
               <option value="supervisor">Supervisor</option>
@@ -545,13 +564,6 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
               <option value="partner">Partner (View Only)</option>
               <option value="admin">Admin</option>
               <option value="superadmin">Super Admin</option>
-            </select>
-          </div>
-          <div id="newUserDrvTypeWrap">
-            <label>Driver Enrollment Type *</label>
-            <select id="newUserDriverType">
-              <option value="Salaried">Salaried Driver</option>
-              <option value="Acting">Acting Driver</option>
             </select>
           </div>
           <div><label>Password * (min 6 chars)</label><input id="newUserPass" type="password" autocomplete="new-password"></div>
@@ -572,8 +584,24 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
   </main>
 </div>
 
+<div id="printSheet"></div>
 <script>
-const APP_VERSION = "V4.0";
+/* AUTOMATIC V4 SERVICE WORKER CACHE CLEANUP FOR ANDROID / PWA */
+(function clearStaleCachesForV4() {
+  try {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(r => r.unregister());
+      });
+    }
+    if ("caches" in window) {
+      caches.keys().then(keys => {
+        keys.forEach(k => caches.delete(k));
+      });
+    }
+  } catch (e) {}
+})();
+
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyXrL5GKAWUCokihxd1pSTxHw0pmxh9DVBZrskMXru5NC0Zwl2Sep95S_zSDeHcCREh/exec";
 let UPI_ID = "TRP4556@FBL";
 let UPI_NAME = "TIRUPATI AMBULANCE";
@@ -587,10 +615,10 @@ const MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","
 
 let RATES = { ACLS:[99,32.5,800], BLS:[40,24,350], PTAS:[35,17,150], MV:[30,16,100] };
 let FRZ = { base:1500, per:13 };
-/* Mahaprasthanam: 0-200 KM free, 201-220 KM fixed ₹600 (MV base), >220 KM ₹600 + MV per-KM rate */
-let MP = { free:200, base:600, baseKm:220, rate:16 };
+/* MAHAPRASTHANAM: 0-200 KM free; 201-220 KM fixed ₹600 (MV base); >220 KM = ₹600 + MV per-KM rate */
+let MP = { free:200, baseKm:220, baseRate:600, rate:16 };
 let BAT = [
-  { k:"NONE", n:"None / In-House Salary Duty", base:0, limit:0, rate:0 },
+  { k:"NONE", n:"None / In-House Driver", base:0, limit:0, rate:0 },
   { k:"LOCAL_DROP", n:"Local Drop", base:350, limit:60, rate:0 },
   { k:"DAY_EECO_OMNI", n:"Duty - Day - EECO / OMNI", base:600, limit:200, rate:3 },
   { k:"DAY_TEMPO", n:"Duty - Day - TEMPO [5 yrs exp]", base:700, limit:200, rate:3.5 },
@@ -607,7 +635,8 @@ let VEH = [
   "O/ AP 39 TD 7834","O/ AP 16 TG 9553","O/ AP 39 JJ 1917","O/ AP 07 TE 1614"
 ];
 
-let USERS = [
+/* BUILT-IN DEFAULT HASHES SO LOGIN WORKS IMMEDIATELY OUT OF THE BOX WITHOUT MANUAL SYNC */
+const DEFAULT_USERS = [
   {name:"kishore",role:"superadmin",h:"7938b09fd98698e9ff6e12be426b6277a2f2df629cbe37a849d9a60342faf775"},
   {name:"pooja",role:"admin",h:"9df02fcf0823c0c9a4f976becf98db1b43a1fe9a99ce70a6269238a8ca3d57ac"},
   {name:"gmsvimsop",role:"gm",h:"d87dff488d7cb1df8c4570a7503045f1e4a813a7177c604e2b158bf5be7d82b5"},
@@ -619,22 +648,7 @@ let USERS = [
   {name:"sup6svims",role:"supervisor",h:"390ef863f6f8d1fa8bb9785492f1ac634d294e61d7048e14e68adf6f2c7bbcbe"},
   {name:"accsvims",role:"accountant",h:"d50a75cc9e8511b58920c11f650351e908302c75db143b7a6c0f25d8f03284c8"}
 ];
-
-/* Auto-bust any stale V2/V3 Service Worker caches on Android & Browser */
-(function bustOldServiceWorkers() {
-  try {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistrations().then(regs => {
-        regs.forEach(r => r.unregister());
-      });
-    }
-    if ("caches" in window) {
-      caches.keys().then(keys => {
-        keys.forEach(k => { if (!k.includes("v4")) caches.delete(k); });
-      });
-    }
-  } catch (e) {}
-})();
+let USERS = DEFAULT_USERS.map(x => Object.assign({}, x));
 
 let USER = null;
 let LANG = "en";
@@ -653,7 +667,30 @@ const istNow = () => new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkat
 const frzAuto = d => d > 0 ? FRZ.base + Math.max(0, d - 20) * FRZ.per : 0;
 const isAdminOrSuper = () => USER && (USER.role === "admin" || USER.role === "superadmin");
 
-/* ENROLLED DRIVERS REGISTRY (DRIVES ALL DRIVER DROPDOWNS & SALARIED/ACTING CLASSIFICATION) */
+function getIstCycleKey() {
+  const now = new Date();
+  const ist = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+  if (ist.getHours() < 9) ist.setDate(ist.getDate() - 1);
+  return ist.toISOString().slice(0, 10) + "_09AM";
+}
+
+/* VEHICLE CLASS RULES */
+function getVehicleClassInfo(veh) {
+  const v = String(veh || "").trim().toUpperCase();
+  if (v.startsWith("T/")) {
+    return { cls: "Tempo Traveller", allowed: ["ACLS"], label: "Tempo Traveller → ACLS Only" };
+  }
+  if (v.startsWith("O/")) {
+    return { cls: "Maruti Omni", allowed: ["Mahaprasthanam", "BLS", "PTAS", "MV"], label: "Maruti Omni → All Except ACLS (Mahaprasthanam, BLS, PTAS, MV)" };
+  }
+  return { cls: "Maruti Eeco", allowed: ["BLS", "PTAS", "MV", "Mahaprasthanam"], label: "Maruti Eeco → BLS, PTAS, MV & Mahaprasthanam" };
+}
+
+function getAvailableVehiclesForBooking() {
+  return VEH.filter(v => !mechanicHolds[v]);
+}
+
+/* ENROLLED DRIVER DROPDOWN & AUTO SALARIED/ACTING RESOLUTION */
 function getEnrolledDrivers() {
   const map = new Map();
   hrRecords.forEach(h => {
@@ -668,94 +705,41 @@ function getEnrolledDrivers() {
     if (detectRole(u) === "driver" && u.name) {
       const k = u.name.trim().toLowerCase();
       if (!map.has(k)) {
-        map.set(k, {
-          name: u.name.trim(),
-          driverType: u.driverType === "Acting" ? "Acting" : "Salaried"
-        });
+        map.set(k, { name: u.name.trim(), driverType: "Salaried" });
       }
     }
   });
-  return Array.from(map.values());
+  return [...map.values()];
 }
 
-function getDriverClassification(driverName) {
-  const key = String(driverName || "").trim().toLowerCase();
-  if (!key) return "Salaried";
-  const found = getEnrolledDrivers().find(d => d.name.toLowerCase() === key);
+function resolveDriverClassification(driverName) {
+  const target = String(driverName || "").trim().toLowerCase();
+  if (!target) return "Salaried";
+  const found = getEnrolledDrivers().find(d => d.name.toLowerCase() === target);
   return found ? found.driverType : "Salaried";
 }
 
+function populateDriverSelect(selectId, selectedName, includeEmptyLabel) {
+  const sel = $(selectId);
+  if (!sel) return;
+  const drivers = getEnrolledDrivers();
+  const cur = selectedName != null ? selectedName : sel.value;
+  let opts = includeEmptyLabel ? `<option value="">${esc(includeEmptyLabel)}</option>` : "";
+  opts += drivers.map(d => `<option value="${esc(d.name)}">${esc(d.name)} [${esc(d.driverType)}]</option>`).join("");
+  if (cur && !drivers.some(d => d.name.toLowerCase() === String(cur).trim().toLowerCase())) {
+    opts += `<option value="${esc(cur)}">${esc(cur)} [Enrolled]</option>`;
+  }
+  sel.innerHTML = opts;
+  if (cur) sel.value = cur;
+}
+
 function refreshAllDriverDropdowns() {
-  const enrolled = getEnrolledDrivers();
-  const buildOptions = (selEl, allowBlank, extraName) => {
-    if (!selEl) return;
-    const prev = extraName || selEl.value;
-    const list = enrolled.slice();
-    if (prev && !list.some(d => d.name.toLowerCase() === prev.toLowerCase())) {
-      list.unshift({ name: prev, driverType: getDriverClassification(prev) });
-    }
-    let html = allowBlank ? `<option value="">— Select Enrolled Driver —</option>` : "";
-    if (!list.length && !allowBlank) {
-      html += `<option value="">No drivers enrolled yet (Enroll in HR / Settings)</option>`;
-    } else {
-      html += list.map(d => `<option value="${esc(d.name)}">${esc(d.name)} (${esc(d.driverType)})</option>`).join("");
-    }
-    selEl.innerHTML = html;
-    if (prev && [...selEl.options].some(o => o.value === prev)) selEl.value = prev;
-  };
-
-  buildOptions($("bkDriver"), true);
-  onBookingDriverChange();
-
-  if (USER && USER.role === "driver") {
-    buildOptions($("shDriver"), false, USER.name);
-    buildOptions($("chDriver"), false, USER.name);
-    buildOptions($("btName"), false, USER.name);
-  } else {
-    buildOptions($("shDriver"), false);
-    buildOptions($("chDriver"), false);
-    buildOptions($("btName"), true);
-  }
-  onBattaDriverChange();
-}
-
-function onBookingDriverChange() {
-  if (!$("bkDriver") || !$("bkDriverType")) return;
-  const drv = $("bkDriver").value;
-  $("bkDriverType").value = drv ? (getDriverClassification(drv) + " Driver") : "";
-}
-
-function onBattaDriverChange() {
-  if (!$("btName") || !$("btDriverClass")) return;
-  const drv = $("btName").value;
-  const cls = getDriverClassification(drv);
-  $("btDriverClass").value = drv ? (cls + " Driver") : "";
-  if (drv && cls === "Salaried" && $("btDuty") && $("btDuty").value === "NONE") {
-    $("btDuty").value = "NONE";
-  }
-  renderBattaCalc();
-}
-
-function getIstCycleKey() {
-  const now = new Date();
-  const ist = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
-  if (ist.getHours() < 9) ist.setDate(ist.getDate() - 1);
-  return ist.toISOString().slice(0, 10) + "_09AM";
-}
-
-function getVehicleClassInfo(veh) {
-  const v = String(veh || "").trim().toUpperCase();
-  if (v.startsWith("T/")) {
-    return { cls: "Tempo Traveller", allowed: ["ACLS"], label: "Tempo Traveller → ACLS Only" };
-  }
-  if (v.startsWith("O/")) {
-    return { cls: "Maruti Omni", allowed: ["Mahaprasthanam", "BLS", "PTAS", "MV"], label: "Maruti Omni → All Except ACLS (Mahaprasthanam, BLS, PTAS, MV)" };
-  }
-  return { cls: "Maruti Eeco", allowed: ["BLS", "PTAS", "MV", "Mahaprasthanam"], label: "Maruti Eeco → BLS, PTAS, MV & Mahaprasthanam" };
-}
-
-function getAvailableVehiclesForBooking() {
-  return VEH.filter(v => !mechanicHolds[v]);
+  populateDriverSelect("bkDriver", null, "— Select Enrolled Driver —");
+  onBookDriverSelect();
+  populateDriverSelect("shDriver", USER && USER.role === "driver" ? USER.name : null, "— Select Driver —");
+  populateDriverSelect("chDriver", null, "— Select Driver —");
+  populateDriverSelect("btName", null, "— Select Enrolled Driver —");
+  onBattaDriverSelect();
 }
 
 function setSyncBadge(state, text) {
@@ -930,9 +914,10 @@ async function doLogin() {
   if (!nm || !pw) { $("le").textContent = "Enter username and password."; return; }
   if (!(window.crypto && crypto.subtle)) { $("le").textContent = "HTTPS required for secure sign-in."; return; }
 
-  const rec = USERS.find(x => String(x.name).toLowerCase() === nm);
   const h = await sha256Hex(nm + ":" + pw);
-  if (rec && rec.h === h) {
+  const rec = USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h)
+    || DEFAULT_USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h);
+  if (rec) {
     $("lu").value = ""; $("lp").value = "";
     const resolved = Object.assign({}, rec, { role: detectRole(rec) });
     setUser(resolved);
@@ -941,17 +926,29 @@ async function doLogin() {
   }
 }
 
+const SESSION_TTL_MS = 3 * 60 * 60 * 1000; // Minimum 3 hours login persistence
+
+function persistLoginSession(u) {
+  try {
+    localStorage.setItem("svims_v4_session", JSON.stringify({
+      user: u,
+      expiresAt: Date.now() + SESSION_TTL_MS
+    }));
+  } catch (e) {}
+}
+
 function setUser(u) {
   USER = u;
-  try { sessionStorage.setItem("svims_v4_user", JSON.stringify(u)); } catch (e) {}
+  persistLoginSession(u);
   $("loginOverlay").style.display = "none";
   $("who").textContent = u.name + " (" + u.role + ")";
   refreshAllDriverDropdowns();
   if (u.role === "driver") {
-    let lockedVeh = sessionStorage.getItem("svims_drv_veh_" + u.name);
+    $("shDriver").value = u.name;
+    let lockedVeh = localStorage.getItem("svims_drv_veh_" + u.name) || sessionStorage.getItem("svims_drv_veh_" + u.name);
     if (!lockedVeh) {
       lockedVeh = VEH[0];
-      sessionStorage.setItem("svims_drv_veh_" + u.name, lockedVeh);
+      try { localStorage.setItem("svims_drv_veh_" + u.name, lockedVeh); } catch (e) {}
     }
     $("shVehicle").value = lockedVeh;
   }
@@ -962,9 +959,38 @@ function setUser(u) {
 
 function logout() {
   USER = null;
-  try { sessionStorage.removeItem("svims_v4_user"); } catch (e) {}
+  try {
+    localStorage.removeItem("svims_v4_session");
+    sessionStorage.removeItem("svims_v4_user");
+  } catch (e) {}
   $("loginOverlay").style.display = "flex";
 }
+
+function checkSessionExpiry() {
+  if (!USER) return;
+  try {
+    const savedSess = JSON.parse(localStorage.getItem("svims_v4_session") || "null");
+    if (!savedSess || Date.now() >= (savedSess.expiresAt || 0)) {
+      logout();
+    }
+  } catch (e) {}
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!USER) return;
+  if (document.visibilityState === "visible") {
+    checkSessionExpiry();
+  }
+  if (USER) persistLoginSession(USER);
+});
+
+["click", "keydown", "touchstart"].forEach(evt => {
+  document.addEventListener(evt, () => {
+    if (USER) persistLoginSession(USER);
+  }, { passive: true });
+});
+
+setInterval(checkSessionExpiry, 60 * 1000);
 
 function showTab(tabId) {
   if (TAB_STACK[TAB_STACK.length - 1] !== tabId) TAB_STACK.push(tabId);
@@ -999,7 +1025,7 @@ function getRoleTiles(role) {
       { id:"shift", ico:"🛡️", en:"Start Shift / Daily Check", te:"షిఫ్ట్ చెక్ ప్రారంభించండి", sub:"10-min 7-photo & 16-item lock" },
       { id:"active", ico:"🚑", en:"Active Trip & End Trip QR", te:"యాక్టివ్ ట్రిప్ & UPI QR", sub:"Auto QR, GPS & 12% check" },
       { id:"cash", ico:"💵", en:"Cash With Driver", te:"క్యాష్ జమ చేయండి", sub:"End-trip Cash/UPI handover" },
-      { id:"batta", ico:"🧮", en:"Driver Batta Calculator", te:"డ్రైవర్ బత్తా", sub:"Wages, meals & Add to Expense" },
+      { id:"batta", ico:"🧮", en:"Driver Batta Calculator", te:"డ్రైవర్ బత్తా", sub:"Batta & post to expense" },
       { id:"accounts", ico:"⛽", en:"Add Fuel & KMPL", te:"డీజిల్ / పెట్రోల్ ఎంట్రీ", sub:"Odometer & receipt photo" },
       { id:"wash", ico:"🚿", en:"Water Wash / O2 Swap", te:"వాటర్ వాష్ / ఆక్సిజన్", sub:"Before/After & O2 PSI" },
       { id:"shift", ico:"🔄", en:"Change Vehicle / End Shift", te:"వాహనం మార్చండి / షిఫ్ట్ ముగించండి", sub:"Switch or close duty" }
@@ -1014,7 +1040,7 @@ function getRoleTiles(role) {
       { id:"trips", ico:"🧾", en:"Payment & GST Bill", te:"బిల్ / రసీదు", sub:"Pending & closed bills" },
       { id:"fleet", ico:"🚑", en:"Live Fleet Readiness", te:"వాహనాల సిద్ధత", sub:"9:00 AM reset & locks" },
       { id:"cash", ico:"💰", en:"Cash With Drivers", te:"డ్రైవర్ల వద్ద ఉన్న నగదు", sub:"24-hr handover alerts" },
-      { id:"batta", ico:"🧮", en:"Driver Batta", te:"డ్రైవర్ బత్తా", sub:"Batta & Add to Expense" },
+      { id:"batta", ico:"🧮", en:"Driver Batta", te:"డ్రైవర్ బత్తా", sub:"Batta & post to expense" },
       { id:"verify", ico:"🖼️", en:"Photo Verification", te:"ఫోటో తనిఖీ", sub:"Drive proof review" },
       { id:"tasks", ico:"📌", en:"Tasks & Dispatch", te:"పనులు & డిస్పాచ్", sub:"Assign staff tasks" }
     ],
@@ -1032,7 +1058,7 @@ function getRoleTiles(role) {
     { id:"accounts", ico:"⛽", en:"Accounts & Fuel", te:"అకౌంట్స్ & ఫ్యూయల్", sub:"Vouchers, UPI & KMPL" },
     { id:"fleet", ico:"🚑", en:"Fleet & 9:00 AM Status", te:"ఫ్లీట్ & 9:00 AM స్థితి", sub:"11 vehicles & safety locks" },
     { id:"verify", ico:"🖼️", en:"Photo Verification", te:"ఫోటో వెరిఫికేషన్", sub:"Google Drive proof queue" },
-    { id:"hr", ico:"🪪", en:"HR & Driver Enrollment", te:"హెచ్‌ఆర్ & డ్రైవర్ నమోదు", sub:"Salaried/Acting, DL, FC, PUC" },
+    { id:"hr", ico:"🪪", en:"HR & Driver Enrollment", te:"హెచ్‌ఆర్ & డ్రైవర్ నమోదు", sub:"Salaried/Acting, DL & FC" },
     { id:"tasks", ico:"📌", en:"Tasks & Audit Logs", te:"టాస్క్‌లు & ఆడిట్ లాగ్", sub:"Assignments & alerts" }
   ];
   if (isAdminOrSuper()) {
@@ -1044,7 +1070,7 @@ function getRoleTiles(role) {
 
 function getOverdueCashList() {
   const now = Date.now();
-  return cashHandovers.filter(c => c.paymentMode === "Cash" && c.status !== "CONFIRMED" && (now - (c.collectedAtMs || now)) > 24 * 3600 * 1000);
+  return cashHandovers.filter(c => n(c.amount) > 0 && c.paymentMode === "Cash" && c.status !== "CONFIRMED" && (now - (c.collectedAtMs || now)) > 24 * 3600 * 1000);
 }
 
 function renderHome() {
@@ -1086,11 +1112,21 @@ function refreshBookingVehicleDropdown() {
   if (curVal && avail.includes(curVal)) $("bkVehicle").value = curVal;
 }
 
+function onBookDriverSelect() {
+  const drv = $("bkDriver").value;
+  if (!drv) {
+    $("bkDriverType").value = "";
+    return;
+  }
+  const cls = resolveDriverClassification(drv);
+  $("bkDriverType").value = cls + " Driver (From Enrollment)";
+}
+
 function initBookingLookups() {
   $("bkInst").innerHTML = INST.map(x => `<option>${esc(x)}</option>`).join("");
   const allVehHtml = VEH.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
   ["shVehicle", "swapNewVeh", "wVeh", "o2Veh", "vVeh", "docVeh", "tkVeh", "btVeh"].forEach(id => {
-    if ($(id)) $(id).innerHTML = (id === "btVeh" ? `<option value="">— Optional Vehicle —</option>` : "") + allVehHtml;
+    if ($(id)) $(id).innerHTML = allVehHtml;
   });
   refreshBookingVehicleDropdown();
   refreshAllDriverDropdowns();
@@ -1171,37 +1207,39 @@ function onBookVehicleChange() {
   updateLiveBookingTariff();
 }
 
-/* ADDITIONAL CHARGES COMPUTATION (SUPPORTS LUMPSUM & PER KM) */
-function computeExtraChargesTotal(charges, km) {
+/* COMPUTE EXTRA CHARGES (SUPPORTS LUMPSUM & PER-KM) */
+function computeExtraChargeLine(c, km) {
   const d = Math.floor(n(km));
-  return (charges || []).reduce((sum, c) => {
-    const val = n(c.amt);
-    const lineAmt = c.basis === "per_km" ? (val * d) : val;
-    return sum + lineAmt;
-  }, 0);
+  const val = n(c.amt);
+  if (c.mode === "per_km") {
+    return val * d;
+  }
+  return val;
 }
 
-/* FULL MAHAPRASTHANAM + STANDARD TARIFF CALCULATION:
-   - Mahaprasthanam: 0-200 KM = ₹0; 201-220 KM = ₹600 (MV base); >220 KM = ₹600 + (KM - 220) * MV per-KM rate
+/* MAHAPRASTHANAM BILLING:
+   - 0 to 200 KM: Free (₹0)
+   - 201 to 220 KM: MV base rate ₹600
+   - > 220 KM: ₹600 + MV per-KM rate (RATES.MV[1]) for distance above 220 KM
 */
 function calcServiceFare(svc, km, waitHrs, charges) {
   const d = Math.floor(n(km));
   let basic = 0, waitAmt = 0, note = "";
   if (svc === "Mahaprasthanam") {
-    const freeKm = n(MP.free || 200);
-    const baseKm = n(MP.baseKm || 220);
-    const baseAmt = n(MP.base || 600);
-    const mvPerKm = n(MP.rate || (RATES.MV ? RATES.MV[1] : 16));
-    if (d <= freeKm) {
+    const mvExtraRate = n(RATES.MV[1]) || MP.rate || 16;
+    const baseAmt = n(MP.baseRate) || 600;
+    const freeLim = n(MP.free) || 200;
+    const baseLim = n(MP.baseKm) || 220;
+    if (d <= freeLim) {
       basic = 0;
-      note = `0–${freeKm} KM Free (₹0)`;
-    } else if (d <= baseKm) {
+      note = `0–${freeLim} KM Free (₹0)`;
+    } else if (d <= baseLim) {
       basic = baseAmt;
-      note = `${freeKm + 1}–${baseKm} KM Fixed MV Base (${inr(baseAmt)})`;
+      note = `${freeLim + 1}–${baseLim} KM Fixed MV Base (${inr(baseAmt)})`;
     } else {
-      const extraKm = d - baseKm;
-      basic = baseAmt + (extraKm * mvPerKm);
-      note = `${inr(baseAmt)} MV Base (up to ${baseKm} KM) + ${extraKm} extra KM × ₹${mvPerKm}`;
+      const extraKm = d - baseLim;
+      basic = baseAmt + extraKm * mvExtraRate;
+      note = `${inr(baseAmt)} MV Base (up to ${baseLim} KM) + ${extraKm} extra KM × ₹${mvExtraRate}`;
     }
   } else if (RATES[svc] && d > 0) {
     const [r20, rExtra, rWait] = RATES[svc];
@@ -1209,7 +1247,7 @@ function calcServiceFare(svc, km, waitHrs, charges) {
     waitAmt = Math.max(0, n(waitHrs) - 2) * rWait;
     note = `20 KM lump ${inr(r20 * 20)} + ${Math.max(0, d - 20)} extra KM`;
   }
-  const extraChg = computeExtraChargesTotal(charges, d);
+  const extraChg = (charges || []).reduce((s, c) => s + computeExtraChargeLine(c, d), 0);
   return { basic, waitAmt, extraChg, total: basic + waitAmt + extraChg, note };
 }
 
@@ -1219,10 +1257,12 @@ function updateLiveBookingTariff() {
   const km = Math.floor(n($("bkDistance").value));
   const wait = n($("bkWait").value);
 
+  renderBookingExtras();
+
   $("bkTariffCards").innerHTML = info.allowed.map(svc => {
     const f = calcServiceFare(svc, km, wait, bkState.charges);
     const sel = bkState.selectedService === svc ? "sel" : "";
-    return `<div class="pbox ${sel}" onclick="selectBookingService('${svc}')"><div><b>${esc(svc)}</b><br><small>${km} KM · ${esc(f.note || "")} + Wait ${inr(f.waitAmt)} + Extra ${inr(f.extraChg)}</small></div><span class="big">${inr(f.total)}</span></div>`;
+    return `<div class="pbox ${sel}" onclick="selectBookingService('${svc}')"><div><b>${esc(svc)}</b><br><small>${km} KM · ${esc(f.note || "")} + Wait ${inr(f.waitAmt)} + Extras ${inr(f.extraChg)}</small></div><span class="big">${inr(f.total)}</span></div>`;
   }).join("");
 
   $("aclsChecklistBox").style.display = bkState.selectedService === "ACLS" ? "block" : "none";
@@ -1239,23 +1279,17 @@ function selectBookingService(svc) {
 }
 
 function addBookingCharge() {
-  bkState.charges.push({ preset: "Custom", label: "", basis: "lumpsum", amt: 0 });
-  renderBookingExtras();
+  bkState.charges.push({ mode: "lumpsum", label: "Freezer Box", amt: frzAuto(n($("bkDistance").value)) });
   updateLiveBookingTariff();
 }
 
-function onChargePresetChange(i, presetVal) {
-  const c = bkState.charges[i];
-  if (!c) return;
-  c.preset = presetVal;
+function onChargePresetPick(idx, presetVal) {
+  if (!presetVal) return;
+  bkState.charges[idx].label = presetVal;
   if (presetVal === "Freezer Box") {
-    c.label = "Freezer Box";
-    c.basis = "lumpsum";
-    c.amt = frzAuto(n($("bkDistance").value));
-  } else if (presetVal !== "Custom") {
-    c.label = presetVal;
+    bkState.charges[idx].mode = "lumpsum";
+    bkState.charges[idx].amt = frzAuto(n($("bkDistance").value));
   }
-  renderBookingExtras();
   updateLiveBookingTariff();
 }
 
@@ -1277,22 +1311,28 @@ function collectFullEstimate() {
 function renderBookingExtras() {
   const km = Math.floor(n($("bkDistance").value));
   $("bkChargesList").innerHTML = bkState.charges.map((c, i) => {
-    const lineTotal = c.basis === "per_km" ? (n(c.amt) * km) : n(c.amt);
+    const lineTot = computeExtraChargeLine(c, km);
+    const ratePh = c.mode === "per_km" ? "Rate ₹/KM" : "Lumpsum ₹";
     return `<div class="chg-row">
-      <select onchange="onChargePresetChange(${i},this.value)">
-        <option value="Custom" ${c.preset==="Custom"?"selected":""}>Custom (Type)</option>
-        <option value="Freezer Box" ${c.preset==="Freezer Box"?"selected":""}>Freezer Box</option>
-        <option value="Medicals" ${c.preset==="Medicals"?"selected":""}>Medicals</option>
-        <option value="Cleaning / MLC" ${c.preset==="Cleaning / MLC"?"selected":""}>Cleaning / MLC</option>
-        <option value="Oxygen Cylinder" ${c.preset==="Oxygen Cylinder"?"selected":""}>Oxygen Cylinder</option>
+      <select onchange="bkState.charges[${i}].mode=this.value;updateLiveBookingTariff()">
+        <option value="lumpsum" ${c.mode!=="per_km"?"selected":""}>Lumpsum (₹)</option>
+        <option value="per_km" ${c.mode==="per_km"?"selected":""}>Per KM (₹/KM)</option>
       </select>
-      <input type="text" placeholder="Type charge name / reason" value="${esc(c.label || c.cat || "")}" oninput="bkState.charges[${i}].label=this.value">
-      <select onchange="bkState.charges[${i}].basis=this.value;renderBookingExtras();updateLiveBookingTariff()">
-        <option value="lumpsum" ${c.basis!=="per_km"?"selected":""}>Lumpsum (₹)</option>
-        <option value="per_km" ${c.basis==="per_km"?"selected":""}>Per KM (₹/km)</option>
-      </select>
-      <input type="number" min="0" step="0.5" placeholder="${c.basis==="per_km"?"Rate ₹/km":"Amount ₹"}" value="${esc(c.amt)}" oninput="bkState.charges[${i}].amt=n(this.value);updateLiveBookingTariff()" title="Line Total: ${inr(lineTotal)}">
-      <button class="b s r" type="button" onclick="bkState.charges.splice(${i},1);renderBookingExtras();updateLiveBookingTariff()">✕</button>
+      <div>
+        <select style="margin-bottom:4px;font-size:12px;padding:5px 8px" onchange="onChargePresetPick(${i},this.value)">
+          <option value="">Quick preset or type below...</option>
+          <option value="Freezer Box">Freezer Box</option>
+          <option value="Medicals">Medicals</option>
+          <option value="Cleaning / MLC">Cleaning / MLC</option>
+          <option value="Oxygen Cylinder">Oxygen Cylinder</option>
+          <option value="Toll / Parking">Toll / Parking</option>
+          <option value="Attendant / Helper">Attendant / Helper</option>
+        </select>
+        <input type="text" placeholder="Type charge description..." value="${esc(c.label || c.cat || "")}" oninput="bkState.charges[${i}].label=this.value">
+      </div>
+      <input type="number" step="0.5" placeholder="${ratePh}" value="${esc(c.amt)}" oninput="bkState.charges[${i}].amt=n(this.value);updateLiveBookingTariff()">
+      <div style="font-size:12px;font-weight:700;color:var(--brand)">= ${inr(lineTot)}${c.mode==="per_km"?`<br><small>(${km} km)</small>`:""}</div>
+      <button class="b s r" type="button" onclick="bkState.charges.splice(${i},1);updateLiveBookingTariff()">✕</button>
     </div>`;
   }).join("");
 
@@ -1319,7 +1359,7 @@ function editTripAsAdmin(serial) {
   if (!t) return;
   bkState = {
     selectedService: t.service || "ACLS",
-    charges: JSON.parse(JSON.stringify(t.charges || [])),
+    charges: JSON.parse(JSON.stringify(t.charges || [])).map(c => ({ mode: c.mode || "lumpsum", label: c.label || c.cat || "Extra Charge", amt: n(c.amt) })),
     advRows: JSON.parse(JSON.stringify(t.advRows || [])),
     editingSerial: t.serial
   };
@@ -1331,14 +1371,8 @@ function editTripAsAdmin(serial) {
   $("bkCaseNo").value = t.caseNo || "";
   $("bkPickup").value = t.pickup || "";
   $("bkDrop").value = t.drop || "";
-  refreshAllDriverDropdowns();
-  if (t.driver) {
-    if (![...$("bkDriver").options].some(o => o.value === t.driver)) {
-      $("bkDriver").add(new Option(t.driver + " (" + getDriverClassification(t.driver) + ")", t.driver));
-    }
-    $("bkDriver").value = t.driver;
-  }
-  onBookingDriverChange();
+  populateDriverSelect("bkDriver", t.driver || "", "— Select Enrolled Driver —");
+  onBookDriverSelect();
   $("bkTech").value = t.technicianName || "";
   refreshBookingVehicleDropdown();
   if (t.vehicle) {
@@ -1382,7 +1416,7 @@ function saveBookingAndDoc(mode) {
   const due = Math.max(0, fare.total - adv);
 
   const selectedDriver = $("bkDriver").value.trim();
-  const driverClass = selectedDriver ? getDriverClassification(selectedDriver) : "";
+  const empClass = resolveDriverClassification(selectedDriver);
 
   const existing = trips.find(x => x.serial === serial);
   const tripObj = Object.assign({}, existing || {}, {
@@ -1390,13 +1424,13 @@ function saveBookingAndDoc(mode) {
     institution: $("bkInst").value, caseNo: $("bkCaseNo").value.trim(),
     service: bkState.selectedService, vehicle: veh,
     driver: selectedDriver,
-    actingDriver: driverClass === "Acting" ? selectedDriver : "",
-    driverType: driverClass ? (driverClass + " Driver") : "",
+    actingDriver: empClass === "Acting" ? selectedDriver : "",
+    driverType: empClass + " Driver",
     technicianName: $("bkTech").value.trim(),
     pickup: $("bkPickup").value.trim(), drop: $("bkDrop").value.trim(),
     distance: km, waitingHours: wait, charges: bkState.charges.slice(),
     advRows: bkState.advRows.slice(), balRows: existing ? (existing.balRows || []) : [],
-    basic: fare.basic, waitingCharges: fare.waitAmt, other: fare.extraChg, total: fare.total,
+    basic: fare.basic, waitingCharges: fare.waitAmt, total: fare.total,
     advance: adv, balance: existing ? n(existing.balance) : 0, received: adv + (existing ? n(existing.balance) : 0), due,
     status: due === 0 && (fare.total > 0 || bkState.selectedService === "Mahaprasthanam") ? "Paid" : (adv > 0 ? "Part-paid" : "Booked"),
     closed: existing ? Boolean(existing.closed) : false,
@@ -1429,8 +1463,8 @@ function saveBookingAndDoc(mode) {
 function buildSheetTripRow(t) {
   const row = {};
   COLS.forEach(c => row[c] = t[c] != null ? t[c] : "");
-  const extraList = (t.charges || []).map(c => `${c.label || c.cat || "Extra"}(${c.basis==="per_km"?c.amt+"/km":c.amt})`).join(", ");
-  row.other = [extraList, t.editedBy ? "EDITED_BY:" + t.editedBy : "", t.cancelled ? "CANCELLED:" + (t.cancelReason || "") : ""].filter(Boolean).join(" | ");
+  const extraSummary = (t.charges || []).map(c => `${c.label || c.cat || "Extra"}(${c.mode === "per_km" ? c.amt + "/km" : "₹" + c.amt})`).join(", ");
+  row.other = [extraSummary, t.editedBy ? "EDITED_BY:" + t.editedBy : "", t.cancelled ? "CANCELLED:" + (t.cancelReason || "") : ""].filter(Boolean).join(" | ");
   return row;
 }
 
@@ -1473,15 +1507,15 @@ function cancelBillTrip(serial) {
 function renderTripsTab() {
   const q = ($("tripSearch").value || "").toLowerCase();
   const canManage = isAdminOrSuper();
-  const pend = trips.filter(t => !t.closed && !t.cancelled && (!q || [t.serial, t.customer, t.phone, t.vehicle].join(" ").toLowerCase().includes(q)));
-  const archive = trips.filter(t => (t.closed || t.cancelled) && (!q || [t.serial, t.customer, t.phone, t.vehicle].join(" ").toLowerCase().includes(q)));
+  const pend = trips.filter(t => !t.closed && !t.cancelled && (!q || [t.serial, t.customer, t.phone, t.vehicle, t.driver].join(" ").toLowerCase().includes(q)));
+  const archive = trips.filter(t => (t.closed || t.cancelled) && (!q || [t.serial, t.customer, t.phone, t.vehicle, t.driver].join(" ").toLowerCase().includes(q)));
 
-  $("pendTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Mobile</th><th>Service / Veh</th><th>Total</th><th>Due</th><th>Edited By</th><th>Actions</th></tr>` +
+  $("pendTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Total</th><th>Due</th><th>Edited By</th><th>Actions</th></tr>` +
     (pend.length ? pend.map(t => `<tr>
       <td><b>${esc(t.serial)}</b></td>
       <td>${esc(t.date)}</td>
-      <td>${esc(t.customer)}</td>
-      <td>${esc(t.phone)}</td>
+      <td>${esc(t.customer)}<br><small>${esc(t.phone)}</small></td>
+      <td>${esc(t.driver || "—")}${t.driver ? `<br><small>${esc(resolveDriverClassification(t.driver))}</small>` : ""}</td>
       <td>${esc(t.service)}<br><small>${esc(t.vehicle)}</small></td>
       <td>${inr(t.total)}</td>
       <td><b>${inr(t.due)}</b></td>
@@ -1564,7 +1598,7 @@ function saveSettlePayment(closeNow) {
 
   t.distance = km; t.waitingHours = wait; t.discount = disc;
   t.balRows = settleBalRows.slice();
-  t.basic = f.basic; t.waitingCharges = f.waitAmt; t.other = f.extraChg; t.total = net;
+  t.basic = f.basic; t.waitingCharges = f.waitAmt; t.total = net;
   t.advance = adv; t.balance = bal; t.received = rec; t.due = due;
   t.editedBy = USER ? USER.name : "";
   if (closeNow) {
@@ -1591,26 +1625,34 @@ function printBySerial(serial, kind) {
   if (t) printDocument(t, kind);
 }
 
+/* PRINT DOCUMENT (ISOLATED FORM ONLY FOR ANDROID PRINTMANAGER & BROWSER) */
 function printDocument(t, kind) {
-  const w = window.open("", "_blank");
-  if (!w) return alert("Allow pop-ups to print.");
+  const sheet = $("printSheet");
+  if (!sheet) return;
   const isThermal = $("paper").value === "thermal";
   const title = kind === "req" ? "PATIENT TRANSPORT REQUEST FORM" : "GST TAX INVOICE / BILL OF SUPPLY (GST 0%)";
-  const chgSummary = (t.charges || []).map(c => `${c.label || c.cat || "Extra"} (${c.basis === "per_km" ? inr(c.amt) + "/km" : inr(c.amt)})`).join(", ");
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(t.serial)}</title><style>body{font:12px/1.4 Arial,sans-serif;width:${isThermal?"74mm":"190mm"};margin:6mm auto}table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border:1px solid #000;padding:5px;text-align:left}h2{text-align:center;border:1px solid #000;padding:4px;background:#f1f5f9}</style></head><body>
-  <div style="text-align:center"><b>TIRUPATI AMBULANCE (SVIMS UNIT)</b><br>18-7-56/103, Khadi Colony, Tirupati · Mob: 7310810821<br>GSTIN: 37AAQFT4056T1Z9 · SAC: 999315 · UPI: ${UPI_ID}</div>
-  <h2>${title}</h2>
-  <table><tr><td><b>Bill No:</b> ${esc(t.serial)}</td><td><b>Date:</b> ${esc(t.date)}</td></tr>
-  <tr><td><b>Patient:</b> ${esc(t.customer)}</td><td><b>Mobile:</b> ${esc(t.phone)}</td></tr>
-  <tr><td><b>Service:</b> ${esc(t.service)}</td><td><b>Vehicle:</b> ${esc(t.vehicle)}</td></tr>
-  <tr><td colspan="2"><b>Route:</b> ${esc(t.pickup)} → ${esc(t.drop)} (${esc(t.distance)} KM)</td></tr>
-  ${chgSummary ? `<tr><td colspan="2"><b>Additional Charges:</b> ${esc(chgSummary)}</td></tr>` : ""}
-  <tr><td><b>Net Total:</b> ${inr(t.total)}</td><td><b>Received:</b> ${inr(t.received)} · <b>Due:</b> ${inr(t.due)}</td></tr></table>
-  <p style="font-size:11px">100% payment required before dispatch. GST @ 0% on ambulance medical transport service.</p>
-  <div style="display:flex;justify-content:space-between;margin-top:36px"><span>Customer</span><span>Driver</span><span>Authorised Signatory</span></div>
-  </body></html>`);
-  w.document.close();
-  setTimeout(() => { w.focus(); w.print(); }, 400);
+  const extrasRows = (t.charges || []).map(c => {
+    const amt = computeExtraChargeLine(c, t.distance);
+    const lbl = (c.label || c.cat || "Extra Charge") + (c.mode === "per_km" ? ` (${t.distance} KM × ₹${c.amt})` : " (Lumpsum)");
+    return `<tr><td>${esc(lbl)}</td><td>${inr(amt)}</td></tr>`;
+  }).join("");
+  sheet.innerHTML = `<div style="font:12px/1.4 Arial,sans-serif;width:${isThermal?"74mm":"190mm"};max-width:100%;margin:4mm auto;color:#000;background:#fff">
+    <div style="text-align:center"><b>TIRUPATI AMBULANCE (SVIMS UNIT)</b><br>18-7-56/103, Khadi Colony, Tirupati · Mob: 7310810821<br>GSTIN: 37AAQFT4056T1Z9 · SAC: 999315 · UPI: ${esc(UPI_ID)}</div>
+    <h2 style="text-align:center;border:1px solid #000;padding:4px;margin:8px 0;background:#f1f5f9;font-size:14px">${title}</h2>
+    <table style="width:100%;border-collapse:collapse;margin:8px 0">
+      <tr><td style="border:1px solid #000;padding:5px"><b>Bill No:</b> ${esc(t.serial)}</td><td style="border:1px solid #000;padding:5px"><b>Date:</b> ${esc(t.date)}</td></tr>
+      <tr><td style="border:1px solid #000;padding:5px"><b>Patient:</b> ${esc(t.customer)}</td><td style="border:1px solid #000;padding:5px"><b>Mobile:</b> ${esc(t.phone)}</td></tr>
+      <tr><td style="border:1px solid #000;padding:5px"><b>Service:</b> ${esc(t.service)}</td><td style="border:1px solid #000;padding:5px"><b>Vehicle:</b> ${esc(t.vehicle)}</td></tr>
+      <tr><td style="border:1px solid #000;padding:5px"><b>Driver:</b> ${esc(t.driver || "—")}</td><td style="border:1px solid #000;padding:5px"><b>Route:</b> ${esc(t.pickup)} → ${esc(t.drop)} (${esc(t.distance)} KM)</td></tr>
+      ${extrasRows}
+      <tr><td style="border:1px solid #000;padding:5px"><b>Net Total:</b> ${inr(t.total)}</td><td style="border:1px solid #000;padding:5px"><b>Received:</b> ${inr(t.received)} · <b>Due:</b> ${inr(t.due)}</td></tr>
+    </table>
+    <p style="font-size:11px">100% payment required before dispatch. GST @ 0% on ambulance medical transport service.</p>
+    <div style="display:flex;justify-content:space-between;margin-top:32px"><span>Customer</span><span>Driver</span><span>Authorised Signatory</span></div>
+  </div>`;
+  setTimeout(() => {
+    window.print();
+  }, 150);
 }
 
 /* DRIVER SHIFT START */
@@ -1662,11 +1704,11 @@ function onShiftVehicleChange() {
 }
 
 async function submitShiftStart() {
-  const drv = $("shDriver").value || (USER ? USER.name : "");
   const veh = $("shVehicle").value;
+  const drv = $("shDriver").value || (USER ? USER.name : "");
   const odo = n($("shStartOdo").value);
   const selfieFile = $("shSelfie").files && $("shSelfie").files[0];
-  if (!drv) return alert("Select an enrolled driver.");
+  if (!drv) return alert("Select a driver.");
   if (!odo) return alert("Enter starting odometer reading.");
   if (!selfieFile) return alert("Capture live driver selfie.");
 
@@ -1859,14 +1901,36 @@ async function submitVehicleSwap() {
   alert("Swapped trip " + serial + " to " + newVeh);
 }
 
-/* CASH WITH DRIVERS */
+/* CASH WITH DRIVERS — CONSOLIDATED BY DRIVER & >₹0 ONLY */
+let selectedCashDriverKey = "";
+
+function getTripCollectionMeta(t) {
+  const log = t.endTripLog;
+  const drv = (log && log.driver) || t.driver || (USER ? USER.name : "") || "Unassigned";
+  let mode = "Cash";
+  let amt = 0;
+  if (log) {
+    mode = log.paymentMode || "Cash";
+    amt = n(log.amount);
+  } else if (Array.isArray(t.balRows) && t.balRows.length) {
+    const lastPay = t.balRows[t.balRows.length - 1];
+    mode = lastPay.mode || "Cash";
+    amt = n(lastPay.amt);
+  } else if (n(t.due) > 0) {
+    mode = "Cash";
+    amt = n(t.due);
+  }
+  return { driver: drv, mode, amount: amt };
+}
+
 function getDriverEndTripCandidates() {
   const isDrv = USER && USER.role === "driver";
   const drvName = USER ? USER.name.toLowerCase() : "";
   return trips.filter(t => {
     if (t.cancelled) return false;
     if (isDrv && String(t.driver || "").toLowerCase() !== drvName) return false;
-    return Boolean(t.endTripLog) || t.tripStage === "Completed at Office" || !t.closed;
+    const meta = getTripCollectionMeta(t);
+    return meta.amount > 0 && (Boolean(t.endTripLog) || t.tripStage === "Completed at Office" || !t.closed);
   });
 }
 
@@ -1877,11 +1941,10 @@ function populateCashTripDropdown() {
   const prev = sel.value;
   sel.innerHTML = list.length
     ? list.map(t => {
-        const log = t.endTripLog;
-        const modeTxt = log ? `${log.paymentMode} ₹${log.amount}` : `Due ₹${t.due}`;
-        return `<option value="${esc(t.serial)}">${esc(t.serial)} · ${esc(t.customer)} (${modeTxt})</option>`;
+        const meta = getTripCollectionMeta(t);
+        return `<option value="${esc(t.serial)}">${esc(meta.driver)} · ${esc(t.serial)} (${esc(meta.mode)} ${inr(meta.amount)})</option>`;
       }).join("")
-    : `<option value="">No driver End-Trip records available</option>`;
+    : `<option value="">No trips with pending/collected amount &gt; ₹0</option>`;
   if (prev && list.some(x => x.serial === prev)) sel.value = prev;
   onCashTripSelect();
 }
@@ -1890,49 +1953,31 @@ function onCashTripSelect() {
   const serial = $("chTripSelect").value;
   const t = trips.find(x => x.serial === serial);
   if (!t) {
+    populateDriverSelect("chDriver", USER ? USER.name : "", "— Select Driver —");
     $("chPayMode").value = "";
     $("chAmt").value = "";
     $("chTripHint").style.display = "none";
     return;
   }
-  const log = t.endTripLog;
-  const drv = (log && log.driver) || t.driver || (USER ? USER.name : "");
-  let mode = "Cash";
-  let amt = n(t.due);
-
-  if (log) {
-    mode = log.paymentMode || "Cash";
-    amt = n(log.amount);
-  } else if (Array.isArray(t.balRows) && t.balRows.length) {
-    const lastPay = t.balRows[t.balRows.length - 1];
-    mode = lastPay.mode || "Cash";
-    amt = n(lastPay.amt);
-  } else if (Array.isArray(t.advRows) && t.advRows.length) {
-    const lastAdv = t.advRows[t.advRows.length - 1];
-    mode = lastAdv.mode || "Cash";
-    amt = n(lastAdv.amt);
-  }
-
-  if (drv && [...$("chDriver").options].some(o => o.value === drv)) {
-    $("chDriver").value = drv;
-  }
-  $("chPayMode").value = mode;
-  $("chAmt").value = amt;
+  const meta = getTripCollectionMeta(t);
+  populateDriverSelect("chDriver", meta.driver, "— Select Driver —");
+  $("chPayMode").value = meta.mode;
+  $("chAmt").value = meta.amount;
   $("chTripHint").style.display = "block";
-  $("chTripHint").className = "box " + (mode === "UPI" ? "ok" : "warn");
-  $("chTripHint").innerHTML = mode === "UPI"
-    ? `End Trip Log for <b>${esc(serial)}</b>: Paid via <b>UPI</b> (${inr(amt)}). No physical cash handover pending.`
-    : `End Trip Log for <b>${esc(serial)}</b>: Collected in <b>Cash</b> (${inr(amt)}). Submit physical cash handover below within 24 hours.`;
+  $("chTripHint").className = "box " + (meta.mode === "UPI" ? "ok" : "warn");
+  $("chTripHint").innerHTML = meta.mode === "UPI"
+    ? `End Trip Log for <b>${esc(serial)}</b> (${esc(meta.driver)}): Paid via <b>UPI</b> (${inr(meta.amount)}).`
+    : `End Trip Log for <b>${esc(serial)}</b> (${esc(meta.driver)}): Collected in <b>Cash</b> (${inr(meta.amount)}). Submit cash handover below.`;
 }
 
 function submitDriverCash() {
   const serial = $("chTripSelect").value;
   const t = trips.find(x => x.serial === serial);
   if (!t) return alert("Select a trip from the dropdown first.");
-  const driver = $("chDriver").value || (USER ? USER.name : "");
+  const driver = $("chDriver").value.trim() || (USER ? USER.name : "");
   const mode = $("chPayMode").value || "Cash";
   const amt = n($("chAmt").value);
-  if (amt <= 0) return alert("Selected trip has ₹0 collected amount.");
+  if (amt <= 0) return alert("Only amounts above ₹0 can be submitted.");
   if (mode === "UPI") return alert("This trip was settled via UPI (" + inr(amt) + "). Only Cash collections require cash handover.");
 
   const idx = cashHandovers.findIndex(c => c.serial === serial);
@@ -1949,6 +1994,7 @@ function submitDriverCash() {
   };
   if (idx >= 0) cashHandovers[idx] = rec;
   else cashHandovers.unshift(rec);
+  selectedCashDriverKey = driver.toLowerCase();
   saveLocalAll();
   enqueuePost({ __cashHandover: rec });
   renderCashTab();
@@ -1957,10 +2003,10 @@ function submitDriverCash() {
 
 function confirmDriverCash(id) {
   if (!USER || !["supervisor", "accountant", "gm", "admin", "superadmin"].includes(USER.role)) {
-    return alert("Only Supervisor, Accountant, GM, or Admin can confirm cash receipt.");
+    return alert("Only Supervisor, Accountant, GM, or Admin can accept/confirm pending payment.");
   }
   const c = cashHandovers.find(x => x.id === id);
-  if (!c) return;
+  if (!c || n(c.amount) <= 0) return;
   c.status = "CONFIRMED";
   c.confirmedBy = USER.name;
   c.confirmedAt = istNow();
@@ -1968,31 +2014,132 @@ function confirmDriverCash(id) {
   renderCashTab();
 }
 
+function acceptAllCashForSelectedDriver() {
+  if (!USER || !["supervisor", "accountant", "gm", "admin", "superadmin"].includes(USER.role)) {
+    return alert("Only Supervisor, Accountant, GM, or Admin can accept pending payment.");
+  }
+  if (!selectedCashDriverKey) return;
+  let count = 0;
+  cashHandovers.forEach(c => {
+    if (n(c.amount) > 0 && c.paymentMode === "Cash" && c.status !== "CONFIRMED" && String(c.driver || "").trim().toLowerCase() === selectedCashDriverKey) {
+      c.status = "CONFIRMED";
+      c.confirmedBy = USER.name;
+      c.confirmedAt = istNow();
+      enqueuePost({ __cashHandover: c });
+      count++;
+    }
+  });
+  if (!count) return alert("No pending cash items to accept for this driver.");
+  saveLocalAll();
+  renderCashTab();
+  alert("Accepted " + count + " pending cash item(s).");
+}
+
+function openDriverCashDetail(driverKey) {
+  selectedCashDriverKey = selectedCashDriverKey === driverKey ? "" : driverKey;
+  renderDriverCashDetailPanel();
+}
+
+function closeDriverCashDetail() {
+  selectedCashDriverKey = "";
+  renderDriverCashDetailPanel();
+}
+
+function getConsolidatedDriverCashRows() {
+  const validItems = cashHandovers.filter(c => n(c.amount) > 0);
+  const map = new Map();
+  const now = Date.now();
+
+  validItems.forEach(c => {
+    const rawName = (c.driver || "Unassigned").trim();
+    const key = rawName.toLowerCase();
+    if (!map.has(key)) {
+      map.set(key, {
+        key,
+        driver: rawName,
+        pendingCash: 0,
+        pendingCount: 0,
+        upiTotal: 0,
+        maxHrs: 0,
+        items: []
+      });
+    }
+    const row = map.get(key);
+    row.items.push(c);
+    const hrs = Math.floor((now - (c.collectedAtMs || now)) / 3600000);
+    if (c.paymentMode === "UPI") {
+      row.upiTotal += n(c.amount);
+    } else if (c.status !== "CONFIRMED") {
+      row.pendingCash += n(c.amount);
+      row.pendingCount += 1;
+      if (hrs > row.maxHrs) row.maxHrs = hrs;
+    }
+  });
+
+  return [...map.values()].filter(r => r.pendingCash > 0 || r.upiTotal > 0);
+}
+
+function renderDriverCashDetailPanel() {
+  const card = $("driverCashDetailCard");
+  if (!card) return;
+  if (!selectedCashDriverKey) {
+    card.style.display = "none";
+    return;
+  }
+  const rows = getConsolidatedDriverCashRows();
+  const drvRow = rows.find(r => r.key === selectedCashDriverKey);
+  if (!drvRow) {
+    card.style.display = "none";
+    return;
+  }
+  card.style.display = "block";
+  $("driverCashDetailTitle").innerHTML = `Pending Trips &amp; Payments — <b>${esc(drvRow.driver)}</b> (Pending Cash: <b>${inr(drvRow.pendingCash)}</b>)`;
+  if ($("btnAcceptAllDriverCash")) {
+    $("btnAcceptAllDriverCash").style.display = drvRow.pendingCash > 0 ? "inline-block" : "none";
+  }
+
+  $("driverCashTripsTable").innerHTML = `<table><tr><th>Trip</th><th>Patient</th><th>Mode</th><th>Amount</th><th>Logged At</th><th>Status</th><th>Action</th></tr>` +
+    drvRow.items.map(c => {
+      const tr = trips.find(x => x.serial === c.serial);
+      const pat = tr ? tr.customer : "";
+      const isPendingCash = c.paymentMode === "Cash" && c.status !== "CONFIRMED";
+      return `<tr>
+        <td><b>${esc(c.serial)}</b></td>
+        <td>${esc(pat || "—")}</td>
+        <td><span class="badge ${c.paymentMode === "UPI" ? "ok" : "warn"}">${esc(c.paymentMode)}</span></td>
+        <td><b>${inr(c.amount)}</b></td>
+        <td>${esc(c.collectedAt)}</td>
+        <td><span class="badge ${isPendingCash ? "warn" : "ok"}">${isPendingCash ? "PENDING" : "ACCEPTED"}</span></td>
+        <td>${isPendingCash ? `<button class="b s gbtn" onclick="confirmDriverCash('${esc(c.id)}')">Accept Payment</button>` : "✔ " + esc(c.confirmedBy || "UPI")}</td>
+      </tr>`;
+    }).join("") + `</table>`;
+}
+
 function renderCashTab() {
   populateCashTripDropdown();
   const overdue = getOverdueCashList();
   $("cashOverdueBanner").innerHTML = overdue.length
-    ? `<div class="box bad"><b>24-HOUR OVERDUE ALERT:</b> ${overdue.length} cash entry(s) exceed 24 hours without confirmation!</div>`
-    : `<div class="box ok">All driver cash handovers are within the 24-hour window.</div>`;
-  const now = Date.now();
-  $("cashTable").innerHTML = `<table><tr><th>Trip</th><th>Driver</th><th>Mode</th><th>Amount</th><th>Logged At</th><th>Age</th><th>Status</th><th>Action</th></tr>` +
-    (cashHandovers.map(c => {
-      const mode = c.paymentMode || "Cash";
-      const hrs = Math.floor((now - (c.collectedAtMs || now)) / 3600000);
-      const isLate = mode === "Cash" && c.status !== "CONFIRMED" && hrs >= 24;
-      const badgeCls = (mode === "UPI" || c.status === "CONFIRMED") ? "ok" : isLate ? "bad" : "warn";
-      const statusTxt = mode === "UPI" ? "UPI SETTLED" : (isLate ? "OVERDUE >24H" : c.status);
+    ? `<div class="box bad"><b>24-HOUR OVERDUE ALERT:</b> ${overdue.length} driver cash entry(s) exceed 24 hours without confirmation!</div>`
+    : `<div class="box ok">All driver cash handovers (&gt;₹0) are within the 24-hour window.</div>`;
+
+  const drvRows = getConsolidatedDriverCashRows();
+  $("cashTable").innerHTML = `<table><tr><th>Driver Name (Click)</th><th>Pending Cash</th><th>Pending Trips</th><th>UPI Settled</th><th>Max Age</th><th>Status</th><th>Action</th></tr>` +
+    (drvRows.map(r => {
+      const isLate = r.pendingCash > 0 && r.maxHrs >= 24;
+      const badgeCls = r.pendingCash <= 0 ? "ok" : (isLate ? "bad" : "warn");
+      const statusTxt = r.pendingCash <= 0 ? "ALL ACCEPTED" : (isLate ? "OVERDUE >24H" : "PENDING");
       return `<tr>
-        <td><b>${esc(c.serial)}</b></td>
-        <td>${esc(c.driver)}</td>
-        <td><span class="badge ${mode === "UPI" ? "ok" : "warn"}">${esc(mode)}</span></td>
-        <td><b>${inr(c.amount)}</b></td>
-        <td>${esc(c.collectedAt)}</td>
-        <td>${hrs}h</td>
+        <td><button type="button" class="b s" style="margin:0" onclick="openDriverCashDetail('${esc(r.key)}')">${esc(r.driver)}</button></td>
+        <td><b>${inr(r.pendingCash)}</b></td>
+        <td>${r.pendingCount}</td>
+        <td>${inr(r.upiTotal)}</td>
+        <td>${r.pendingCash > 0 ? r.maxHrs + "h" : "—"}</td>
         <td><span class="badge ${badgeCls}">${esc(statusTxt)}</span></td>
-        <td>${mode === "Cash" && c.status !== "CONFIRMED" ? `<button class="b s gbtn" onclick="confirmDriverCash('${esc(c.id)}')">Confirm Receipt</button>` : "✔ " + esc(c.confirmedBy || (mode === "UPI" ? "UPI" : ""))}</td>
+        <td><button type="button" class="b s" onclick="openDriverCashDetail('${esc(r.key)}')">${selectedCashDriverKey === r.key ? "Hide Trips" : "View Trips"}</button></td>
       </tr>`;
-    }).join("") || `<tr><td colspan="8">No driver End-Trip payment entries yet.</td></tr>`) + `</table>`;
+    }).join("") || `<tr><td colspan="7">No pending or collected payments above ₹0.</td></tr>`) + `</table>`;
+
+  renderDriverCashDetailPanel();
 }
 
 /* DRIVER BATTA CALCULATOR + ADDITIONAL AMOUNT + ADD TO EXPENSE */
@@ -2003,69 +2150,76 @@ function initBattaTab() {
   }
   const tripSel = $("btTripSel");
   if (tripSel) {
+    const prev = tripSel.value;
     tripSel.innerHTML = `<option value="">— Manual Entry —</option>` + trips.slice(0, 80).map(t => `<option value="${esc(t.serial)}">${esc(t.serial)} · ${esc(t.driver || "Driver")} (${t.distance} KM)</option>`).join("");
+    if (prev) tripSel.value = prev;
   }
+  populateDriverSelect("btName", null, "— Select Enrolled Driver —");
+  onBattaDriverSelect();
   if ($("btMealLimitLbl")) $("btMealLimitLbl").textContent = MEAL.after;
-  onBattaDriverChange();
+  renderBattaCalc();
+}
+
+function onBattaDriverSelect() {
+  const drv = $("btName") ? $("btName").value : "";
+  if ($("btEmpType")) {
+    $("btEmpType").value = drv ? (resolveDriverClassification(drv) + " Driver") : "";
+  }
 }
 
 function onBattaTripSelect() {
   const t = trips.find(x => x.serial === $("btTripSel").value);
   if (!t) return;
-  if (t.driver && [...$("btName").options].some(o => o.value === t.driver)) {
-    $("btName").value = t.driver;
-  }
-  if (t.vehicle && [...$("btVeh").options].some(o => o.value === t.vehicle)) {
-    $("btVeh").value = t.vehicle;
-  }
+  populateDriverSelect("btName", t.driver || "", "— Select Enrolled Driver —");
+  onBattaDriverSelect();
+  if (t.vehicle && $("btVeh")) $("btVeh").value = t.vehicle;
   $("btKm").value = t.distance || 0;
   if (t.service === "Mahaprasthanam") $("btDuty").value = "MAHAPRASTHNAM";
-  onBattaDriverChange();
+  renderBattaCalc();
 }
 
-function getCurrentBattaBreakdown() {
+function getBattaBreakdown() {
   const duty = BAT.find(x => x.k === $("btDuty").value) || BAT[0];
   const km = Math.floor(n($("btKm").value));
   const extraKm = (km > duty.limit && duty.rate > 0) ? (km - duty.limit) : 0;
-  const extraAmt = extraKm * duty.rate;
-  const baseBatta = duty.base + extraAmt;
+  const extraKmAmt = extraKm * duty.rate;
+  const baseBatta = duty.base + extraKmAmt;
   let mealAmt = 0;
   if (km > MEAL.after) {
     if ($("btB").checked) mealAmt += MEAL.b;
     if ($("btL").checked) mealAmt += MEAL.l;
     if ($("btD").checked) mealAmt += MEAL.d;
   }
-  const addAmt = n($("btAddAmt").value);
-  const addNote = ($("btAddNote").value || "").trim();
-  const totalPayable = baseBatta + mealAmt + addAmt;
-  return { duty, km, extraKm, extraAmt, baseBatta, mealAmt, addAmt, addNote, totalPayable };
+  const addlAmt = n($("btExtraAmt") ? $("btExtraAmt").value : 0);
+  const addlNote = ($("btExtraNote") ? $("btExtraNote").value : "").trim();
+  const totalPayable = baseBatta + mealAmt + addlAmt;
+  return { duty, km, extraKm, extraKmAmt, baseBatta, mealAmt, addlAmt, addlNote, totalPayable };
 }
 
 function renderBattaCalc() {
   if (!$("btOutput")) return;
-  const b = getCurrentBattaBreakdown();
+  const b = getBattaBreakdown();
   $("btOutput").innerHTML = `Duty: <b>${esc(b.duty.n)}</b> · Round-Trip KM: <b>${b.km} KM</b><br>` +
-    `Base Wage (up to ${b.duty.limit} KM): <b>${inr(b.duty.base)}</b> · Extra ${b.extraKm} KM × ₹${b.duty.rate} = <b>${inr(b.extraAmt)}</b><br>` +
+    `Base Wage (up to ${b.duty.limit} KM): <b>${inr(b.duty.base)}</b> · Extra ${b.extraKm} KM × ₹${b.duty.rate} = <b>${inr(b.extraKmAmt)}</b><br>` +
     `Meal Allowance (above ${MEAL.after} KM): <b>${inr(b.mealAmt)}</b> (B: ₹${MEAL.b}, L: ₹${MEAL.l}, D: ₹${MEAL.d})<br>` +
-    `Additional Amount: <b>${inr(b.addAmt)}</b> ${b.addNote ? `(${esc(b.addNote)})` : ""}<br>` +
+    `Additional Amount: <b>${inr(b.addlAmt)}</b>${b.addlNote ? ` (${esc(b.addlNote)})` : ""}<br>` +
     `<span style="font-size:16px">Total Driver Batta Payable: <b>${inr(b.totalPayable)}</b></span>`;
 }
 
 function addBattaToExpense() {
-  if (USER && USER.role === "partner") return alert("Partner role is view-only.");
-  const drv = $("btName").value;
+  const drv = $("btName").value.trim();
   if (!drv) return alert("Select an enrolled driver first.");
-  const b = getCurrentBattaBreakdown();
-  if (b.totalPayable <= 0) return alert("Total batta payable is ₹0. Enter KM, duty type, or additional amount first.");
+  const b = getBattaBreakdown();
+  if (b.totalPayable <= 0) return alert("Total batta payable is ₹0.");
 
-  const drvClass = getDriverClassification(drv);
-  const cat = drvClass === "Acting" ? "Acting driver" : "Driver payment";
-  const tripRef = $("btTripSel").value ? ` | Trip: ${$("btTripSel").value}` : "";
-  const addPart = b.addAmt > 0 ? ` + Addl ${inr(b.addAmt)}${b.addNote ? " (" + b.addNote + ")" : ""}` : "";
-  const note = `Batta: ${drv} (${drvClass}) · ${b.duty.n} · ${b.km} KM · Base ${inr(b.baseBatta)} + Meals ${inr(b.mealAmt)}${addPart}${tripRef}`;
+  const empType = resolveDriverClassification(drv);
+  const cat = empType === "Acting" ? "Acting driver" : "Driver payment";
+  const tripRef = $("btTripSel").value ? ` [Trip: ${$("btTripSel").value}]` : "";
+  const addlText = b.addlAmt > 0 ? ` + Addl ${inr(b.addlAmt)}${b.addlNote ? " (" + b.addlNote + ")" : ""}` : "";
+  const note = `Driver Batta - ${drv} (${empType}) - ${b.duty.n} (${b.km} KM) | Batta ${inr(b.baseBatta)} + Meals ${inr(b.mealAmt)}${addlText}${tripRef}`;
 
-  const voucher = {
-    voucher: "BAT/" + Date.now().toString().slice(-5),
+  const v = {
+    voucher: "BAT/" + Date.now().toString().slice(-4),
     date: today(),
     category: cat,
     paymentMode: $("btPayMode").value || "Cash",
@@ -2078,14 +2232,15 @@ function addBattaToExpense() {
     photoUrl: "",
     by: USER ? USER.name : ""
   };
-  expenses.unshift(voucher);
+
+  expenses.unshift(v);
   saveLocalAll();
-  enqueuePost({ __expense: voucher });
-  $("btAddAmt").value = "0";
-  $("btAddNote").value = "";
+  enqueuePost({ __expense: v });
+  $("btExtraAmt").value = "0";
+  $("btExtraNote").value = "";
   renderBattaCalc();
   renderAccountsTab();
-  alert(`Batta voucher (${voucher.voucher}) for ${inr(b.totalPayable)} added to Accounts under "${cat}".`);
+  alert(`Added ${inr(b.totalPayable)} (${cat}) to Accounts Expense Vouchers (${v.voucher}).`);
 }
 
 /* WATER WASH & O2 SWAPS */
@@ -2161,8 +2316,8 @@ function renderAccountsTab() {
     ["Total Expenses", inr(expTot)], ["Net Balance", inr(collected - expTot)]
   ].map(x => `<div>${x[0]}<b>${x[1]}</b></div>`).join("");
 
-  $("vList").innerHTML = `<table><tr><th>Voucher</th><th>Date</th><th>Category</th><th>Mode</th><th>Vehicle</th><th>Amount</th><th>Narration / Odo</th><th>KMPL</th><th>Photo</th></tr>` +
-    (expenses.slice(0, 60).map(e => `<tr><td>${esc(e.voucher)}</td><td>${esc(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.paymentMode)}</td><td>${esc(e.vehicle)}</td><td><b>${inr(e.amount)}</b></td><td>${e.odo ? e.odo + " km / " + e.litres + " L" : esc(e.note || "—")}</td><td><b>${esc(e.kmpl || "—")}</b></td><td>${e.photoUrl ? `<img class="thumb" src="${esc(e.photoUrl)}" onclick="window.open('${esc(e.photoUrl)}','_blank')">` : ""}</td></tr>`).join("") || `<tr><td colspan="9">No vouchers recorded.</td></tr>`) + `</table>`;
+  $("vList").innerHTML = `<table><tr><th>Voucher</th><th>Date</th><th>Category</th><th>Mode</th><th>Vehicle</th><th>Amount</th><th>Odo / Litres</th><th>KMPL</th><th>Narration</th><th>Photo</th></tr>` +
+    (expenses.slice(0, 60).map(e => `<tr><td>${esc(e.voucher)}</td><td>${esc(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.paymentMode)}</td><td>${esc(e.vehicle)}</td><td><b>${inr(e.amount)}</b></td><td>${e.odo ? e.odo + " km / " + e.litres + " L" : "—"}</td><td><b>${esc(e.kmpl || "—")}</b></td><td><small>${esc(e.note || "")}</small></td><td>${e.photoUrl ? `<img class="thumb" src="${esc(e.photoUrl)}" onclick="window.open('${esc(e.photoUrl)}','_blank')">` : ""}</td></tr>`).join("") || `<tr><td colspan="10">No vouchers recorded.</td></tr>`) + `</table>`;
 }
 
 /* FLEET READINESS & 9:00 AM CYCLE */
@@ -2220,31 +2375,36 @@ function renderVerifyTab() {
   }).join("") : "<p>No photos in verification queue yet.</p>";
 }
 
-/* HR & DRIVER ENROLLMENT (SALARIED VS ACTING SET ONLY HERE) */
+/* HR PORTAL & DRIVER ENROLLMENT (SALARIED VS ACTING SET HERE ONLY) */
 function toggleHrDriverType() {
   $("hrDriverTypeWrap").style.display = $("hrRole").value === "Driver" ? "block" : "none";
 }
 
 function saveHrRecord() {
   const name = $("hrName").value.trim();
-  if (!name) return alert("Enter staff / driver name.");
+  if (!name) return alert("Enter staff or driver name.");
   const role = $("hrRole").value;
   const driverType = role === "Driver" ? $("hrDriverType").value : "";
   const rec = {
-    id: "HR_" + Date.now(), name, role, driverType,
-    phone: $("hrPhone").value, aadhaar: $("hrAadhaar").value,
-    dlNo: $("hrDlNo").value, dlExp: $("hrDlExp").value, vacDate: $("hrVacDate").value
+    id: "HR_" + Date.now(),
+    name,
+    role,
+    driverType,
+    phone: $("hrPhone").value,
+    aadhaar: $("hrAadhaar").value,
+    dlNo: $("hrDlNo").value,
+    dlExp: $("hrDlExp").value,
+    vacDate: $("hrVacDate").value
   };
-  const existingIdx = hrRecords.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
-  if (existingIdx >= 0) hrRecords[existingIdx] = rec;
+  const idx = hrRecords.findIndex(x => x.name.trim().toLowerCase() === name.toLowerCase() && x.role === role);
+  if (idx >= 0) hrRecords[idx] = rec;
   else hrRecords.unshift(rec);
 
-  $("hrName").value = ""; $("hrPhone").value = ""; $("hrAadhaar").value = ""; $("hrDlNo").value = "";
   saveLocalAll();
   enqueuePost({ __hr: rec });
   refreshAllDriverDropdowns();
   renderHrTab();
-  alert("Enrolled " + name + (driverType ? " (" + driverType + " Driver)" : "") + ".");
+  alert("Saved enrollment for " + name + (driverType ? " (" + driverType + " Driver)" : "") + ".");
 }
 
 function saveVehDoc() {
@@ -2257,8 +2417,9 @@ function saveVehDoc() {
 }
 
 function renderHrTab() {
-  $("hrTable").innerHTML = `<table><tr><th>Name</th><th>Role</th><th>Employment Type</th><th>Mobile</th><th>DL No & Expiry</th><th>Vaccination</th></tr>` +
-    (hrRecords.map(h => `<tr><td><b>${esc(h.name)}</b></td><td>${esc(h.role)}</td><td>${h.driverType ? `<span class="badge ${h.driverType==="Salaried"?"ok":"warn"}">${esc(h.driverType)}</span>` : "—"}</td><td>${esc(h.phone)}</td><td>${esc(h.dlNo)} (${esc(h.dlExp)})</td><td>${esc(h.vacDate)}</td></tr>`).join("") || `<tr><td colspan="6">No staff enrolled yet.</td></tr>`) + `</table>`;
+  toggleHrDriverType();
+  $("hrTable").innerHTML = `<table><tr><th>Name</th><th>Role</th><th>Classification</th><th>Mobile</th><th>ID Ref</th><th>DL No & Expiry</th><th>Vaccination</th></tr>` +
+    (hrRecords.map(h => `<tr><td><b>${esc(h.name)}</b></td><td>${esc(h.role)}</td><td>${h.driverType ? `<span class="badge ${h.driverType==="Acting"?"warn":"ok"}">${esc(h.driverType)}</span>` : "—"}</td><td>${esc(h.phone)}</td><td>${esc(h.aadhaar)}</td><td>${esc(h.dlNo)} (${esc(h.dlExp)})</td><td>${esc(h.vacDate)}</td></tr>`).join("") || `<tr><td colspan="7">No enrollment records added yet.</td></tr>`) + `</table>`;
 
   $("vehDocTable").innerHTML = `<table><tr><th>Vehicle</th><th>RC Exp</th><th>Insurance Exp</th><th>FC Exp</th><th>PUC Exp</th><th>Service KM</th></tr>` +
     (vehDocs.map(d => `<tr><td><b>${esc(d.vehicle)}</b></td><td>${esc(d.rc)}</td><td>${esc(d.ins)}</td><td>${esc(d.fc)}</td><td>${esc(d.puc)}</td><td>${esc(d.svcKm)}</td></tr>`).join("") || `<tr><td colspan="6">No vehicle documents saved yet.</td></tr>`) + `</table>`;
@@ -2312,19 +2473,12 @@ function renderLocationsTab() {
     (locations.map(l => `<tr><td><b>${esc(l.user)}</b></td><td>${esc(l.role)}</td><td>${esc(l.gps)}</td><td>${esc(l.trip)}</td><td>${esc(l.updatedAt)}</td><td><a target="_blank" href="https://maps.google.com/?q=${encodeURIComponent(l.gps)}">Open Map</a></td></tr>`).join("") || `<tr><td colspan="6">No GPS pings recorded yet.</td></tr>`) + `</table>`;
 }
 
-/* ADMIN SETTINGS: ADD USER (MECH, ACCT, SUP, DRIVER + SALARIED/ACTING ENROLLMENT) */
-function toggleNewUserDriverType() {
-  if ($("newUserDrvTypeWrap")) {
-    $("newUserDrvTypeWrap").style.display = $("newUserRole").value === "driver" ? "block" : "none";
-  }
-}
-
+/* ADMIN SETTINGS */
 async function addNewUserAccount() {
   if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can add users.");
   const nm = String($("newUserName").value || "").trim().toLowerCase();
   const role = $("newUserRole").value;
   const pw = String($("newUserPass").value || "");
-  const driverType = role === "driver" ? $("newUserDriverType").value : "";
   if (!/^[a-z0-9_.-]{3,}$/.test(nm)) return alert("Username must be at least 3 characters (letters, numbers, _, ., -).");
   if (pw.length < 6) return alert("Password must be at least 6 characters.");
   if (USERS.some(u => String(u.name).toLowerCase() === nm)) return alert("Username '" + nm + "' already exists.");
@@ -2333,19 +2487,13 @@ async function addNewUserAccount() {
   }
 
   const hash = await sha256Hex(nm + ":" + pw);
-  USERS.push({ name: nm, role, driverType, h: hash });
-  if (role === "driver") {
-    const hrRec = { id: "HR_" + Date.now(), name: nm, role: "Driver", driverType, phone: "", aadhaar: "", dlNo: "", dlExp: "", vacDate: "" };
-    hrRecords.unshift(hrRec);
-    enqueuePost({ __hr: hrRec });
-  }
+  USERS.push({ name: nm, role, h: hash });
   $("newUserName").value = "";
   $("newUserPass").value = "";
-  saveLocalAll();
   syncConfigToCloud();
   refreshAllDriverDropdowns();
   renderSettingsTab();
-  alert("User '" + nm + "' (" + role + (driverType ? " · " + driverType : "") + ") created and synced.");
+  alert("User '" + nm + "' (" + role + ") created and synced to Google Sheets Config.");
 }
 
 async function updateUserAccount(idx) {
@@ -2360,7 +2508,7 @@ async function updateUserAccount(idx) {
   syncConfigToCloud();
   refreshAllDriverDropdowns();
   renderSettingsTab();
-  alert("Updated account '" + u.name + "' and synced.");
+  alert("Updated account '" + u.name + "' and synced to Google Sheets Config.");
 }
 
 function uploadStaticQrFallback(inp) {
@@ -2403,11 +2551,10 @@ function renderSettingsTab() {
     <div><label>PTAS 1st 20KM Rate/km</label><input type="number" step="0.5" id="rt_ptas0" value="${RATES.PTAS[0]}"></div>
     <div><label>PTAS Extra Rate/km</label><input type="number" step="0.5" id="rt_ptas1" value="${RATES.PTAS[1]}"></div>
     <div><label>MV 1st 20KM Rate/km</label><input type="number" step="0.5" id="rt_mv0" value="${RATES.MV[0]}"></div>
-    <div><label>MV Extra Rate/km</label><input type="number" step="0.5" id="rt_mv1" value="${RATES.MV[1]}"></div>
+    <div><label>MV Extra Rate/km (Also Mahaprasthanam >220 KM)</label><input type="number" step="0.5" id="rt_mv1" value="${RATES.MV[1]}"></div>
     <div><label>Mahaprasthanam Free KM (0–200)</label><input type="number" id="rt_mpFree" value="${MP.free}"></div>
-    <div><label>Mahaprasthanam Base Slab End KM (220)</label><input type="number" id="rt_mpBaseKm" value="${MP.baseKm || 220}"></div>
-    <div><label>Mahaprasthanam Fixed Base (₹600)</label><input type="number" id="rt_mpBase" value="${MP.base || 600}"></div>
-    <div><label>Mahaprasthanam Extra Rate/km (&gt;220 KM)</label><input type="number" step="0.5" id="rt_mpRate" value="${MP.rate}"></div>
+    <div><label>Mahaprasthanam MV Base KM Limit (220)</label><input type="number" id="rt_mpBaseKm" value="${MP.baseKm || 220}"></div>
+    <div><label>Mahaprasthanam Fixed MV Base Rate (₹600)</label><input type="number" id="rt_mpBaseRate" value="${MP.baseRate || 600}"></div>
     <div><label>UPI ID (Auto End-Trip QR)</label><input id="admUpiId" value="${esc(UPI_ID)}"></div>
     <div><label>UPI Merchant Name</label><input id="admUpiName" value="${esc(UPI_NAME)}"></div>
     <div><label>Supervisor Geofence Override PIN</label><input id="admPin" value="${esc(OVERRIDE_PIN)}"></div>
@@ -2421,15 +2568,32 @@ function saveAdminSettings() {
   RATES.PTAS[0] = n($("rt_ptas0").value); RATES.PTAS[1] = n($("rt_ptas1").value);
   RATES.MV[0] = n($("rt_mv0").value); RATES.MV[1] = n($("rt_mv1").value);
   MP.free = n($("rt_mpFree").value);
-  MP.baseKm = n($("rt_mpBaseKm").value);
-  MP.base = n($("rt_mpBase").value);
-  MP.rate = n($("rt_mpRate").value);
+  MP.baseKm = n($("rt_mpBaseKm").value) || 220;
+  MP.baseRate = n($("rt_mpBaseRate").value) || 600;
+  MP.rate = RATES.MV[1];
   UPI_ID = $("admUpiId").value.trim() || "TRP4556@FBL";
   UPI_NAME = $("admUpiName").value.trim() || "TIRUPATI AMBULANCE";
   OVERRIDE_PIN = $("admPin").value.trim() || "1089";
   syncConfigToCloud();
   renderAll();
   alert("Tariffs, Mahaprasthanam rules, UPI ID, and PIN saved to Google Sheets Config.");
+}
+
+/* MERGE CLOUD CONFIG USERS WITH BUILT-IN DEFAULT HASHES SO LOGIN NEVER BREAKS */
+function mergeUsersWithDefaults(cloudUsers) {
+  const map = new Map();
+  DEFAULT_USERS.forEach(u => map.set(u.name.toLowerCase(), Object.assign({}, u)));
+  (cloudUsers || []).forEach(cu => {
+    if (!cu || !cu.name) return;
+    const k = String(cu.name).trim().toLowerCase();
+    const prev = map.get(k) || {};
+    map.set(k, {
+      name: k,
+      role: cu.role || prev.role || "driver",
+      h: (cu.h && String(cu.h).length === 64) ? cu.h : (prev.h || "")
+    });
+  });
+  return [...map.values()].filter(u => u.h);
 }
 
 /* CLOUD PULL & MASTER RENDER */
@@ -2440,7 +2604,7 @@ function pull(manual) {
     .then(d => {
       if (d && d.result === "success") {
         if (d.config) {
-          if (Array.isArray(d.config.users) && d.config.users.length) USERS = d.config.users;
+          if (Array.isArray(d.config.users)) USERS = mergeUsersWithDefaults(d.config.users);
           if (d.config.rates) RATES = Object.assign(RATES, d.config.rates);
           if (d.config.mp) MP = Object.assign(MP, d.config.mp);
           if (d.config.frz) FRZ = Object.assign(FRZ, d.config.frz);
@@ -2525,9 +2689,9 @@ window.addEventListener("DOMContentLoaded", () => {
   applyLanguage();
 
   try {
-    const savedUser = JSON.parse(sessionStorage.getItem("svims_v4_user") || "null");
-    if (savedUser && savedUser.name) {
-      setUser(savedUser);
+    const savedSess = JSON.parse(localStorage.getItem("svims_v4_session") || "null");
+    if (savedSess && savedSess.user && savedSess.user.name && Date.now() < (savedSess.expiresAt || 0)) {
+      setUser(savedSess.user);
       return;
     }
   } catch (e) {}
