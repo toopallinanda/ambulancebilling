@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f3b57">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V4</title>
+<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V5</title>
 <style>
 :root{
   --ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#ffffff;
@@ -95,7 +95,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="loginOverlay">
   <div class="lbox">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
-      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V4)</small></h2>
+      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V5)</small></h2>
       <button type="button" class="b s" id="loginLangBtn" onclick="toggleLang()">తెలుగు</button>
     </div>
     <form id="lf" method="post" action="javascript:void(0);" onsubmit="event.preventDefault();doLogin();return false;" autocomplete="off">
@@ -112,7 +112,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
 <aside id="drawer">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <b>SVIMS Menu V4</b>
+    <b>SVIMS Menu V5</b>
     <button class="b s r" type="button" onclick="toggleDrawer(false)">✕</button>
   </div>
   <div id="drawerList"></div>
@@ -127,7 +127,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       <button type="button" class="hbtn" onclick="goBack()" data-en="← Back" data-te="← వెనక్కి">← Back</button>
       <button type="button" class="hbtn" onclick="goHome()" data-en="Home" data-te="హోమ్">Home</button>
       <button type="button" class="hbtn" onclick="toggleDrawer(true)">☰ Menu</button>
-      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V4</h1>
+      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V5</h1>
     </div>
     <div class="hright">
       <select id="paper" style="width:auto;padding:4px 8px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)">
@@ -215,6 +215,22 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
         </div>
 
         <div id="bkTotalBox" class="box ok"></div>
+        <div class="box warn" style="margin:10px 0">
+          <div style="font-size:12px;margin-bottom:6px">
+            <b>Terms &amp; Conditions:</b>
+            <ul style="margin:4px 0 0 18px;padding:0">
+              <li>100% of the estimate must be paid before dispatch.</li>
+              <li>If actual KM is more, the extra is payable. If less, the fixed estimated amount must still be paid.</li>
+              <li>Cleaning ₹600 on all death cases, and ₹1,500 for MLC cases with blood stains.</li>
+              <li>Disposable items at MRP.</li>
+              <li>Out-of-scope services attract market prices.</li>
+            </ul>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:6px 0 0;color:#78350f">
+            <input type="checkbox" id="bkAgreeTerms" style="width:auto;transform:scale(1.2)">
+            <span><b>I Agree to the above Terms &amp; Conditions</b></span>
+          </label>
+        </div>
         <div>
           <button class="b r" type="button" onclick="saveBookingAndDoc('save')" data-en="Save Booking" data-te="బుకింగ్ సేవ్ చేయండి">Save Booking</button>
           <button class="b" type="button" onclick="saveBookingAndDoc('req')" data-en="Save & Print Request Form" data-te="రిక్వెస్ట్ ఫారమ్ ప్రింట్">Save &amp; Print Request Form</button>
@@ -587,7 +603,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="printSheet"></div>
 <script>
 /* AUTOMATIC V4 SERVICE WORKER CACHE CLEANUP FOR ANDROID / PWA */
-(function clearStaleCachesForV4() {
+(function clearStaleCachesForV5() {
   try {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
@@ -751,7 +767,7 @@ function setSyncBadge(state, text) {
 
 function saveLocalAll() {
   try {
-    localStorage.setItem("svims_v4_all", JSON.stringify({
+    localStorage.setItem("svims_v5_all", JSON.stringify({
       trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, locations, mechanicHolds, offlineQueue
     }));
   } catch (e) {}
@@ -759,7 +775,7 @@ function saveLocalAll() {
 
 function loadLocalAll() {
   try {
-    const raw = JSON.parse(localStorage.getItem("svims_v4_all") || localStorage.getItem("svims_v3_all") || "null");
+    const raw = JSON.parse(localStorage.getItem("svims_v5_all") || localStorage.getItem("svims_v3_all") || "null");
     if (raw) {
       trips = raw.trips || []; expenses = raw.expenses || []; shifts = raw.shifts || [];
       washes = raw.washes || []; o2Logs = raw.o2Logs || []; swaps = raw.swaps || [];
@@ -930,7 +946,7 @@ const SESSION_TTL_MS = 3 * 60 * 60 * 1000; // Minimum 3 hours login persistence
 
 function persistLoginSession(u) {
   try {
-    localStorage.setItem("svims_v4_session", JSON.stringify({
+    localStorage.setItem("svims_v5_session", JSON.stringify({
       user: u,
       expiresAt: Date.now() + SESSION_TTL_MS
     }));
@@ -960,8 +976,8 @@ function setUser(u) {
 function logout() {
   USER = null;
   try {
-    localStorage.removeItem("svims_v4_session");
-    sessionStorage.removeItem("svims_v4_user");
+    localStorage.removeItem("svims_v5_session");
+    sessionStorage.removeItem("svims_v5_user");
   } catch (e) {}
   $("loginOverlay").style.display = "flex";
 }
@@ -969,7 +985,7 @@ function logout() {
 function checkSessionExpiry() {
   if (!USER) return;
   try {
-    const savedSess = JSON.parse(localStorage.getItem("svims_v4_session") || "null");
+    const savedSess = JSON.parse(localStorage.getItem("svims_v5_session") || "null");
     if (!savedSess || Date.now() >= (savedSess.expiresAt || 0)) {
       logout();
     }
@@ -1385,6 +1401,7 @@ function editTripAsAdmin(serial) {
   $("bkWait").value = t.waitingHours || 0;
   $("bkEditModeBadge").style.display = "inline-block";
   $("bkEditModeBadge").textContent = "Editing " + t.serial;
+  if ($("bkAgreeTerms")) $("bkAgreeTerms").checked = true;
   renderBookingExtras();
   showTab("book");
   gotoBookPage1();
@@ -1394,6 +1411,9 @@ function saveBookingAndDoc(mode) {
   if (USER && USER.role === "partner") return alert("Partner role is view-only.");
   const isEdit = Boolean(bkState.editingSerial);
   if (isEdit && !isAdminOrSuper()) return alert("Only Admin and Super Admin can edit existing trips.");
+  if ($("bkAgreeTerms") && !$("bkAgreeTerms").checked) {
+    return alert("Please tick 'I Agree to the above Terms & Conditions' before saving or printing the Request Form.");
+  }
 
   const veh = $("bkVehicle").value;
   if (!veh) return alert("Select an available vehicle.");
@@ -1477,6 +1497,7 @@ function resetBookingForm() {
   $("bkSerial").value = nextSerial(today());
   $("bkDistance").value = "0"; $("bkWait").value = "0";
   $("bkEditModeBadge").style.display = "none";
+  if ($("bkAgreeTerms")) $("bkAgreeTerms").checked = false;
   refreshBookingVehicleDropdown();
   renderBookingExtras();
   gotoBookPage1();
@@ -1625,30 +1646,46 @@ function printBySerial(serial, kind) {
   if (t) printDocument(t, kind);
 }
 
-/* PRINT DOCUMENT (ISOLATED FORM ONLY FOR ANDROID PRINTMANAGER & BROWSER) */
+/* PRINT DOCUMENT (ISOLATED FORM WITH LOGO & TERMS & CONDITIONS) */
 function printDocument(t, kind) {
   const sheet = $("printSheet");
   if (!sheet) return;
   const isThermal = $("paper").value === "thermal";
   const title = kind === "req" ? "PATIENT TRANSPORT REQUEST FORM" : "GST TAX INVOICE / BILL OF SUPPLY (GST 0%)";
+  const logoSrc = (typeof LOGO_DATA_URL !== "undefined" && LOGO_DATA_URL) ? LOGO_DATA_URL : "icon-192.png";
   const extrasRows = (t.charges || []).map(c => {
     const amt = computeExtraChargeLine(c, t.distance);
     const lbl = (c.label || c.cat || "Extra Charge") + (c.mode === "per_km" ? ` (${t.distance} KM × ₹${c.amt})` : " (Lumpsum)");
-    return `<tr><td>${esc(lbl)}</td><td>${inr(amt)}</td></tr>`;
+    return `<tr><td style="border:1px solid #000;padding:5px">${esc(lbl)}</td><td style="border:1px solid #000;padding:5px">${inr(amt)}</td></tr>`;
   }).join("");
   sheet.innerHTML = `<div style="font:12px/1.4 Arial,sans-serif;width:${isThermal?"74mm":"190mm"};max-width:100%;margin:4mm auto;color:#000;background:#fff">
-    <div style="text-align:center"><b>TIRUPATI AMBULANCE (SVIMS UNIT)</b><br>18-7-56/103, Khadi Colony, Tirupati · Mob: 7310810821<br>GSTIN: 37AAQFT4056T1Z9 · SAC: 999315 · UPI: ${esc(UPI_ID)}</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;text-align:center">
+      <img src="${esc(logoSrc)}" onerror="this.style.display='none'" alt="Logo" style="width:44px;height:44px;object-fit:contain;border-radius:6px">
+      <div><b>TIRUPATI AMBULANCE (SVIMS UNIT)</b><br>18-7-56/103, Khadi Colony, Tirupati · Mob: 7310810821<br>GSTIN: 37AAQFT4056T1Z9 · SAC: 999315 · UPI: ${esc(UPI_ID)}</div>
+    </div>
     <h2 style="text-align:center;border:1px solid #000;padding:4px;margin:8px 0;background:#f1f5f9;font-size:14px">${title}</h2>
     <table style="width:100%;border-collapse:collapse;margin:8px 0">
-      <tr><td style="border:1px solid #000;padding:5px"><b>Bill No:</b> ${esc(t.serial)}</td><td style="border:1px solid #000;padding:5px"><b>Date:</b> ${esc(t.date)}</td></tr>
+      <tr><td style="border:1px solid #000;padding:5px"><b>${kind === "req" ? "Req No:" : "Bill No:"}</b> ${esc(t.serial)}</td><td style="border:1px solid #000;padding:5px"><b>Date:</b> ${esc(t.date)}</td></tr>
       <tr><td style="border:1px solid #000;padding:5px"><b>Patient:</b> ${esc(t.customer)}</td><td style="border:1px solid #000;padding:5px"><b>Mobile:</b> ${esc(t.phone)}</td></tr>
       <tr><td style="border:1px solid #000;padding:5px"><b>Service:</b> ${esc(t.service)}</td><td style="border:1px solid #000;padding:5px"><b>Vehicle:</b> ${esc(t.vehicle)}</td></tr>
       <tr><td style="border:1px solid #000;padding:5px"><b>Driver:</b> ${esc(t.driver || "—")}</td><td style="border:1px solid #000;padding:5px"><b>Route:</b> ${esc(t.pickup)} → ${esc(t.drop)} (${esc(t.distance)} KM)</td></tr>
       ${extrasRows}
       <tr><td style="border:1px solid #000;padding:5px"><b>Net Total:</b> ${inr(t.total)}</td><td style="border:1px solid #000;padding:5px"><b>Received:</b> ${inr(t.received)} · <b>Due:</b> ${inr(t.due)}</td></tr>
     </table>
-    <p style="font-size:11px">100% payment required before dispatch. GST @ 0% on ambulance medical transport service.</p>
-    <div style="display:flex;justify-content:space-between;margin-top:32px"><span>Customer</span><span>Driver</span><span>Authorised Signatory</span></div>
+    <div style="border:1px solid #000;padding:6px 8px;margin:8px 0;font-size:10.5px;background:#fafafa">
+      <b>Terms &amp; Conditions:</b>
+      <ol style="margin:4px 0 0 16px;padding:0">
+        <li>100% of the estimate must be paid before dispatch.</li>
+        <li>If actual KM is more, the extra is payable. If less, the fixed estimated amount must still be paid.</li>
+        <li>Cleaning ₹600 on all death cases, and ₹1,500 for MLC cases with blood stains.</li>
+        <li>Disposable items at MRP.</li>
+        <li>Out-of-scope services attract market prices.</li>
+      </ol>
+      <div style="margin-top:6px;padding-top:5px;border-top:1px dashed #666;font-weight:bold">
+        ☑ I Agree to the above Terms &amp; Conditions.
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:28px"><span>Customer Signature (Agreed)</span><span>Driver</span><span>Authorised Signatory</span></div>
   </div>`;
   setTimeout(() => {
     window.print();
@@ -2689,7 +2726,7 @@ window.addEventListener("DOMContentLoaded", () => {
   applyLanguage();
 
   try {
-    const savedSess = JSON.parse(localStorage.getItem("svims_v4_session") || "null");
+    const savedSess = JSON.parse(localStorage.getItem("svims_v5_session") || "null");
     if (savedSess && savedSess.user && savedSess.user.name && Date.now() < (savedSess.expiresAt || 0)) {
       setUser(savedSess.user);
       return;
