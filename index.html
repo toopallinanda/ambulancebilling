@@ -1,540 +1,1699 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TIRUPATI AMBULANCE (SVIMS UNIT) — Billing & Operations</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3b57">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V2</title>
 <style>
-  :root {
-    --bg: #f4f6f9;
-    --card: #ffffff;
-    --ink: #111827;
-    --muted: #6b7280;
-    --line: #e5e7eb;
-    --accent: #0f766e;
-    --accent-ink: #ffffff;
-    --danger: #b91c1c;
-    --ok: #15803d;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-  }
-  header {
-    background: #0f172a;
-    color: #ffffff;
-    padding: 14px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .brand { font-weight: 700; font-size: 16px; letter-spacing: 0.3px; }
-  .status-bar { display: flex; align-items: center; gap: 12px; font-size: 13px; }
-  .btn {
-    background: var(--accent);
-    color: var(--accent-ink);
-    border: none;
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .btn.secondary { background: #334155; color: #ffffff; }
-  .btn.danger { background: var(--danger); color: #ffffff; }
-  main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 20px;
-    margin-bottom: 18px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-  }
-  .login-box { max-width: 420px; margin: 40px auto; }
-  .field { margin-bottom: 14px; }
-  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #374151; }
-  input, select, textarea {
-    width: 100%;
-    padding: 9px 11px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font-size: 15px;
-    background: #ffffff;
-    color: var(--ink);
-  }
-  .error-text { color: var(--danger); font-size: 13px; min-height: 18px; margin-top: 8px; }
-  .ok-text { color: var(--ok); font-size: 13px; }
-  .muted { color: var(--muted); font-size: 13px; }
-  .hidden { display: none !important; }
-  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
-  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
-  th { background: #f8fafc; font-weight: 600; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  .tab-btn {
-    background: #e2e8f0;
-    color: #0f172a;
-    border: none;
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .tab-btn.active { background: #0f172a; color: #ffffff; }
+:root{
+  --ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#ffffff;
+  --line:#dbe4f0;--ok:#1b9a6c;--warn:#d97706;--r:14px;--sh:0 4px 18px rgba(31,59,87,.08);
+  --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;width:100%;font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#e8f0fd 0,#f6f9fe 260px,var(--bg) 100%);color:var(--ink);overscroll-behavior:none}
+.shell{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{flex-shrink:0;background:linear-gradient(120deg,#1f3b57,#2f6fed);color:#fff;padding:calc(8px + var(--st)) 12px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;box-shadow:0 4px 16px rgba(31,59,87,.25);z-index:40}
+.hleft,.hright{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header h1{font-size:15px;margin:0;letter-spacing:.2px;white-space:nowrap}
+.hbtn{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);padding:6px 11px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap}
+.hbtn:hover{background:rgba(255,255,255,.28)}
+.hbtn.lang{background:#fff;color:#1f3b57;border-color:#fff}
+.sync-pill{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.22);color:#fff;white-space:nowrap}
+.sync-pill.ok{background:#166534}.sync-pill.warn{background:#b45309}.sync-pill.bad{background:#991b1b}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:12px;padding-bottom:calc(28px + var(--sb));max-width:1240px;width:100%;margin:0 auto;touch-action:pan-y}
+.scroll.noscroll{overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-start}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
+.box{background:#f4f8ff;border:1px solid var(--line);padding:11px;border-radius:12px;margin:8px 0}
+.box.warn{background:#fffbeb;border-color:#fcd34d;color:#78350f}
+.box.bad{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.box.ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:3px;color:#47607b}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fbfcff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,111,237,.18);background:#fff}
+input[readonly]{background:#eef2f8}
+h2{margin:0 0 8px;font-size:17px}h3{margin:0 0 8px;font-size:15px}
+button.b{background:var(--brand);color:#fff;border:0;padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:700;margin:4px 6px 4px 0;box-shadow:0 2px 6px rgba(47,111,237,.22);font-size:13px}
+button.b:hover{filter:brightness(1.05)}
+button.r{background:var(--red)}button.gbtn{background:var(--ok)}button.wbtn{background:var(--warn)}button.s{padding:6px 11px;font-size:12px;margin:2px}
+table{border-collapse:separate;border-spacing:0;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-bottom:0}
+.wrap{overflow-x:auto}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi div{background:linear-gradient(135deg,#f4f8ff,#fff);border:1px solid var(--line);border-radius:var(--r);padding:10px}.kpi b{display:block;font-size:19px;color:var(--brand)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tile{background:linear-gradient(160deg,#fff,#f0f5fd);border:1.5px solid var(--line);border-radius:16px;padding:15px 10px;cursor:pointer;text-align:center;font:inherit;color:var(--ink);box-shadow:var(--sh);transition:transform .1s,border-color .1s}
+.tile:hover{transform:translateY(-2px);border-color:var(--brand);background:#fff}
+.tile .ico{display:block;font-size:26px;margin-bottom:4px}
+.tile b{display:block;font-size:14px;line-height:1.25}
+.tile small{display:block;font-size:11px;opacity:.75;margin-top:3px}
+.tile.alert{border-color:#fca5a5;background:linear-gradient(160deg,#fff,#fef2f2)}
+.pbox{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.pbox.sel{border-color:var(--red);background:#fff5f5}.pbox .big{font-size:22px;font-weight:800;color:var(--ink)}.pbox.sel .big{color:var(--red)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#e0ecff;color:#1f3b57}
+.badge.ok{background:#dcfce7;color:#166534}.badge.warn{background:#fef9c3;color:#854d0e}.badge.bad{background:#fee2e2;color:#991b1b}
+.thumb{width:70px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.pay{display:grid;grid-template-columns:1.1fr 1fr 1.4fr auto;gap:6px;margin-bottom:6px}
+.chkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.chkitem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fbfcff}
+.chkitem.crit{border-left:4px solid var(--red)}
+.chkitem select{width:auto;padding:5px 8px;font-size:12px}
+#loginOverlay{position:fixed;inset:0;background:linear-gradient(135deg,#1f3b57,#2f6fed);display:flex;align-items:center;justify-content:center;z-index:100}
+.lbox{background:#fff;padding:24px;border-radius:18px;width:min(370px,92vw);box-shadow:0 12px 40px rgba(0,0,0,.28)}
+#le{color:var(--red);min-height:18px;font-size:13px;margin:6px 0}
+#drawerOverlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:90;display:none}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(290px,82vw);background:#fff;z-index:95;padding:16px;overflow-y:auto;box-shadow:4px 0 24px rgba(0,0,0,.2);transform:translateX(-105%);transition:transform .2s}
+#drawer.open{transform:translateX(0)}
+.ditem{display:block;width:100%;text-align:left;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-weight:700;color:var(--ink);cursor:pointer;font-size:13px}
+.ditem:hover{background:#e0ecff;border-color:var(--brand)}
+.stepbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.steppill{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#e2e8f0;color:#475569}
+.steppill.on{background:var(--brand);color:#fff}.steppill.done{background:var(--ok);color:#fff}
+@media(max-width:640px){input,select,textarea{font-size:16px}.pay{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">TIRUPATI AMBULANCE (SVIMS UNIT)</div>
-  <div class="status-bar">
-    <span id="msg" class="muted" style="color:#cbd5e1;">Ready</span>
-    <span id="who" class="hidden"></span>
-    <button id="btnLogout" class="btn secondary hidden" type="button" onclick="doLogout()">Sign out</button>
-  </div>
-</header>
-
-<main>
-  <section id="loginSection" class="card login-box">
-    <h2 style="margin-top:0; margin-bottom:6px;">Staff &amp; Driver Login</h2>
-    <p class="muted" style="margin-top:0; margin-bottom:16px;">Sign in with your assigned username and password.</p>
-    <form id="lf" method="post" action="javascript:void(0);" onsubmit="event.preventDefault(); doLogin(); return false;">
-      <div class="field">
-        <label for="lu">Username</label>
-        <input id="lu" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-      </div>
-      <div class="field">
-        <label for="lp">Password</label>
-        <input id="lp" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-      </div>
-      <button id="btnLogin" class="btn" style="width:100%;" type="submit">Sign in</button>
-      <div id="le" class="error-text" role="alert" aria-live="polite"></div>
+<div id="loginOverlay">
+  <div class="lbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
+      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In</small></h2>
+      <button type="button" class="b s" id="loginLangBtn" onclick="toggleLang()">తెలుగు</button>
+    </div>
+    <form id="lf" method="post" action="javascript:void(0);" onsubmit="event.preventDefault();doLogin();return false;" autocomplete="off">
+      <label data-en="Username" data-te="యూజర్ పేరు">Username</label>
+      <input id="lu" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <label style="margin-top:10px" data-en="Password" data-te="పాస్‌వర్డ్">Password</label>
+      <input id="lp" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <div id="le" role="alert"></div>
+      <button class="b r" type="submit" style="width:100%" data-en="Sign In" data-te="లాగిన్ అవ్వండి">Sign In</button>
     </form>
-  </section>
+  </div>
+</div>
 
-  <section id="appSection" class="hidden">
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="trips" type="button" onclick="switchTab('trips')">Trips &amp; Billing</button>
-      <button class="tab-btn" data-tab="expenses" type="button" onclick="switchTab('expenses')">Expenses</button>
-      <button id="adminTabBtn" class="tab-btn hidden" data-tab="admin" type="button" onclick="switchTab('admin')">Admin Settings</button>
+<div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+<aside id="drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <b>SVIMS Menu</b>
+    <button class="b s r" type="button" onclick="toggleDrawer(false)">✕</button>
+  </div>
+  <div id="drawerList"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+  <button class="ditem" type="button" onclick="toggleDrawer(false);pull(true)">🔄 Sync Cloud Now</button>
+  <button class="ditem" type="button" style="color:#b91c1c" onclick="toggleDrawer(false);logout()">🚪 Sign Out</button>
+</aside>
+
+<div class="shell">
+  <header>
+    <div class="hleft">
+      <button type="button" class="hbtn" onclick="goBack()" data-en="← Back" data-te="← వెనక్కి">← Back</button>
+      <button type="button" class="hbtn" onclick="goHome()" data-en="Home" data-te="హోమ్">Home</button>
+      <button type="button" class="hbtn" onclick="toggleDrawer(true)">☰ Menu</button>
+      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET</h1>
     </div>
-
-    <div id="tab-trips" class="card">
-      <div class="row">
-        <h3 style="margin:0;">Recent Trips</h3>
-        <button class="btn" type="button" onclick="syncFromServer(true)">Sync Now</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Serial</th>
-              <th>Date</th>
-              <th>Customer</th>
-              <th>Service</th>
-              <th>Vehicle</th>
-              <th>Total</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="tripsBody">
-            <tr><td colspan="7" class="muted">No trips loaded yet.</td></tr>
-          </tbody>
-        </table>
-      </div>
+    <div class="hright">
+      <select id="paper" style="width:auto;padding:4px 8px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)">
+        <option value="a4" style="color:#1f3b57">A4</option>
+        <option value="thermal" style="color:#1f3b57">3" Thermal</option>
+      </select>
+      <button type="button" class="hbtn lang" id="topLangBtn" onclick="toggleLang()">తెలుగు</button>
+      <span id="syncStatus" class="sync-pill">Syncing...</span>
+      <span id="who" style="font-size:12px;font-weight:700"></span>
     </div>
+  </header>
 
-    <div id="tab-expenses" class="card hidden">
-      <h3 style="margin-top:0;">Recent Expenses</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Voucher</th>
-              <th>Date</th>
-              <th>Category</th>
-              <th>Amount</th>
-              <th>Vehicle</th>
-              <th>By</th>
-            </tr>
-          </thead>
-          <tbody id="expensesBody">
-            <tr><td colspan="6" class="muted">No expenses loaded yet.</td></tr>
-          </tbody>
-        </table>
+  <main class="scroll" id="mainScroll">
+    <section class="tab on" id="tab-home">
+      <div id="homeAlerts"></div>
+      <div id="homeHeader" style="margin-bottom:10px"></div>
+      <div id="homeTiles" class="tiles"></div>
+    </section>
+
+    <section class="tab" id="tab-book">
+      <div class="stepbar">
+        <span class="steppill on" id="bkPill1">1. Patient &amp; Route</span>
+        <span class="steppill" id="bkPill2">2. Vehicle, KM &amp; Live Tariff</span>
       </div>
-    </div>
 
-    <div id="tab-admin" class="card hidden">
-      <h3 style="margin-top:0;">Admin Settings — Manage User &amp; Password</h3>
-      <p class="muted">Select a user, optionally enter a new password (minimum 6 characters), and save to update Google Sheets Config.</p>
-      <form id="adminForm" onsubmit="event.preventDefault(); saveUserSetting(); return false;">
-        <div class="grid-2">
-          <div class="field">
-            <label for="cfgUserSelect">User</label>
-            <select id="cfgUserSelect" onchange="onSelectUserChange()"></select>
-          </div>
-          <div class="field">
-            <label for="cfgUserRole">Role</label>
-            <select id="cfgUserRole">
-              <option value="superadmin">superadmin</option>
-              <option value="admin">admin</option>
-              <option value="accountant">accountant</option>
-              <option value="supervisor">supervisor</option>
-              <option value="user">user</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="cfgNewPass">New Password (optional)</label>
-            <input id="cfgNewPass" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" placeholder="Leave blank to keep current password">
-          </div>
+      <div id="bkPage1" class="card">
+        <h3>Step 1 · Patient &amp; Route Details</h3>
+        <div class="g">
+          <div><label>Mobile Number * (10 digits)</label><input id="bkPhone" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile" autocomplete="off"></div>
+          <div><label>Date *</label><input type="date" id="bkDate"></div>
+          <div><label>Patient / Customer Name *</label><input id="bkCustomer" autocomplete="off"></div>
+          <div id="bkProfBox" class="box" style="display:none;grid-column:1/-1"></div>
+          <div><label>Institution</label><select id="bkInst"></select></div>
+          <div><label>Hospital ID / Patient ID</label><input id="bkCaseNo" autocomplete="off"></div>
+          <div><label>Pickup Location *</label><input id="bkPickup" autocomplete="off"></div>
+          <div><label>Drop Location *</label><input id="bkDrop" autocomplete="off"></div>
+          <div><label>Driver Name</label><input id="bkDriver" autocomplete="off"></div>
+          <div><label>Driver Type</label><select id="bkDriverType"><option>Salary Driver</option><option>Acting Driver</option></select></div>
+          <div><label>Technician Name</label><input id="bkTech" autocomplete="off"></div>
         </div>
-        <button class="btn" type="submit">Save User &amp; Sync Config</button>
-        <div id="adminMsg" class="ok-text" style="margin-top:10px;"></div>
-      </form>
-    </div>
-  </section>
-</main>
+        <div style="margin-top:12px">
+          <button class="b" type="button" onclick="gotoBookPage2()" data-en="Next: Select Vehicle & KM →" data-te="తదుపరి: వాహనం & కి.మీ →">Next: Select Vehicle &amp; KM →</button>
+          <button class="b s" type="button" onclick="resetBookingForm()" data-en="Clear Form" data-te="క్లియర్">Clear Form</button>
+        </div>
+      </div>
+
+      <div id="bkPage2" class="card" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h3 style="margin:0">Step 2 · Vehicle, KM &amp; Live Tariff</h3>
+          <button class="b s" type="button" onclick="gotoBookPage1()" data-en="← Edit Patient Details" data-te="← రోగి వివరాలు మార్చండి">← Edit Patient Details</button>
+        </div>
+        <div id="bkSummaryStrip" class="box"></div>
+        <div class="g">
+          <div><label>Select Ambulance Vehicle *</label><select id="bkVehicle" onchange="onBookVehicleChange()"></select></div>
+          <div><label>Vehicle Class &amp; Allowed Service</label><input id="bkClassInfo" readonly></div>
+          <div><label>Estimated Round-Trip KM *</label><input type="number" id="bkDistance" min="0" step="1" value="0" oninput="updateLiveBookingTariff()"></div>
+          <div><label>Waiting Hours (first 2 hrs free)</label><input type="number" id="bkWait" min="0" step="0.5" value="0" oninput="updateLiveBookingTariff()"></div>
+        </div>
+
+        <h3 style="margin-top:12px">Select Service Category (Filtered for Vehicle Class)</h3>
+        <div id="bkTariffCards"></div>
+
+        <div id="aclsChecklistBox" class="card" style="display:none;background:#f8fafc;margin-top:10px">
+          <h3 style="color:#b91c1c">ACLS Electrical &amp; Critical Equipment Check (Required before ACLS Booking)</h3>
+          <div class="chkgrid" id="aclsChecklistGrid"></div>
+        </div>
+
+        <div class="card" style="margin-top:10px">
+          <h3>Optional Extra Charges</h3>
+          <div id="bkChargesList"></div>
+          <button class="b s" type="button" onclick="addBookingCharge()">+ Add Extra Charge</button>
+        </div>
+
+        <div class="card">
+          <h3>Advance Payment (Default UPI: TRP4556@FBL)</h3>
+          <div id="bkAdvList"></div>
+          <button class="b s" type="button" onclick="addBookingAdv()">+ Add Payment</button>
+          <button class="b s gbtn" type="button" onclick="collectFullEstimate()">Collect Full 100% Estimate</button>
+        </div>
+
+        <div id="bkTotalBox" class="box ok"></div>
+        <div>
+          <button class="b r" type="button" onclick="saveBookingAndDoc('save')" data-en="Save Booking" data-te="బుకింగ్ సేవ్ చేయండి">Save Booking</button>
+          <button class="b" type="button" onclick="saveBookingAndDoc('req')" data-en="Save & Print Request Form" data-te="రిక్వెస్ట్ ఫారమ్ ప్రింట్">Save &amp; Print Request Form</button>
+          <button class="b" type="button" onclick="saveBookingAndDoc('est')" data-en="Save & Print Estimate" data-te="ఎస్టిమేట్ ప్రింట్">Save &amp; Print Estimate</button>
+          <button class="b gbtn" type="button" onclick="shareBookingWhatsApp()" data-en="WhatsApp Summary" data-te="వాట్సాప్ పంపండి">WhatsApp Summary</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-trips">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <h3 style="margin:0">Pending &amp; Active Trips</h3>
+          <input id="tripSearch" placeholder="Search serial, mobile, patient, vehicle..." style="max-width:280px" oninput="renderTripsTab()">
+        </div>
+        <div class="wrap" style="margin-top:10px" id="pendTripsTable"></div>
+      </div>
+      <div id="settleCard" class="card" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Settle Balance &amp; Generate GST Bill</h3>
+          <button class="b s" type="button" onclick="$('settleCard').style.display='none'">Close Panel</button>
+        </div>
+        <div id="settleInfo" class="box"></div>
+        <div class="g">
+          <div><label>Final Round-Trip KM</label><input type="number" id="stFinalKm" min="0" step="1" oninput="recalcSettle()"></div>
+          <div><label>Final Waiting Hours (2 free)</label><input type="number" id="stWait" min="0" step="0.5" oninput="recalcSettle()"></div>
+          <div><label>Discount / Round-off (₹)</label><input type="number" id="stDisc" min="0" value="0" oninput="recalcSettle()"></div>
+        </div>
+        <h3 style="margin-top:10px">Balance Settlements (Default UPI: TRP4556@FBL)</h3>
+        <div id="stBalRows"></div>
+        <button class="b s" type="button" onclick="addSettleRow()">+ Add Payment</button>
+        <div id="stSummary" class="box"></div>
+        <button class="b" type="button" onclick="saveSettlePayment(false)">Save Payment (Keep Pending)</button>
+        <button class="b r" type="button" onclick="saveSettlePayment(true)">Close Trip &amp; Print GST Bill</button>
+        <button class="b gbtn" type="button" onclick="shareReceiptWhatsApp()">WhatsApp Receipt</button>
+      </div>
+      <div class="card">
+        <h3>Closed &amp; Finished Trips</h3>
+        <div class="wrap" id="closedTripsTable"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-shift">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <h3 style="margin:0">Driver Shift Start &amp; Daily Safety Inspection</h3>
+          <span id="shiftTimerBadge" class="badge warn">10:00 Remaining</span>
+        </div>
+        <p style="font-size:12px;color:#47607b;margin:4px 0 10px">Daily 09:00 AM IST Reset Cycle · All 7 stamped photos and 16 equipment checks are mandatory.</p>
+        <div class="g">
+          <div><label>Driver Name</label><input id="shDriver" readonly></div>
+          <div><label>Assigned Vehicle *</label><select id="shVehicle" onchange="onShiftVehicleChange()"></select></div>
+          <div><label>Starting Odometer (KM) *</label><input type="number" id="shStartOdo" min="0"></div>
+          <div><label>Driver Live Selfie *</label><input type="file" id="shSelfie" accept="image/*" capture="user"></div>
+        </div>
+
+        <h3 style="margin-top:12px">7-Point 360° Stamped Vehicle Photos</h3>
+        <div class="g" id="sevenPhotoGrid"></div>
+
+        <h3 style="margin-top:12px">16-Item Medical &amp; Vehicle Readiness Checklist</h3>
+        <p style="font-size:12px;color:#b91c1c;margin:0 0 8px">Critical Lock: Marking Transport Ventilator or Defibrillator/AED as "Not Working" automatically locks the vehicle from Ready status.</p>
+        <div class="chkgrid" id="sixteenCheckGrid"></div>
+
+        <div style="margin-top:12px">
+          <button class="b gbtn" type="button" onclick="submitShiftStart()" data-en="Complete Shift Check & Start Duty" data-te="షిఫ్ట్ చెక్ పూర్తి చేసి డ్యూటీ ప్రారంభించండి">Complete Shift Check &amp; Start Duty</button>
+          <button class="b r" type="button" onclick="endCurrentShift()" data-en="End Active Shift" data-te="షిఫ్ట్ ముగించండి">End Active Shift</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Recent Shift Logs</h3>
+        <div class="wrap" id="shiftLogTable"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-active">
+      <div class="card">
+        <h3>Active Duty &amp; Trip Execution</h3>
+        <div id="activeTripBox" class="box">No active trip assigned yet.</div>
+        <div class="g">
+          <div><label>Select Trip</label><select id="actTripSel" onchange="renderActiveTripPanel()"></select></div>
+          <div><label>Odometer Reading (KM)</label><input type="number" id="actOdoInput" min="0"></div>
+          <div><label>Odometer / Proof Photo (Stamped)</label><input type="file" id="actOdoPhoto" accept="image/*" capture="environment"></div>
+        </div>
+        <div style="margin-top:10px">
+          <button class="b" type="button" onclick="advanceTripStage('Dispatched')">1. Dispatched</button>
+          <button class="b" type="button" onclick="advanceTripStage('Arrived Pickup')">2. Arrived Pickup</button>
+          <button class="b" type="button" onclick="advanceTripStage('In Progress')">3. Patient Onboard / In Progress</button>
+          <button class="b" type="button" onclick="advanceTripStage('Dropped')">4. Dropped at Destination</button>
+          <button class="b gbtn" type="button" onclick="advanceTripStage('Completed at Office')">5. Completed at Office (150m Geofence)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Mid-Trip Vehicle Swap (With Photo Proof)</h3>
+        <div class="g">
+          <div><label>Replacement Vehicle</label><select id="swapNewVeh"></select></div>
+          <div><label>Swap Reason</label><input id="swapReason" placeholder="Breakdown / O2 low / Traffic"></div>
+          <div><label>Handoff Odometer Photo *</label><input type="file" id="swapPhoto" accept="image/*" capture="environment"></div>
+        </div>
+        <button class="b wbtn" type="button" onclick="submitVehicleSwap()">Record Mid-Trip Vehicle Swap</button>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-wash">
+      <div class="card">
+        <h3>Two-Stage Water Wash &amp; Biohazard Sanitization</h3>
+        <div class="g">
+          <div><label>Vehicle</label><select id="wVeh"></select></div>
+          <div><label>Wash / Sanitization Type</label><select id="wType"><option>Regular Exterior &amp; Cabin Wash</option><option>Post-MLC / Biohazard Sanitization</option><option>Mahaprasthanam Sanitization</option></select></div>
+          <div><label>Amount (₹)</label><input type="number" id="wAmt" min="0" value="0"></div>
+          <div><label>Payment Mode</label><select id="wMode"><option>UPI</option><option>Cash</option><option>Credit</option></select></div>
+          <div><label>Live Camera Photo (Before or After) *</label><input type="file" id="wPhoto" accept="image/*" capture="environment"></div>
+        </div>
+        <button class="b gbtn" type="button" onclick="saveWashStage()">Save Wash Stage (Before / After)</button>
+        <div class="wrap" style="margin-top:10px" id="wList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Oxygen (O2) Cylinder Swap &amp; Pressure Log</h3>
+        <div class="g">
+          <div><label>Vehicle</label><select id="o2Veh"></select></div>
+          <div><label>Cylinder Action</label><select id="o2Type"><option>Full Jumbo Cylinder Installed</option><option>Portable Cylinder Swapped</option><option>Refill Dispatched</option></select></div>
+          <div><label>Pressure Reading (PSI / Bar)</label><input id="o2Psi" placeholder="e.g. 2000 PSI"></div>
+          <div><label>O2 Gauge Photo *</label><input type="file" id="o2Photo" accept="image/*" capture="environment"></div>
+        </div>
+        <button class="b" type="button" onclick="saveO2Log()">Save O2 Cylinder Log</button>
+        <div class="wrap" style="margin-top:10px" id="o2List"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-cash">
+      <div id="cashOverdueBanner"></div>
+      <div class="card">
+        <h3>Submit Driver Cash Handover</h3>
+        <div class="g">
+          <div><label>Trip Serial *</label><input id="chTrip" placeholder="SVIMS/NOV/01"></div>
+          <div><label>Driver Name *</label><input id="chDriver"></div>
+          <div><label>Cash Amount Collected (₹) *</label><input type="number" id="chAmt" min="1"></div>
+          <div><label>Handover To (Supervisor / Office)</label><input id="chTo" placeholder="sup1svims / Office Cashbox"></div>
+        </div>
+        <button class="b gbtn" type="button" onclick="submitDriverCash()">Record Cash Collection / Handover</button>
+      </div>
+      <div class="card">
+        <h3>Driver Cash Tracker &amp; Supervisor Confirmation</h3>
+        <div class="wrap" id="cashTable"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-accounts">
+      <div class="kpi" id="accKpi"></div>
+      <div class="card">
+        <h3>Add Fuel / Expense Voucher</h3>
+        <div class="g">
+          <div><label>Voucher No. *</label><input id="vNo"></div>
+          <div><label>Date *</label><input type="date" id="vDate"></div>
+          <div><label>Category</label><select id="vCat" onchange="toggleFuelFields()"><option>Petrol / Fuel</option><option>Diesel / Fuel</option><option>Driver payment</option><option>Acting driver</option><option>Technician</option><option>Vehicle Repair / Maintenance</option><option>Other</option></select></div>
+          <div><label>Payment Mode</label><select id="vMode"><option>UPI</option><option>Cash</option><option>Fleet Card</option><option>Bank Transfer</option></select></div>
+          <div><label>Amount (₹) *</label><input type="number" id="vAmt" min="0"></div>
+          <div><label>Vehicle</label><select id="vVeh"></select></div>
+          <div class="fuelOnly"><label>Odometer Reading (KM) *</label><input type="number" id="vOdo" min="0"></div>
+          <div class="fuelOnly"><label>Fuel Litres *</label><input type="number" id="vLit" min="0" step="0.01"></div>
+          <div class="fuelOnly"><label>Full Tank Fill?</label><select id="vFull"><option>Yes</option><option>No</option></select></div>
+          <div><label>Paid To / Narration</label><input id="vNote"></div>
+          <div><label>Stamped Receipt / Meter Photo</label><input type="file" id="vPhoto" accept="image/*" capture="environment"></div>
+        </div>
+        <button class="b" type="button" onclick="addVoucher()">Save Voucher</button>
+      </div>
+      <div class="card">
+        <h3>Expense Vouchers &amp; Auto KMPL</h3>
+        <div class="wrap" id="vList"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-fleet">
+      <div class="card">
+        <h3>Live 11-Vehicle Fleet Readiness &amp; 09:00 AM IST Reset Status</h3>
+        <p style="font-size:12px;color:#47607b">Class Locks: <b>T/</b> Tempo Traveller → ACLS · <b>E/</b> Maruti Eeco → BLS / PTAS / MV · <b>O/</b> Maruti Omni → Mahaprasthanam</p>
+        <div class="wrap" id="fleetStatusTable"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-verify">
+      <div class="card">
+        <h3>Google Drive Photo Verification Queue</h3>
+        <p style="font-size:12px;color:#47607b">Folder path: <code>SVIMS_Ambulance_Photos/YYYY-MM-DD/&lt;category&gt;</code></p>
+        <div id="pvList" class="g"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-hr">
+      <div class="card">
+        <h3>Staff HR &amp; Compliance Records</h3>
+        <div class="g">
+          <div><label>Staff Name *</label><input id="hrName"></div>
+          <div><label>Role</label><select id="hrRole"><option>Driver</option><option>Acting Driver</option><option>Technician</option><option>Supervisor</option></select></div>
+          <div><label>Mobile</label><input id="hrPhone" maxlength="10"></div>
+          <div><label>Aadhaar Reference (Last 4 / ID)</label><input id="hrAadhaar" placeholder="XXXX-XXXX-1234"></div>
+          <div><label>Driving License No.</label><input id="hrDlNo"></div>
+          <div><label>DL Expiry Date</label><input type="date" id="hrDlExp"></div>
+          <div><label>Hepatitis-B / Tetanus Vaccination Date</label><input type="date" id="hrVacDate"></div>
+        </div>
+        <button class="b" type="button" onclick="saveHrRecord()">Save Staff HR Record</button>
+        <div class="wrap" style="margin-top:10px" id="hrTable"></div>
+      </div>
+
+      <div class="card">
+        <h3>Vehicle Document Expiry Tracker (RC, Insurance, FC, PUC, Service)</h3>
+        <div class="g">
+          <div><label>Vehicle *</label><select id="docVeh"></select></div>
+          <div><label>RC Expiry</label><input type="date" id="docRc"></div>
+          <div><label>Insurance Expiry</label><input type="date" id="docIns"></div>
+          <div><label>Fitness (FC) Expiry</label><input type="date" id="docFc"></div>
+          <div><label>PUC Expiry</label><input type="date" id="docPuc"></div>
+          <div><label>Next Service Due KM</label><input type="number" id="docSvcKm"></div>
+        </div>
+        <button class="b" type="button" onclick="saveVehDoc()">Save Vehicle Compliance</button>
+        <div class="wrap" style="margin-top:10px" id="vehDocTable"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-tasks">
+      <div class="card">
+        <h3>Assign Operational Task</h3>
+        <div class="g">
+          <div><label>Assign To Role</label><select id="tkRole"><option>Driver</option><option>Supervisor</option><option>Mechanic</option></select></div>
+          <div><label>Assignee Username / Name *</label><input id="tkStaff"></div>
+          <div><label>Vehicle</label><select id="tkVeh"></select></div>
+          <div><label>Category</label><select id="tkCat"><option>FC / PUC / Insurance Renewal</option><option>Water Wash / Sanitization</option><option>O2 Cylinder Refill</option><option>Garage / Workshop Drop</option><option>Cash Handover</option></select></div>
+          <div><label>Due Time (IST)</label><input id="tkDue" value="Today 05:00 PM"></div>
+          <div><label>Notes</label><input id="tkNotes"></div>
+        </div>
+        <button class="b gbtn" type="button" onclick="addTask()">Assign Task</button>
+        <div class="wrap" style="margin-top:10px" id="tkList"></div>
+      </div>
+      <div class="card">
+        <h3>Audit &amp; Behavior Alerts Log</h3>
+        <button class="b s" type="button" onclick="loadAudit()">Refresh Server Audit Log</button>
+        <div class="wrap" style="margin-top:8px" id="auditList"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-locations">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Live Driver &amp; Supervisor GPS Locations</h3>
+          <button class="b s" type="button" onclick="broadcastMyLocation()">Ping My GPS Now</button>
+        </div>
+        <div class="wrap" style="margin-top:10px" id="locTable"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-settings">
+      <div class="card">
+        <h3>User Accounts &amp; Role Management</h3>
+        <div id="usersAdminTable" class="wrap"></div>
+      </div>
+      <div class="card">
+        <h3>Tariff Rates &amp; Supervisor Geofence Override PIN</h3>
+        <div id="tariffAdminBox"></div>
+      </div>
+    </section>
+  </main>
+</div>
 
 <script>
-const EXEC_URL = "https://script.google.com/macros/s/AKfycbyXrL5GKAWUCokihxd1pSTxHw0pmxh9DVBZrskMXru5NC0Zwl2Sep95S_zSDeHcCREh/exec";
-const STORAGE_KEY = "svims_v2_session_v11";
-const CFG_CACHE_KEY = "svims_v2_cfg_v11";
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyXrL5GKAWUCokihxd1pSTxHw0pmxh9DVBZrskMXru5NC0Zwl2Sep95S_zSDeHcCREh/exec";
+const UPI_ID = "TRP4556@FBL";
+const SVIMS_COORDS = { lat: 13.6373, lng: 79.4037 };
+const KHADI_COORDS = { lat: 13.6312, lng: 79.4196 };
+const GEOFENCE_RADIUS_M = 150;
 
-const DEFAULT_USERS = [
-  { name: "kishore", role: "superadmin", h: "7938b09fd98698e9ff6e12be426b6277a2f2df629cbe37a849d9a60342faf775" },
-  { name: "pooja", role: "admin", h: "9df02fcf0823c0c9a4f976becf98db1b43a1fe9a99ce70a6269238a8ca3d57ac" },
-  { name: "gmsvimsop", role: "user", h: "d87dff488d7cb1df8c4570a7503045f1e4a813a7177c604e2b158bf5be7d82b5" },
-  { name: "sup1svims", role: "supervisor", h: "24bd44bf8657d69d41d6aedfab35fc106b29a484c22113527164e05d93b67448" },
-  { name: "sup2svims", role: "supervisor", h: "6957c63e824e316508a2af292b92c8352bc11a52bf042a3cc221d8de9cadaa7b" },
-  { name: "sup3svims", role: "supervisor", h: "210c823a6b54148725e4e16a8a7c96d77b9092b52351113d0fe62763afae7280" },
-  { name: "sup4svims", role: "supervisor", h: "f99f8c3b7d4d764671eb06db2db41bf71eb849a69d84e5c0c30abeff95262c47" },
-  { name: "sup5svims", role: "supervisor", h: "f0bd7dda5a4b1bf8733b2f513de8b1bacf4c686f1696d772d90194a7f92c2fed" },
-  { name: "sup6svims", role: "supervisor", h: "390ef863f6f8d1fa8bb9785492f1ac634d294e61d7048e14e68adf6f2c7bbcbe" },
-  { name: "accsvims", role: "accountant", h: "d50a75cc9e8511b58920c11f650351e908302c75db143b7a6c0f25d8f03284c8" }
+const COLS = ["serial","date","customer","phone","institution","caseNo","service","vehicle","driver","actingDriver","technicianName","technicianAmount","actDriverAmount","pickup","drop","distance","basic","waitingCharges","freezerOption","freezer","medicalSale","other","total","advance","balance","received","due","status","petrolExpense","otherExpense","referenceAmount","referenceName","referenceContact","billEnteredBy","billClosedBy"];
+const MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+
+let RATES = { ACLS:[99,32.5,800], BLS:[40,24,350], PTAS:[35,17,150], MV:[30,16,100] };
+let FRZ = { base:1500, per:13 };
+let MP = { free:200, rate:16 };
+let OVERRIDE_PIN = "1089";
+let INST = ["SVIMS","PADMAVATHI","MORTUARY","EMERGENCY"];
+let VEH = [
+  "T/ AP 39 WF 6012","T/ AP 39 TP 5374",
+  "E/ AP 39 WJ 9780","E/ AP 39 WJ 3240","E/ AP 39 WJ 9776","E/ AP 39 WJ 9778","E/ KA 05 AK 3523",
+  "O/ AP 39 TD 7834","O/ AP 16 TG 9553","O/ AP 39 JJ 1917","O/ AP 07 TE 1614"
 ];
 
-let USERS = DEFAULT_USERS.slice();
-let currentUser = null;
-let tripsData = [];
-let expensesData = [];
+let USERS = [
+  {name:"kishore",role:"superadmin",h:"7938b09fd98698e9ff6e12be426b6277a2f2df629cbe37a849d9a60342faf775"},
+  {name:"pooja",role:"admin",h:"9df02fcf0823c0c9a4f976becf98db1b43a1fe9a99ce70a6269238a8ca3d57ac"},
+  {name:"gmsvimsop",role:"gm",h:"d87dff488d7cb1df8c4570a7503045f1e4a813a7177c604e2b158bf5be7d82b5"},
+  {name:"sup1svims",role:"supervisor",h:"24bd44bf8657d69d41d6aedfab35fc106b29a484c22113527164e05d93b67448"},
+  {name:"sup2svims",role:"supervisor",h:"6957c63e824e316508a2af292b92c8352bc11a52bf042a3cc221d8de9cadaa7b"},
+  {name:"sup3svims",role:"supervisor",h:"210c823a6b54148725e4e16a8a7c96d77b9092b52351113d0fe62763afae7280"},
+  {name:"sup4svims",role:"supervisor",h:"f99f8c3b7d4d764671eb06db2db41bf71eb849a69d84e5c0c30abeff95262c47"},
+  {name:"sup5svims",role:"supervisor",h:"f0bd7dda5a4b1bf8733b2f513de8b1bacf4c686f1696d772d90194a7f92c2fed"},
+  {name:"sup6svims",role:"supervisor",h:"390ef863f6f8d1fa8bb9785492f1ac634d294e61d7048e14e68adf6f2c7bbcbe"},
+  {name:"accsvims",role:"accountant",h:"d50a75cc9e8511b58920c11f650351e908302c75db143b7a6c0f25d8f03284c8"}
+];
 
-const $ = (id) => document.getElementById(id);
+let USER = null;
+let LANG = "en";
+let TAB_STACK = ["home"];
+let trips = [], expenses = [], shifts = [], inspections = [], washes = [], o2Logs = [], swaps = [], tasks = [], verifications = [], cashHandovers = [], hrRecords = [], vehDocs = [], locations = [], mechanicHolds = {}, offlineQueue = [];
+let bkState = { selectedService: "ACLS", charges: [], advRows: [], editingSerial: null };
+let settleSerial = null, settleBalRows = [];
+let shiftTimerSec = 600, shiftTimerInterval = null;
 
-function setStatus(text) {
-  const el = $("msg");
-  if (el) el.textContent = text;
+const $ = id => document.getElementById(id);
+const n = v => Math.max(0, parseFloat(v) || 0);
+const inr = v => "₹" + (+v).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+const istNow = () => new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:true }) + " IST";
+const frzAuto = d => d > 0 ? FRZ.base + Math.max(0, d - 20) * FRZ.per : 0;
+
+function getIstCycleKey() {
+  const now = new Date();
+  const ist = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+  if (ist.getHours() < 9) ist.setDate(ist.getDate() - 1);
+  return ist.toISOString().slice(0, 10) + "_09AM";
 }
 
-function cleanQueryIfSensitive() {
-  if (window.location.search && window.location.search.length > 1) {
-    try {
-      window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
-    } catch (e) {}
+function getVehicleClassInfo(veh) {
+  const v = String(veh || "").trim().toUpperCase();
+  if (v.startsWith("T/")) return { cls: "Tempo Traveller", allowed: ["ACLS"], label: "Tempo Traveller → Locked to ACLS" };
+  if (v.startsWith("O/")) return { cls: "Maruti Omni", allowed: ["Mahaprasthanam"], label: "Maruti Omni → Locked to Mahaprasthanam" };
+  return { cls: "Maruti Eeco", allowed: ["BLS", "PTAS", "MV"], label: "Maruti Eeco → BLS, PTAS & MV" };
+}
+
+function setSyncBadge(state, text) {
+  const el = $("syncStatus");
+  if (!el) return;
+  el.className = "sync-pill " + state;
+  el.textContent = text;
+}
+
+function saveLocalAll() {
+  try {
+    localStorage.setItem("svims_v2_all", JSON.stringify({
+      trips, expenses, shifts, inspections, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, locations, mechanicHolds, offlineQueue
+    }));
+  } catch (e) {}
+}
+
+function loadLocalAll() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("svims_v2_all") || "null");
+    if (raw) {
+      trips = raw.trips || []; expenses = raw.expenses || []; shifts = raw.shifts || [];
+      inspections = raw.inspections || []; washes = raw.washes || []; o2Logs = raw.o2Logs || [];
+      swaps = raw.swaps || []; tasks = raw.tasks || []; verifications = raw.verifications || [];
+      cashHandovers = raw.cashHandovers || []; hrRecords = raw.hrRecords || []; vehDocs = raw.vehDocs || [];
+      locations = raw.locations || []; mechanicHolds = raw.mechanicHolds || {}; offlineQueue = raw.offlineQueue || [];
+    }
+  } catch (e) {}
+}
+
+function enqueuePost(payload) {
+  if (!navigator.onLine) {
+    offlineQueue.push({ ts: Date.now(), payload });
+    saveLocalAll();
+    setSyncBadge("warn", "Queued Offline (" + offlineQueue.length + ")");
+    return;
   }
-}
-
-function normalizeUsersList(rawUsers) {
-  const map = {};
-  DEFAULT_USERS.forEach((u) => {
-    map[u.name] = Object.assign({}, u);
+  setSyncBadge("warn", "Syncing...");
+  fetch(WEB_APP_URL, {
+    method: "POST",
+    mode: "no-cors",
+    body: new URLSearchParams({ postData: JSON.stringify(payload) })
+  }).then(() => {
+    setSyncBadge("ok", offlineQueue.length ? "Queued (" + offlineQueue.length + ")" : "Synced");
+  }).catch(() => {
+    offlineQueue.push({ ts: Date.now(), payload });
+    saveLocalAll();
+    setSyncBadge("warn", "Queued Offline (" + offlineQueue.length + ")");
   });
-  let list = rawUsers;
-  if (typeof list === "string") {
-    try { list = JSON.parse(list); } catch (e) { list = []; }
-  }
-  if (list && !Array.isArray(list) && typeof list === "object") {
-    list = Object.keys(list).map((k) => {
-      const val = list[k];
-      return typeof val === "object" ? Object.assign({ name: k }, val) : { name: k, h: String(val) };
-    });
-  }
-  if (Array.isArray(list)) {
-    list.forEach((u) => {
-      if (!u || typeof u !== "object") return;
-      const rawName = u.name || u.username || u.user || "";
-      const name = String(rawName).trim().toLowerCase();
-      if (!name) return;
-      const hash = String(u.h || u.hash || u.passwordHash || "").trim().toLowerCase();
-      const prev = map[name] || { name: name, role: "user", h: "" };
-      map[name] = {
-        name: name,
-        role: String(u.role || prev.role || "user").trim().toLowerCase(),
-        h: hash.length === 64 ? hash : prev.h
-      };
-    });
-  }
-  return Object.keys(map).map((k) => map[k]).filter((u) => u.h && u.h.length === 64);
 }
 
-function applyConfig(cfg) {
-  let parsed = cfg;
-  if (typeof parsed === "string") {
-    try { parsed = JSON.parse(parsed); } catch (e) { parsed = null; }
-  }
-  const sourceUsers = parsed && parsed.users ? parsed.users : (Array.isArray(parsed) ? parsed : null);
-  if (sourceUsers) {
-    USERS = normalizeUsersList(sourceUsers);
+async function flushOfflineQueue() {
+  if (!navigator.onLine || !offlineQueue.length) return;
+  const pending = offlineQueue.slice();
+  offlineQueue = [];
+  saveLocalAll();
+  for (const item of pending) {
     try {
-      localStorage.setItem(CFG_CACHE_KEY, JSON.stringify({ users: USERS }));
-    } catch (e) {}
+      await fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: new URLSearchParams({ postData: JSON.stringify(item.payload) })
+      });
+    } catch (e) {
+      offlineQueue.push(item);
+    }
   }
-  populateAdminUserDropdown();
+  saveLocalAll();
+  setSyncBadge(offlineQueue.length ? "warn" : "ok", offlineQueue.length ? "Queued (" + offlineQueue.length + ")" : "Synced");
 }
 
-async function sha256Hex(plainText) {
-  if (!(window.crypto && window.crypto.subtle)) {
-    throw new Error("NO_SUBTLE");
-  }
-  const encoded = new TextEncoder().encode(plainText);
-  const digest = await crypto.subtle.digest("SHA-256", encoded);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+window.addEventListener("online", () => { flushOfflineQueue(); pull(false); });
+window.addEventListener("offline", () => setSyncBadge("bad", "Offline"));
+
+function toggleLang() {
+  LANG = LANG === "en" ? "te" : "en";
+  try { localStorage.setItem("svims_lang", LANG); } catch (e) {}
+  applyLanguage();
+}
+
+function applyLanguage() {
+  const btnTxt = LANG === "en" ? "తెలుగు" : "English";
+  if ($("topLangBtn")) $("topLangBtn").textContent = btnTxt;
+  if ($("loginLangBtn")) $("loginLangBtn").textContent = btnTxt;
+  document.querySelectorAll("[data-en][data-te]").forEach(el => {
+    el.textContent = LANG === "te" ? el.dataset.te : el.dataset.en;
+  });
+  if (USER) renderHome();
+}
+
+async function getGps() {
+  return new Promise(res => {
+    if (!navigator.geolocation) return res({ lat: SVIMS_COORDS.lat, lng: SVIMS_COORDS.lng, text: "13.6373, 79.4037" });
+    navigator.geolocation.getCurrentPosition(
+      p => res({ lat: p.coords.latitude, lng: p.coords.longitude, text: p.coords.latitude.toFixed(5) + ", " + p.coords.longitude.toFixed(5) }),
+      () => res({ lat: SVIMS_COORDS.lat, lng: SVIMS_COORDS.lng, text: "13.6373, 79.4037" }),
+      { timeout: 3500 }
+    );
+  });
+}
+
+function haversineMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000, toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+async function captureAndStampPhoto(file, category, label, veh) {
+  if (!file) return "";
+  const gps = await getGps();
+  const folderPath = "SVIMS_Ambulance_Photos/" + today() + "/" + category;
+  const rawUrl = await new Promise((resolve, reject) => {
+    const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file);
+  });
+  const stamped = await new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 960, sc = img.width > maxW ? maxW / img.width : 1;
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const bh = Math.max(54, Math.round(c.height * 0.1));
+      ctx.fillStyle = "rgba(0,0,0,0.8)";
+      ctx.fillRect(0, c.height - bh, c.width, bh);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold " + Math.max(12, Math.round(bh * 0.28)) + "px sans-serif";
+      ctx.fillText(istNow() + " | " + (veh || "SVIMS") + " | " + label, 10, c.height - bh + Math.round(bh * 0.36));
+      ctx.font = Math.max(11, Math.round(bh * 0.24)) + "px sans-serif";
+      ctx.fillText("Staff: " + (USER ? USER.name : "") + " | GPS: " + gps.text + " | " + folderPath, 10, c.height - bh + Math.round(bh * 0.75));
+      resolve(c.toDataURL("image/jpeg", 0.72));
+    };
+    img.src = rawUrl;
+  });
+  enqueuePost({
+    __photoUpload: {
+      folderPath, category, label, vehicle: veh || "", staff: USER ? USER.name : "",
+      capturedAt: istNow(), gps: gps.text, dataUrl: stamped
+    }
+  });
+  return stamped;
+}
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function detectRole(u) {
+  if (!u) return "user";
+  const r = String(u.role || "").toLowerCase();
+  const nm = String(u.name || "").toLowerCase();
+  if (r === "superadmin" || nm === "kishore") return "superadmin";
+  if (r === "admin" || nm === "pooja") return "admin";
+  if (r === "gm" || nm === "gmsvimsop") return "gm";
+  if (r === "accountant" || nm === "accsvims") return "accountant";
+  if (r === "mechanic" || nm.includes("mech")) return "mechanic";
+  if (r === "partner" || nm.includes("partner")) return "partner";
+  if (r === "supervisor" || /^sup\d/i.test(nm)) return "supervisor";
+  return "driver";
 }
 
 async function doLogin() {
-  cleanQueryIfSensitive();
-  const errEl = $("le");
-  errEl.textContent = "";
-
+  if (window.location.search) {
+    try { history.replaceState({}, document.title, location.pathname + location.hash); } catch (e) {}
+  }
   const nm = String($("lu").value || "").trim().toLowerCase();
   const pw = String($("lp").value || "");
-
-  if (!nm || !pw) {
-    errEl.textContent = "Please enter both username and password.";
-    return;
-  }
-
-  if (!(window.crypto && window.crypto.subtle)) {
-    errEl.textContent = "This browser blocks secure login. Open the site over https.";
-    return;
-  }
-
-  const userRecord = USERS.find((x) => x.name === nm);
-  if (!userRecord || !userRecord.h || userRecord.h.length !== 64) {
-    errEl.textContent = "No valid password hash found for '" + nm + "'.";
-    return;
-  }
-
-  try {
-    const computedHash = await sha256Hex(nm + ":" + pw);
-    if (computedHash === userRecord.h) {
-      $("lp").value = "";
-      $("lu").value = "";
-      errEl.textContent = "";
-      setLoggedInUser(userRecord);
-      syncFromServer(false);
-    } else {
-      errEl.textContent = "Wrong username or password.";
-    }
-  } catch (err) {
-    errEl.textContent = "Unable to verify password in this browser context.";
-  }
-}
-
-function setLoggedInUser(userObj) {
-  currentUser = userObj;
-  try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(userObj));
-  } catch (e) {}
-
-  $("loginSection").classList.add("hidden");
-  $("appSection").classList.remove("hidden");
-  $("who").textContent = userObj.name + " (" + userObj.role + ")";
-  $("who").classList.remove("hidden");
-  $("btnLogout").classList.remove("hidden");
-
-  const isAdmin = userObj.role === "superadmin" || userObj.role === "admin";
-  $("adminTabBtn").classList.toggle("hidden", !isAdmin);
-  if (!isAdmin && $("tab-admin") && !$("tab-admin").classList.contains("hidden")) {
-    switchTab("trips");
-  }
-}
-
-function doLogout() {
-  currentUser = null;
-  try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
-  $("appSection").classList.add("hidden");
-  $("loginSection").classList.remove("hidden");
-  $("who").classList.add("hidden");
-  $("btnLogout").classList.add("hidden");
   $("le").textContent = "";
-  setStatus("Signed out");
-}
+  if (!nm || !pw) { $("le").textContent = "Enter username and password."; return; }
+  if (!(window.crypto && crypto.subtle)) { $("le").textContent = "HTTPS required for secure sign-in."; return; }
 
-function switchTab(tabName) {
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
-  });
-  ["trips", "expenses", "admin"].forEach((t) => {
-    const panel = $("tab-" + t);
-    if (panel) panel.classList.toggle("hidden", t !== tabName);
-  });
-}
-
-function renderTables() {
-  const tb = $("tripsBody");
-  if (!tripsData || !tripsData.length) {
-    tb.innerHTML = '<tr><td colspan="7" class="muted">No trips found.</td></tr>';
+  const rec = USERS.find(x => String(x.name).toLowerCase() === nm);
+  const h = await sha256Hex(nm + ":" + pw);
+  if (rec && rec.h === h) {
+    $("lu").value = ""; $("lp").value = "";
+    const resolved = Object.assign({}, rec, { role: detectRole(rec) });
+    setUser(resolved);
   } else {
-    tb.innerHTML = tripsData.slice(0, 100).map((r) => (
-      "<tr>" +
-      "<td>" + esc(r.serial) + "</td>" +
-      "<td>" + esc(r.date) + "</td>" +
-      "<td>" + esc(r.customer) + "</td>" +
-      "<td>" + esc(r.service) + "</td>" +
-      "<td>" + esc(r.vehicle) + "</td>" +
-      "<td>" + esc(r.total) + "</td>" +
-      "<td>" + esc(r.status) + "</td>" +
-      "</tr>"
-    )).join("");
-  }
-
-  const eb = $("expensesBody");
-  if (!expensesData || !expensesData.length) {
-    eb.innerHTML = '<tr><td colspan="6" class="muted">No expenses found.</td></tr>';
-  } else {
-    eb.innerHTML = expensesData.slice(0, 100).map((x) => (
-      "<tr>" +
-      "<td>" + esc(x.voucher) + "</td>" +
-      "<td>" + esc(x.date) + "</td>" +
-      "<td>" + esc(x.category) + "</td>" +
-      "<td>" + esc(x.amount) + "</td>" +
-      "<td>" + esc(x.vehicle) + "</td>" +
-      "<td>" + esc(x.by) + "</td>" +
-      "</tr>"
-    )).join("");
+    $("le").textContent = "Wrong username or password.";
   }
 }
 
-function esc(val) {
-  return String(val == null ? "" : val)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function populateAdminUserDropdown() {
-  const sel = $("cfgUserSelect");
-  if (!sel) return;
-  const currentVal = sel.value;
-  sel.innerHTML = USERS.map((u) => '<option value="' + esc(u.name) + '">' + esc(u.name) + "</option>").join("");
-  if (currentVal && USERS.some((u) => u.name === currentVal)) {
-    sel.value = currentVal;
-  }
-  onSelectUserChange();
-}
-
-function onSelectUserChange() {
-  const sel = $("cfgUserSelect");
-  const roleSel = $("cfgUserRole");
-  if (!sel || !roleSel) return;
-  const u = USERS.find((x) => x.name === sel.value);
-  if (u) roleSel.value = u.role || "user";
-  if ($("cfgNewPass")) $("cfgNewPass").value = "";
-}
-
-async function saveUserSetting() {
-  const name = $("cfgUserSelect").value;
-  const role = $("cfgUserRole").value;
-  const newPass = $("cfgNewPass").value;
-  const adminMsg = $("adminMsg");
-  adminMsg.textContent = "";
-
-  const idx = USERS.findIndex((x) => x.name === name);
-  if (idx < 0) return;
-
-  let nextHash = USERS[idx].h;
-  if (newPass && newPass.length > 0) {
-    if (newPass.length < 6) {
-      adminMsg.style.color = "#b91c1c";
-      adminMsg.textContent = "Password must be at least 6 characters.";
-      return;
+function setUser(u) {
+  USER = u;
+  try { sessionStorage.setItem("svims_v2_user", JSON.stringify(u)); } catch (e) {}
+  $("loginOverlay").style.display = "none";
+  $("who").textContent = u.name + " (" + u.role + ")";
+  if (u.role === "driver") {
+    $("shDriver").value = u.name;
+    let lockedVeh = sessionStorage.getItem("svims_drv_veh_" + u.name);
+    if (!lockedVeh) {
+      lockedVeh = VEH[0];
+      sessionStorage.setItem("svims_drv_veh_" + u.name, lockedVeh);
     }
-    nextHash = await sha256Hex(name + ":" + newPass);
+    $("shVehicle").value = lockedVeh;
   }
+  broadcastMyLocation();
+  showTab("home");
+  pull(false);
+}
 
-  USERS[idx] = { name: name, role: role, h: nextHash };
-  try {
-    localStorage.setItem(CFG_CACHE_KEY, JSON.stringify({ users: USERS }));
-  } catch (e) {}
+function logout() {
+  USER = null;
+  try { sessionStorage.removeItem("svims_v2_user"); } catch (e) {}
+  $("loginOverlay").style.display = "flex";
+}
 
-  if (currentUser && currentUser.name === name) {
-    setLoggedInUser(USERS[idx]);
-  }
+function showTab(tabId) {
+  if (TAB_STACK[TAB_STACK.length - 1] !== tabId) TAB_STACK.push(tabId);
+  document.querySelectorAll(".tab").forEach(el => el.classList.remove("on"));
+  const target = $("tab-" + tabId);
+  if (target) target.classList.add("on");
+  $("mainScroll").classList.toggle("noscroll", tabId === "home");
+  renderAll();
+}
 
-  setStatus("Saving config...");
-  try {
-    await fetch(EXEC_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ __config: { users: USERS } })
-    });
-    adminMsg.style.color = "#15803d";
-    adminMsg.textContent = "Saved user '" + name + "' and sent updated config to Google Sheets.";
-    setStatus("Synced");
-  } catch (err) {
-    adminMsg.style.color = "#b91c1c";
-    adminMsg.textContent = "Updated locally, but failed to send config to server.";
-    setStatus("Sync error");
+function goHome() { showTab("home"); }
+function goBack() {
+  if (TAB_STACK.length > 1) {
+    TAB_STACK.pop();
+    const prev = TAB_STACK[TAB_STACK.length - 1];
+    document.querySelectorAll(".tab").forEach(el => el.classList.remove("on"));
+    if ($("tab-" + prev)) $("tab-" + prev).classList.add("on");
+    renderAll();
+  } else {
+    goHome();
   }
 }
 
-async function syncFromServer(showAlertOnFail) {
-  setStatus("Syncing...");
-  try {
-    const res = await fetch(EXEC_URL, { method: "GET", cache: "no-store" });
-    const data = await res.json();
-    if (data && data.result === "success") {
-      if (data.config) applyConfig(data.config);
-      if (Array.isArray(data.trips)) tripsData = data.trips;
-      if (Array.isArray(data.expenses)) expensesData = data.expenses;
-      renderTables();
-      setStatus("Synced");
+function toggleDrawer(open) {
+  $("drawerOverlay").style.display = open ? "block" : "none";
+  $("drawer").classList.toggle("open", open);
+}
+
+function getRoleTiles(role) {
+  const tiles = {
+    driver: [
+      { id:"shift", ico:"🛡️", en:"Start Shift / Daily Check", te:"షిఫ్ట్ చెక్ ప్రారంభించండి", sub:"10-min 7-photo & 16-item lock" },
+      { id:"active", ico:"🚑", en:"Active Trip & Odometer", te:"యాక్టివ్ ట్రిప్ & ఓడోమీటర్", sub:"GPS & 12% variance check" },
+      { id:"cash", ico:"💵", en:"Record Payment / Handover", te:"క్యాష్ జమ చేయండి", sub:"Submit collected cash" },
+      { id:"accounts", ico:"⛽", en:"Add Fuel & KMPL", te:"డీజిల్ / పెట్రోల్ ఎంట్రీ", sub:"Odometer & receipt photo" },
+      { id:"wash", ico:"🚿", en:"Water Wash / O2 Swap", te:"వాటర్ వాష్ / ఆక్సిజన్", sub:"Before/After & O2 PSI" },
+      { id:"shift", ico:"🔄", en:"Change Vehicle / End Shift", te:"వాహనం మార్చండి / షిఫ్ట్ ముగించండి", sub:"Switch or close duty" }
+    ],
+    mechanic: [
+      { id:"fleet", ico:"🔧", en:"Daily 9:00 AM Inspection", te:"ఉదయం 9:00 తనిఖీ", sub:"11-vehicle readiness" },
+      { id:"fleet", ico:"⛔", en:"Mechanic Hold List", te:"మెకానిక్ హోల్డ్ వాహనాలు", sub:"Lock / release vehicles" },
+      { id:"wash", ico:"✅", en:"Completed Vehicles & Wash", te:"పూర్తయిన వాహనాలు", sub:"Inspection & wash logs" }
+    ],
+    supervisor: [
+      { id:"book", ico:"📋", en:"New Booking", te:"కొత్త బుకింగ్", sub:"2-step patient & tariff" },
+      { id:"trips", ico:"🧾", en:"Print / Generate Bill", te:"బిల్ / రసీదు ప్రింట్", sub:"Dispatch & GST invoice" },
+      { id:"fleet", ico:"🚑", en:"Live Fleet Readiness", te:"వాహనాల సిద్ధత", sub:"9:00 AM reset & locks" },
+      { id:"cash", ico:"💰", en:"Cash With Drivers", te:"డ్రైవర్ల వద్ద ఉన్న నగదు", sub:"24-hr handover alerts" },
+      { id:"verify", ico:"🖼️", en:"Photo Verification", te:"ఫోటో తనిఖీ", sub:"Drive proof review" },
+      { id:"tasks", ico:"📌", en:"Tasks & Dispatch", te:"పనులు & డిస్పాచ్", sub:"Assign staff tasks" }
+    ],
+    partner: [
+      { id:"fleet", ico:"🚑", en:"Fleet Status (View)", te:"వాహనాల స్థితి", sub:"Read-only overview" },
+      { id:"accounts", ico:"📊", en:"Accounts Summary (View)", te:"ఖాతాల సారాంశం", sub:"Collections & expenses" },
+      { id:"trips", ico:"📁", en:"Trips Register (View)", te:"ట్రిప్పుల వివరాలు", sub:"Read-only trip log" }
+    ]
+  };
+  const mgmt = [
+    { id:"book", ico:"📋", en:"New Booking", te:"కొత్త బుకింగ్", sub:"2-step booking & request" },
+    { id:"trips", ico:"🧾", en:"Print / Generate Bill", te:"బిల్ జనరేట్ & ప్రింట్", sub:"Pending & closed bills" },
+    { id:"cash", ico:"💰", en:"Cash With Drivers", te:"డ్రైవర్ల వద్ద నగదు", sub:"24-hr overdue monitor" },
+    { id:"accounts", ico:"⛽", en:"Accounts & Fuel", te:"అకౌంట్స్ & ఫ్యూయల్", sub:"Vouchers, UPI & KMPL" },
+    { id:"fleet", ico:"🚑", en:"Fleet & 9:00 AM Status", te:"ఫ్లీట్ & 9:00 AM స్థితి", sub:"11 vehicles & safety locks" },
+    { id:"verify", ico:"🖼️", en:"Photo Verification", te:"ఫోటో వెరిఫికేషన్", sub:"Google Drive proof queue" },
+    { id:"hr", ico:"🪪", en:"HR & Compliance", te:"హెచ్‌ఆర్ & డాక్యుమెంట్లు", sub:"DL, Aadhaar, FC, PUC" },
+    { id:"tasks", ico:"📌", en:"Tasks & Audit Logs", te:"టాస్క్‌లు & ఆడిట్ లాగ్", sub:"Assignments & alerts" }
+  ];
+  if (role === "admin" || role === "superadmin") {
+    mgmt.push({ id:"locations", ico:"📍", en:"Live Locations", te:"లైవ్ లొకేషన్లు", sub:"Driver & supervisor GPS" });
+    mgmt.push({ id:"settings", ico:"⚙️", en:"Admin Settings", te:"అడ్మిన్ సెట్టింగ్స్", sub:"Users, tariffs & PIN" });
+  }
+  return tiles[role] || mgmt;
+}
+
+function getOverdueCashList() {
+  const now = Date.now();
+  return cashHandovers.filter(c => c.status !== "CONFIRMED" && (now - (c.collectedAtMs || now)) > 24 * 3600 * 1000);
+}
+
+function renderHome() {
+  if (!USER) return;
+  const overdue = getOverdueCashList();
+  $("homeAlerts").innerHTML = overdue.length
+    ? `<div class="box bad"><b>CRITICAL ALERT:</b> ${overdue.length} driver cash handover(s) unconfirmed for &gt;24 hours! <button class="b s r" onclick="showTab('cash')">Review Cash</button></div>`
+    : "";
+  $("homeHeader").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><b>${LANG === "te" ? "స్వాగతం" : "Welcome"}, ${esc(USER.name)}</b> · <span class="badge">${esc(USER.role.toUpperCase())}</span></div><span style="font-size:12px;color:#47607b">${today()}</span></div>`;
+
+  const list = getRoleTiles(USER.role);
+  $("homeTiles").innerHTML = list.map(t => {
+    const isAlert = t.id === "cash" && overdue.length > 0;
+    return `<button type="button" class="tile ${isAlert ? "alert" : ""}" onclick="showTab('${t.id}')"><span class="ico">${t.ico}</span><b>${esc(LANG === "te" ? t.te : t.en)}</b><small>${esc(t.sub)}</small></button>`;
+  }).join("");
+
+  $("drawerList").innerHTML = list.map(t =>
+    `<button type="button" class="ditem" onclick="toggleDrawer(false);showTab('${t.id}')">${t.ico} ${esc(LANG === "te" ? t.te : t.en)}</button>`
+  ).join("");
+}
+
+const ACLS_ELEC_ITEMS = [
+  "Transport Ventilator (Power & O2 Test)",
+  "Defibrillator / AED (Battery & Pads)",
+  "Multipara Patient Monitor (ECG/SpO2/NIBP)",
+  "Syringe / Infusion Pump (Charged)",
+  "Portable Suction Apparatus (Vacuum Check)",
+  "Inverter / 220V Ambulance Power Output"
+];
+
+function initBookingLookups() {
+  $("bkInst").innerHTML = INST.map(x => `<option>${esc(x)}</option>`).join("");
+  const vehOptsHtml = VEH.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  ["bkVehicle", "shVehicle", "swapNewVeh", "wVeh", "o2Veh", "vVeh", "docVeh", "tkVeh"].forEach(id => {
+    if ($(id)) $(id).innerHTML = vehOptsHtml;
+  });
+  $("bkDate").value = today();
+  $("vDate").value = today();
+  $("aclsChecklistGrid").innerHTML = ACLS_ELEC_ITEMS.map((item, idx) =>
+    `<div class="chkitem crit"><span>${esc(item)}</span><select id="aclsChk_${idx}"><option value="OK">Working</option><option value="FAIL">Not Working</option></select></div>`
+  ).join("");
+
+  $("bkPhone").addEventListener("input", e => {
+    const ph = e.target.value.replace(/\D/g, "").slice(0, 10);
+    e.target.value = ph;
+    if (ph.length === 10) {
+      const matches = trips.filter(t => String(t.phone) === ph);
+      if (matches.length) {
+        const latest = matches[0];
+        $("bkProfBox").style.display = "block";
+        $("bkProfBox").innerHTML = `Returning Patient Found: <b>${esc(latest.customer)}</b> (${matches.length} past trip(s)) <button type="button" class="b s" onclick="fillReturningPatient('${esc(ph)}')">Auto-Fill Details</button>`;
+        if (!$("bkCustomer").value.trim()) fillReturningPatient(ph);
+      } else {
+        $("bkProfBox").style.display = "none";
+      }
     } else {
-      setStatus("Server response error");
+      $("bkProfBox").style.display = "none";
     }
-  } catch (err) {
-    setStatus("Offline / Sync failed");
-    if (showAlertOnFail) {
-      alert("Could not reach server for sync.");
+  });
+}
+
+function fillReturningPatient(ph) {
+  const t = trips.find(x => String(x.phone) === ph);
+  if (!t) return;
+  $("bkCustomer").value = t.customer || "";
+  if (t.institution) $("bkInst").value = t.institution;
+  if (t.pickup) $("bkPickup").value = t.pickup;
+  if (t.drop) $("bkDrop").value = t.drop;
+}
+
+function gotoBookPage1() {
+  $("bkPage1").style.display = "block";
+  $("bkPage2").style.display = "none";
+  $("bkPill1").className = "steppill on";
+  $("bkPill2").className = "steppill";
+}
+
+function gotoBookPage2() {
+  const ph = $("bkPhone").value.trim();
+  const cust = $("bkCustomer").value.trim();
+  const pk = $("bkPickup").value.trim();
+  const dr = $("bkDrop").value.trim();
+  if (!/^\d{10}$/.test(ph)) return alert("Enter a valid 10-digit Mobile Number.");
+  if (!cust || !pk || !dr) return alert("Enter Patient Name, Pickup, and Drop locations.");
+
+  $("bkPage1").style.display = "none";
+  $("bkPage2").style.display = "block";
+  $("bkPill1").className = "steppill done";
+  $("bkPill2").className = "steppill on";
+  $("bkSummaryStrip").innerHTML = `<b>${esc(cust)}</b> (${esc(ph)}) · ${esc($("bkInst").value)}<br>Route: <b>${esc(pk)}</b> → <b>${esc(dr)}</b> · Date: ${esc($("bkDate").value)}`;
+  onBookVehicleChange();
+}
+
+function onBookVehicleChange() {
+  const veh = $("bkVehicle").value;
+  const info = getVehicleClassInfo(veh);
+  $("bkClassInfo").value = info.label;
+  if (!info.allowed.includes(bkState.selectedService)) {
+    bkState.selectedService = info.allowed[0];
+  }
+  updateLiveBookingTariff();
+}
+
+function calcServiceFare(svc, km, waitHrs, charges) {
+  const d = Math.floor(n(km));
+  let basic = 0, waitAmt = 0;
+  if (svc === "Mahaprasthanam") {
+    basic = Math.max(0, d - MP.free) * MP.rate;
+  } else if (RATES[svc] && d > 0) {
+    const [r20, rExtra, rWait] = RATES[svc];
+    basic = (r20 * 20) + Math.max(0, d - 20) * rExtra;
+    waitAmt = Math.max(0, n(waitHrs) - 2) * rWait;
+  }
+  const extraChg = (charges || []).reduce((s, c) => s + n(c.amt), 0);
+  return { basic, waitAmt, extraChg, total: basic + waitAmt + extraChg };
+}
+
+function updateLiveBookingTariff() {
+  const veh = $("bkVehicle").value;
+  const info = getVehicleClassInfo(veh);
+  const km = Math.floor(n($("bkDistance").value));
+  const wait = n($("bkWait").value);
+
+  $("bkTariffCards").innerHTML = info.allowed.map(svc => {
+    const f = calcServiceFare(svc, km, wait, bkState.charges);
+    const sel = bkState.selectedService === svc ? "sel" : "";
+    return `<div class="pbox ${sel}" onclick="selectBookingService('${svc}')"><div><b>${esc(svc)}</b><br><small>${km} KM · Base ${inr(f.basic)} + Wait ${inr(f.waitAmt)}</small></div><span class="big">${inr(f.total)}</span></div>`;
+  }).join("");
+
+  $("aclsChecklistBox").style.display = bkState.selectedService === "ACLS" ? "block" : "none";
+
+  const chosen = calcServiceFare(bkState.selectedService, km, wait, bkState.charges);
+  const adv = bkState.advRows.reduce((s, r) => s + n(r.amt), 0);
+  const due = Math.max(0, chosen.total - adv);
+  $("bkTotalBox").innerHTML = `Selected: <b>${esc(bkState.selectedService)}</b> · Total Estimate: <b>${inr(chosen.total)}</b> (GST 0%) · Paid: <b>${inr(adv)}</b> · Balance Due: <b>${inr(due)}</b><br><small>Default UPI: <b>${UPI_ID}</b> (TIRUPATI AMBULANCE)</small>`;
+}
+
+function selectBookingService(svc) {
+  bkState.selectedService = svc;
+  updateLiveBookingTariff();
+}
+
+function addBookingCharge() {
+  bkState.charges.push({ cat: "Freezer Box", amt: frzAuto(n($("bkDistance").value)) });
+  renderBookingExtras();
+  updateLiveBookingTariff();
+}
+
+function addBookingAdv() {
+  bkState.advRows.push({ mode: "UPI", amt: "", ref: "", date: today(), by: USER ? USER.name : "" });
+  renderBookingExtras();
+}
+
+function collectFullEstimate() {
+  const f = calcServiceFare(bkState.selectedService, $("bkDistance").value, $("bkWait").value, bkState.charges);
+  const adv = bkState.advRows.reduce((s, r) => s + n(r.amt), 0);
+  const need = Math.max(0, f.total - adv);
+  if (need <= 0) return alert("Full estimate is already covered.");
+  bkState.advRows.push({ mode: "UPI", amt: need, ref: UPI_ID, date: today(), by: USER ? USER.name : "" });
+  renderBookingExtras();
+  updateLiveBookingTariff();
+}
+
+function renderBookingExtras() {
+  $("bkChargesList").innerHTML = bkState.charges.map((c, i) =>
+    `<div class="pay"><select onchange="bkState.charges[${i}].cat=this.value"><option ${c.cat==="Freezer Box"?"selected":""}>Freezer Box</option><option ${c.cat==="Medicals"?"selected":""}>Medicals</option><option ${c.cat==="Cleaning / MLC"?"selected":""}>Cleaning / MLC</option><option ${c.cat==="Others"?"selected":""}>Others</option></select><input type="number" value="${esc(c.amt)}" oninput="bkState.charges[${i}].amt=n(this.value);updateLiveBookingTariff()"><button class="b s r" type="button" onclick="bkState.charges.splice(${i},1);renderBookingExtras();updateLiveBookingTariff()">✕</button></div>`
+  ).join("");
+  $("bkAdvList").innerHTML = bkState.advRows.map((r, i) =>
+    `<div class="pay"><select onchange="bkState.advRows[${i}].mode=this.value"><option ${r.mode==="UPI"?"selected":""}>UPI</option><option ${r.mode==="Cash"?"selected":""}>Cash</option><option ${r.mode==="Bank Transfer"?"selected":""}>Bank Transfer</option></select><input type="number" placeholder="Amount ₹" value="${esc(r.amt)}" oninput="bkState.advRows[${i}].amt=n(this.value);updateLiveBookingTariff()"><input placeholder="UPI / Ref" value="${esc(r.ref)}" oninput="bkState.advRows[${i}].ref=this.value"><button class="b s r" type="button" onclick="bkState.advRows.splice(${i},1);renderBookingExtras();updateLiveBookingTariff()">✕</button></div>`
+  ).join("");
+}
+
+function nextSerial(dateStr) {
+  const mIdx = Math.max(0, Math.min(11, (parseInt(String(dateStr).slice(5, 7), 10) || 1) - 1));
+  const prefix = "SVIMS/" + MON[mIdx] + "/";
+  let maxNo = 0;
+  trips.forEach(t => {
+    if (String(t.serial).startsWith(prefix)) {
+      maxNo = Math.max(maxNo, parseInt(String(t.serial).slice(prefix.length), 10) || 0);
+    }
+  });
+  return prefix + String(maxNo + 1).padStart(2, "0");
+}
+
+function saveBookingAndDoc(mode) {
+  if (USER && USER.role === "partner") return alert("Partner role is view-only.");
+  const veh = $("bkVehicle").value;
+  if (mechanicHolds[veh]) return alert("BLOCKED: Vehicle " + veh + " is under Mechanic Hold (" + mechanicHolds[veh] + ").");
+
+  if (bkState.selectedService === "ACLS") {
+    for (let i = 0; i < ACLS_ELEC_ITEMS.length; i++) {
+      if ($("aclsChk_" + i) && $("aclsChk_" + i).value === "FAIL") {
+        return alert("ACLS SAFETY LOCK: " + ACLS_ELEC_ITEMS[i] + " is marked Not Working. Cannot dispatch ACLS.");
+      }
     }
   }
+
+  const dt = $("bkDate").value || today();
+  const serial = bkState.editingSerial || nextSerial(dt);
+  const km = Math.floor(n($("bkDistance").value));
+  const wait = n($("bkWait").value);
+  const fare = calcServiceFare(bkState.selectedService, km, wait, bkState.charges);
+  const adv = bkState.advRows.reduce((s, r) => s + n(r.amt), 0);
+  const due = Math.max(0, fare.total - adv);
+
+  const tripObj = {
+    serial, date: dt, customer: $("bkCustomer").value.trim(), phone: $("bkPhone").value.trim(),
+    institution: $("bkInst").value, caseNo: $("bkCaseNo").value.trim(),
+    service: bkState.selectedService, vehicle: veh,
+    driver: $("bkDriver").value.trim(), driverType: $("bkDriverType").value,
+    technicianName: $("bkTech").value.trim(),
+    pickup: $("bkPickup").value.trim(), drop: $("bkDrop").value.trim(),
+    distance: km, waitingHours: wait, charges: bkState.charges.slice(),
+    advRows: bkState.advRows.slice(), balRows: [],
+    basic: fare.basic, waitingCharges: fare.waitAmt, total: fare.total,
+    advance: adv, balance: 0, received: adv, due,
+    status: due === 0 && fare.total > 0 ? "Paid" : (adv > 0 ? "Part-paid" : "Booked"),
+    closed: false, billEnteredBy: USER ? USER.name : "", billClosedBy: ""
+  };
+
+  const idx = trips.findIndex(x => x.serial === serial);
+  if (idx >= 0) trips[idx] = Object.assign(trips[idx], tripObj);
+  else trips.unshift(tripObj);
+
+  bkState.advRows.forEach(r => {
+    if (r.mode === "Cash" && n(r.amt) > 0 && tripObj.driver) {
+      cashHandovers.unshift({
+        id: "CASH_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        serial, driver: tripObj.driver, amount: n(r.amt), handedTo: "Pending Handover",
+        collectedAt: istNow(), collectedAtMs: Date.now(), status: "WITH_DRIVER"
+      });
+    }
+  });
+
+  saveLocalAll();
+  enqueuePost(buildSheetTripRow(tripObj));
+  if (mode === "req" || mode === "est") printDocument(tripObj, mode);
+  alert("Booking saved: " + serial);
+  resetBookingForm();
+  showTab("trips");
+}
+
+function buildSheetTripRow(t) {
+  const row = {};
+  COLS.forEach(c => row[c] = t[c] != null ? t[c] : "");
+  return row;
+}
+
+function resetBookingForm() {
+  bkState = { selectedService: "ACLS", charges: [], advRows: [], editingSerial: null };
+  ["bkPhone","bkCustomer","bkCaseNo","bkPickup","bkDrop","bkDriver","bkTech"].forEach(id => $(id).value = "");
+  $("bkDistance").value = "0"; $("bkWait").value = "0";
+  renderBookingExtras();
+  gotoBookPage1();
+}
+
+function shareBookingWhatsApp() {
+  const msgTxt = `TIRUPATI AMBULANCE (SVIMS UNIT)\nPatient: ${$("bkCustomer").value}\nRoute: ${$("bkPickup").value} -> ${$("bkDrop").value}\nVehicle: ${$("bkVehicle").value} (${bkState.selectedService})\nKM: ${$("bkDistance").value}\nUPI: ${UPI_ID}`;
+  window.open("https://wa.me/?text=" + encodeURIComponent(msgTxt), "_blank");
+}
+
+function renderTripsTab() {
+  const q = ($("tripSearch").value || "").toLowerCase();
+  const pend = trips.filter(t => !t.closed && (!q || [t.serial, t.customer, t.phone, t.vehicle].join(" ").toLowerCase().includes(q)));
+  const closed = trips.filter(t => t.closed && (!q || [t.serial, t.customer, t.phone, t.vehicle].join(" ").toLowerCase().includes(q)));
+
+  $("pendTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Mobile</th><th>Service / Veh</th><th>Total</th><th>Due</th><th>Actions</th></tr>` +
+    (pend.length ? pend.map(t => `<tr><td><b>${esc(t.serial)}</b></td><td>${esc(t.date)}</td><td>${esc(t.customer)}</td><td>${esc(t.phone)}</td><td>${esc(t.service)}<br><small>${esc(t.vehicle)}</small></td><td>${inr(t.total)}</td><td><b>${inr(t.due)}</b></td><td><button class="b s r" onclick="openSettlePanel('${esc(t.serial)}')">Bill / Settle</button><button class="b s" onclick="printBySerial('${esc(t.serial)}','req')">Req</button><button class="b s" onclick="printBySerial('${esc(t.serial)}','est')">Est</button></td></tr>`).join("") : `<tr><td colspan="8">No pending trips.</td></tr>`) + `</table>`;
+
+  $("closedTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Service / Veh</th><th>KM</th><th>Net Total</th><th>Closed By</th><th>Print</th></tr>` +
+    (closed.slice(0, 50).map(t => `<tr><td><b>${esc(t.serial)}</b></td><td>${esc(t.date)}</td><td>${esc(t.customer)}</td><td>${esc(t.service)} · ${esc(t.vehicle)}</td><td>${esc(t.distance)}</td><td>${inr(t.total)}</td><td>${esc(t.billClosedBy || "")}</td><td><button class="b s" onclick="printBySerial('${esc(t.serial)}','inv')">GST Invoice</button></td></tr>`).join("") || `<tr><td colspan="8">No closed trips yet.</td></tr>`) + `</table>`;
+}
+
+function openSettlePanel(serial) {
+  const t = trips.find(x => x.serial === serial);
+  if (!t) return;
+  settleSerial = serial;
+  settleBalRows = (t.balRows || []).slice();
+  $("settleCard").style.display = "block";
+  $("stFinalKm").value = t.distance || 0;
+  $("stWait").value = t.waitingHours || 0;
+  $("stDisc").value = t.discount || 0;
+  $("settleInfo").innerHTML = `<b>${esc(t.serial)}</b> · ${esc(t.customer)} (${esc(t.phone)}) · ${esc(t.service)} · ${esc(t.vehicle)}`;
+  renderSettleRows();
+  recalcSettle();
+}
+
+function addSettleRow() {
+  settleBalRows.push({ mode: "UPI", amt: "", ref: UPI_ID, date: today(), by: USER ? USER.name : "" });
+  renderSettleRows();
+}
+
+function renderSettleRows() {
+  $("stBalRows").innerHTML = settleBalRows.map((r, i) =>
+    `<div class="pay"><select onchange="settleBalRows[${i}].mode=this.value"><option ${r.mode==="UPI"?"selected":""}>UPI</option><option ${r.mode==="Cash"?"selected":""}>Cash</option><option ${r.mode==="Bank Transfer"?"selected":""}>Bank Transfer</option></select><input type="number" value="${esc(r.amt)}" placeholder="Amount ₹" oninput="settleBalRows[${i}].amt=n(this.value);recalcSettle()"><input value="${esc(r.ref)}" placeholder="Ref / UPI" oninput="settleBalRows[${i}].ref=this.value"><button class="b s r" type="button" onclick="settleBalRows.splice(${i},1);renderSettleRows();recalcSettle()">✕</button></div>`
+  ).join("");
+}
+
+function recalcSettle() {
+  const t = trips.find(x => x.serial === settleSerial);
+  if (!t) return;
+  const f = calcServiceFare(t.service, $("stFinalKm").value, $("stWait").value, t.charges);
+  const net = Math.max(0, f.total - n($("stDisc").value));
+  const adv = (t.advRows || []).reduce((s, r) => s + n(r.amt), 0);
+  const bal = settleBalRows.reduce((s, r) => s + n(r.amt), 0);
+  const rec = adv + bal;
+  const due = Math.max(0, net - rec);
+  $("stSummary").innerHTML = `Net Total: <b>${inr(net)}</b> · Advance: ${inr(adv)} · Balance Paid: ${inr(bal)} · Due: <b>${inr(due)}</b>`;
+}
+
+function saveSettlePayment(closeNow) {
+  const t = trips.find(x => x.serial === settleSerial);
+  if (!t) return;
+  const km = Math.floor(n($("stFinalKm").value));
+  const wait = n($("stWait").value);
+  const disc = n($("stDisc").value);
+  const f = calcServiceFare(t.service, km, wait, t.charges);
+  const net = Math.max(0, f.total - disc);
+  const adv = (t.advRows || []).reduce((s, r) => s + n(r.amt), 0);
+  const bal = settleBalRows.reduce((s, r) => s + n(r.amt), 0);
+  const rec = adv + bal;
+  const due = Math.max(0, net - rec);
+
+  if (closeNow && due > 0) return alert("Balance due is " + inr(due) + ". Collect full payment before closing and generating GST bill.");
+
+  t.distance = km; t.waitingHours = wait; t.discount = disc;
+  t.balRows = settleBalRows.slice();
+  t.basic = f.basic; t.waitingCharges = f.waitAmt; t.total = net;
+  t.advance = adv; t.balance = bal; t.received = rec; t.due = due;
+  if (closeNow) {
+    t.closed = true;
+    t.status = "Paid";
+    t.billClosedBy = USER ? USER.name : "";
+  }
+  saveLocalAll();
+  enqueuePost(buildSheetTripRow(t));
+  $("settleCard").style.display = "none";
+  renderTripsTab();
+  if (closeNow) printDocument(t, "inv");
+}
+
+function shareReceiptWhatsApp() {
+  const t = trips.find(x => x.serial === settleSerial);
+  if (!t) return;
+  const txt = `TIRUPATI AMBULANCE (SVIMS UNIT)\nBill: ${t.serial}\nPatient: ${t.customer}\nTotal: ${inr(t.total)} | Received: ${inr(t.received)} | Due: ${inr(t.due)}\nUPI: ${UPI_ID}`;
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+}
+
+function printBySerial(serial, kind) {
+  const t = trips.find(x => x.serial === serial);
+  if (t) printDocument(t, kind);
+}
+
+function printDocument(t, kind) {
+  const w = window.open("", "_blank");
+  if (!w) return alert("Allow pop-ups to print.");
+  const isThermal = $("paper").value === "thermal";
+  const title = kind === "req" ? "PATIENT TRANSPORT REQUEST FORM" : kind === "est" ? "AMBULANCE FARE ESTIMATE" : "GST TAX INVOICE / BILL OF SUPPLY (GST 0%)";
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(t.serial)}</title><style>body{font:12px/1.4 Arial,sans-serif;width:${isThermal?"74mm":"190mm"};margin:6mm auto}table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border:1px solid #000;padding:5px;text-align:left}h2{text-align:center;border:1px solid #000;padding:4px;background:#f1f5f9}</style></head><body>
+  <div style="text-align:center"><b>TIRUPATI AMBULANCE (SVIMS UNIT)</b><br>18-7-56/103, Khadi Colony, Tirupati · Mob: 7310810821<br>GSTIN: 37AAQFT4056T1Z9 · SAC: 999315 · UPI: ${UPI_ID}</div>
+  <h2>${title}</h2>
+  <table><tr><td><b>Bill No:</b> ${esc(t.serial)}</td><td><b>Date:</b> ${esc(t.date)}</td></tr>
+  <tr><td><b>Patient:</b> ${esc(t.customer)}</td><td><b>Mobile:</b> ${esc(t.phone)}</td></tr>
+  <tr><td><b>Service:</b> ${esc(t.service)}</td><td><b>Vehicle:</b> ${esc(t.vehicle)}</td></tr>
+  <tr><td colspan="2"><b>Route:</b> ${esc(t.pickup)} → ${esc(t.drop)} (${esc(t.distance)} KM)</td></tr>
+  <tr><td><b>Net Total:</b> ${inr(t.total)}</td><td><b>Received:</b> ${inr(t.received)} · <b>Due:</b> ${inr(t.due)}</td></tr></table>
+  <p style="font-size:11px">100% payment required before dispatch. GST @ 0% on ambulance medical transport service.</p>
+  <div style="display:flex;justify-content:space-between;margin-top:36px"><span>Customer</span><span>Driver</span><span>Authorised Signatory</span></div>
+  </body></html>`);
+  w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 400);
+}
+
+const SEVEN_PHOTOS = ["Front View", "Rear View", "Left Side", "Right Side", "Stepney / Spare Tyre", "Oxygen Gauge", "Stretcher & Cabin"];
+const SIXTEEN_ITEMS = [
+  { name: "Transport Ventilator", crit: true },
+  { name: "Defibrillator / AED", crit: true },
+  { name: "Multipara Monitor", crit: false },
+  { name: "Suction Machine", crit: false },
+  { name: "Main Jumbo O2 Cylinder", crit: false },
+  { name: "Portable O2 Cylinder", crit: false },
+  { name: "Ambu Bag (Adult & Pediatric)", crit: false },
+  { name: "Spine Board & Cervical Collar", crit: false },
+  { name: "Scoop / Folding Stretcher", crit: false },
+  { name: "BP Apparatus & Stethoscope", crit: false },
+  { name: "Pulse Oximeter & Glucometer", crit: false },
+  { name: "First Aid & Dressing Kit", crit: false },
+  { name: "Siren & Beacon Lights", crit: false },
+  { name: "Headlights, Brakes & Tyres", crit: false },
+  { name: "Cabin AC & Inverter Power", crit: false },
+  { name: "Fire Extinguisher & First-Aid Box", crit: false }
+];
+
+function initShiftUi() {
+  $("sevenPhotoGrid").innerHTML = SEVEN_PHOTOS.map((label, idx) =>
+    `<div><label>${idx + 1}. ${esc(label)} *</label><input type="file" id="shPhoto_${idx}" accept="image/*" capture="environment"></div>`
+  ).join("");
+  $("sixteenCheckGrid").innerHTML = SIXTEEN_ITEMS.map((it, idx) =>
+    `<div class="chkitem ${it.crit ? "crit" : ""}"><span>${idx + 1}. ${esc(it.name)}</span><select id="shChk_${idx}"><option value="OK">Working</option><option value="FAIL">Not Working</option></select></div>`
+  ).join("");
+  startShiftCountdown();
+}
+
+function startShiftCountdown() {
+  if (shiftTimerInterval) clearInterval(shiftTimerInterval);
+  shiftTimerSec = 600;
+  shiftTimerInterval = setInterval(() => {
+    if (shiftTimerSec > 0) shiftTimerSec--;
+    const mm = String(Math.floor(shiftTimerSec / 60)).padStart(2, "0");
+    const ss = String(shiftTimerSec % 60).padStart(2, "0");
+    if ($("shiftTimerBadge")) $("shiftTimerBadge").textContent = mm + ":" + ss + " Remaining";
+  }, 1000);
+}
+
+function onShiftVehicleChange() {
+  if (USER && USER.role === "driver") {
+    try { sessionStorage.setItem("svims_drv_veh_" + USER.name, $("shVehicle").value); } catch (e) {}
+  }
+}
+
+async function submitShiftStart() {
+  const veh = $("shVehicle").value;
+  const odo = n($("shStartOdo").value);
+  const selfieFile = $("shSelfie").files && $("shSelfie").files[0];
+  if (!odo) return alert("Enter starting odometer reading.");
+  if (!selfieFile) return alert("Capture live driver selfie.");
+
+  for (let i = 0; i < SEVEN_PHOTOS.length; i++) {
+    if (!($("shPhoto_" + i).files && $("shPhoto_" + i).files[0])) {
+      return alert("Capture all 7 360° vehicle photos (" + SEVEN_PHOTOS[i] + " missing).");
+    }
+  }
+
+  let criticalLockReason = "";
+  const checklist = SIXTEEN_ITEMS.map((it, idx) => {
+    const val = $("shChk_" + idx).value;
+    if (it.crit && val === "FAIL") criticalLockReason = it.name + " NOT WORKING";
+    return { item: it.name, status: val };
+  });
+
+  const selfieUrl = await captureAndStampPhoto(selfieFile, "Driver_Selfie", "Driver Selfie", veh);
+  const photos = [];
+  for (let i = 0; i < SEVEN_PHOTOS.length; i++) {
+    const url = await captureAndStampPhoto($("shPhoto_" + i).files[0], "Shift_360", SEVEN_PHOTOS[i], veh);
+    photos.push({ label: SEVEN_PHOTOS[i], url });
+  }
+
+  if (criticalLockReason) {
+    mechanicHolds[veh] = "SAFETY LOCK: " + criticalLockReason;
+  }
+
+  const shiftRec = {
+    id: "SHF_" + Date.now(), cycle: getIstCycleKey(), date: today(),
+    driver: USER ? USER.name : "", vehicle: veh, startOdo: odo,
+    startedAt: istNow(), selfieUrl, photos, checklist,
+    status: criticalLockReason ? "LOCKED_SAFETY" : "ACTIVE"
+  };
+  shifts.unshift(shiftRec);
+  saveLocalAll();
+  enqueuePost({ __shift: shiftRec });
+  renderAll();
+  if (criticalLockReason) alert("VEHICLE LOCKED: " + criticalLockReason + ". Vehicle blocked from Ready status.");
+  else alert("Shift started and 360° inspection synced for " + veh);
+}
+
+function endCurrentShift() {
+  const active = shifts.find(s => s.driver === (USER ? USER.name : "") && s.status === "ACTIVE");
+  if (!active) return alert("No active shift found.");
+  active.status = "ENDED";
+  active.endedAt = istNow();
+  saveLocalAll();
+  enqueuePost({ __shift: active });
+  renderAll();
+  alert("Shift ended for " + active.vehicle);
+}
+
+function renderActiveTripPanel() {
+  const openTrips = trips.filter(t => !t.closed);
+  $("actTripSel").innerHTML = openTrips.map(t => `<option value="${esc(t.serial)}">${esc(t.serial)} · ${esc(t.customer)} (${esc(t.vehicle)})</option>`).join("");
+  const t = openTrips.find(x => x.serial === $("actTripSel").value) || openTrips[0];
+  if (!t) { $("activeTripBox").innerHTML = "No active trip assigned."; return; }
+  $("activeTripBox").innerHTML = `<b>${esc(t.serial)}</b> · ${esc(t.customer)} · ${esc(t.pickup)} → ${esc(t.drop)}<br>Estimated KM: <b>${t.distance} KM</b> · Stage: <span class="badge ok">${esc(t.tripStage || t.status)}</span>`;
+}
+
+async function advanceTripStage(stageName) {
+  const serial = $("actTripSel").value;
+  const t = trips.find(x => x.serial === serial);
+  if (!t) return alert("Select a trip first.");
+  const odo = n($("actOdoInput").value);
+  const photoFile = $("actOdoPhoto").files && $("actOdoPhoto").files[0];
+
+  if (stageName === "Completed at Office") {
+    const gps = await getGps();
+    const dSvims = haversineMeters(gps.lat, gps.lng, SVIMS_COORDS.lat, SVIMS_COORDS.lng);
+    const dKhadi = haversineMeters(gps.lat, gps.lng, KHADI_COORDS.lat, KHADI_COORDS.lng);
+    if (Math.min(dSvims, dKhadi) > GEOFENCE_RADIUS_M) {
+      const pin = prompt("Outside 150m SVIMS / Khadi Office geofence. Enter Supervisor Override PIN:");
+      if (pin !== OVERRIDE_PIN) return alert("Invalid Supervisor Override PIN. Move within 150m of SVIMS or Khadi Office.");
+    }
+    if (t.startOdo && odo > t.startOdo && t.distance > 0) {
+      const actualKm = odo - t.startOdo;
+      const variance = Math.abs(actualKm - t.distance) / t.distance;
+      if (variance > 0.12) {
+        alert("KM VARIANCE ALERT (>12%): Estimated " + t.distance + " KM vs Actual Odometer " + actualKm + " KM (" + Math.round(variance * 100) + "% variance). Logged for supervisor review.");
+      }
+      t.distance = actualKm;
+    }
+  }
+
+  if (stageName === "Dispatched" && odo > 0) t.startOdo = odo;
+  if (photoFile) {
+    const url = await captureAndStampPhoto(photoFile, "Trip_Odometer", stageName + " (" + odo + " KM)", t.vehicle);
+    t.lastOdoPhoto = url;
+  }
+  t.tripStage = stageName;
+  t.dispatched = istNow() + " (" + stageName + ")";
+  saveLocalAll();
+  enqueuePost(buildSheetTripRow(t));
+  renderActiveTripPanel();
+  alert("Updated trip " + serial + " to: " + stageName);
+}
+
+async function submitVehicleSwap() {
+  const serial = $("actTripSel").value;
+  const t = trips.find(x => x.serial === serial);
+  if (!t) return alert("Select an active trip first.");
+  const newVeh = $("swapNewVeh").value;
+  const file = $("swapPhoto").files && $("swapPhoto").files[0];
+  if (!file) return alert("Capture handoff odometer photo proof for vehicle swap.");
+  const url = await captureAndStampPhoto(file, "Vehicle_Swap", "Swap to " + newVeh, newVeh);
+  const rec = { id: "SWP_" + Date.now(), serial, oldVehicle: t.vehicle, newVehicle: newVeh, reason: $("swapReason").value, photoUrl: url, at: istNow(), by: USER ? USER.name : "" };
+  t.vehicle = newVeh;
+  swaps.unshift(rec);
+  saveLocalAll();
+  enqueuePost({ __swap: rec });
+  renderAll();
+  alert("Swapped trip " + serial + " to " + newVeh);
+}
+
+async function saveWashStage() {
+  const veh = $("wVeh").value;
+  const file = $("wPhoto").files && $("wPhoto").files[0];
+  if (!file) return alert("Capture a live camera photo first.");
+  const open = washes.find(w => w.vehicle === veh && w.stage === "WASHING_IN_PROGRESS");
+  if (!open) {
+    const beforeUrl = await captureAndStampPhoto(file, "Water_Wash", "Before Wash", veh);
+    const rec = { id: "WASH_" + Date.now(), date: today(), vehicle: veh, stage: "WASHING_IN_PROGRESS", washType: $("wType").value, beforePhoto: beforeUrl, afterPhoto: "", amount: n($("wAmt").value), paymentMode: $("wMode").value, by: USER ? USER.name : "", startedAt: istNow() };
+    washes.unshift(rec);
+    saveLocalAll(); enqueuePost({ __wash: rec });
+  } else {
+    const afterUrl = await captureAndStampPhoto(file, "Water_Wash", "After Wash", veh);
+    open.stage = "COMPLETED"; open.afterPhoto = afterUrl; open.completedAt = istNow();
+    saveLocalAll(); enqueuePost({ __wash: open });
+  }
+  $("wPhoto").value = "";
+  renderAll();
+}
+
+async function saveO2Log() {
+  const veh = $("o2Veh").value;
+  const file = $("o2Photo").files && $("o2Photo").files[0];
+  if (!file) return alert("Capture O2 gauge photo proof.");
+  const url = await captureAndStampPhoto(file, "O2_Cylinders", $("o2Type").value + " " + $("o2Psi").value, veh);
+  const rec = { id: "O2_" + Date.now(), date: today(), vehicle: veh, action: $("o2Type").value, psi: $("o2Psi").value, photoUrl: url, at: istNow(), by: USER ? USER.name : "" };
+  o2Logs.unshift(rec);
+  saveLocalAll(); enqueuePost({ __o2Log: rec });
+  $("o2Photo").value = ""; $("o2Psi").value = "";
+  renderAll();
+}
+
+function submitDriverCash() {
+  const serial = $("chTrip").value.trim();
+  const driver = $("chDriver").value.trim();
+  const amt = n($("chAmt").value);
+  if (!serial || !driver || amt <= 0) return alert("Enter Trip Serial, Driver Name, and Amount.");
+  const rec = {
+    id: "CASH_" + Date.now(), serial, driver, amount: amt,
+    handedTo: $("chTo").value.trim() || "Office Desk",
+    collectedAt: istNow(), collectedAtMs: Date.now(), status: "SUBMITTED"
+  };
+  cashHandovers.unshift(rec);
+  saveLocalAll(); enqueuePost({ __cashHandover: rec });
+  $("chTrip").value = ""; $("chAmt").value = "";
+  renderCashTab();
+}
+
+function confirmDriverCash(id) {
+  if (!USER || !["supervisor", "accountant", "gm", "admin", "superadmin"].includes(USER.role)) {
+    return alert("Only Supervisor, Accountant, GM, or Admin can confirm cash receipt.");
+  }
+  const c = cashHandovers.find(x => x.id === id);
+  if (!c) return;
+  c.status = "CONFIRMED";
+  c.confirmedBy = USER.name;
+  c.confirmedAt = istNow();
+  saveLocalAll(); enqueuePost({ __cashHandover: c });
+  renderCashTab();
+}
+
+function renderCashTab() {
+  const overdue = getOverdueCashList();
+  $("cashOverdueBanner").innerHTML = overdue.length
+    ? `<div class="box bad"><b>24-HOUR OVERDUE ALERT:</b> ${overdue.length} cash entry(s) exceed 24 hours without confirmation!</div>`
+    : `<div class="box ok">All driver cash handovers are within the 24-hour window.</div>`;
+  const now = Date.now();
+  $("cashTable").innerHTML = `<table><tr><th>Trip</th><th>Driver</th><th>Amount</th><th>Collected At</th><th>Age</th><th>Status</th><th>Action</th></tr>` +
+    (cashHandovers.map(c => {
+      const hrs = Math.floor((now - (c.collectedAtMs || now)) / 3600000);
+      const isLate = c.status !== "CONFIRMED" && hrs >= 24;
+      return `<tr><td><b>${esc(c.serial)}</b></td><td>${esc(c.driver)}</td><td><b>${inr(c.amount)}</b></td><td>${esc(c.collectedAt)}</td><td>${hrs}h</td><td><span class="badge ${c.status==="CONFIRMED"?"ok":isLate?"bad":"warn"}">${isLate?"OVERDUE >24H":esc(c.status)}</span></td><td>${c.status!=="CONFIRMED"?`<button class="b s gbtn" onclick="confirmDriverCash('${esc(c.id)}')">Confirm Receipt</button>`:"✔ " + esc(c.confirmedBy || "")}</td></tr>`;
+    }).join("") || `<tr><td colspan="7">No driver cash entries yet.</td></tr>`) + `</table>`;
+}
+
+function toggleFuelFields() {
+  const isFuel = $("vCat").value.includes("Fuel");
+  document.querySelectorAll(".fuelOnly").forEach(el => el.style.display = isFuel ? "block" : "none");
+}
+
+async function addVoucher() {
+  const isFuel = $("vCat").value.includes("Fuel");
+  const amt = n($("vAmt").value);
+  if (amt <= 0) return alert("Enter amount above 0.");
+  const veh = $("vVeh").value;
+  const odo = isFuel ? n($("vOdo").value) : 0;
+  const lit = isFuel ? n($("vLit").value) : 0;
+  let kmpl = "";
+  if (isFuel && veh && odo > 0 && lit > 0) {
+    const prevFuel = expenses.find(x => x.category && x.category.includes("Fuel") && x.vehicle === veh && n(x.odo) > 0 && n(x.odo) < odo);
+    if (prevFuel) kmpl = ((odo - n(prevFuel.odo)) / lit).toFixed(2);
+  }
+  const file = $("vPhoto").files && $("vPhoto").files[0];
+  const photoUrl = file ? await captureAndStampPhoto(file, "Fuel_Receipts", $("vCat").value, veh) : "";
+  const v = {
+    voucher: $("vNo").value.trim() || ("VCH/" + Date.now().toString().slice(-4)),
+    date: $("vDate").value || today(), category: $("vCat").value, paymentMode: $("vMode").value,
+    amount: amt, vehicle: veh, odo, litres: lit, kmpl, note: $("vNote").value.trim(),
+    photoUrl, by: USER ? USER.name : ""
+  };
+  expenses.unshift(v);
+  saveLocalAll(); enqueuePost({ __expense: v });
+  $("vAmt").value = ""; $("vOdo").value = ""; $("vLit").value = ""; $("vNote").value = ""; $("vPhoto").value = "";
+  renderAccountsTab();
+}
+
+function renderAccountsTab() {
+  const billed = trips.reduce((s, t) => s + n(t.total), 0);
+  const collected = trips.reduce((s, t) => s + n(t.received), 0);
+  const expTot = expenses.reduce((s, e) => s + n(e.amount), 0);
+  $("accKpi").innerHTML = [
+    ["Total Billed", inr(billed)], ["Total Collected", inr(collected)],
+    ["Total Expenses", inr(expTot)], ["Net Balance", inr(collected - expTot)]
+  ].map(x => `<div>${x[0]}<b>${x[1]}</b></div>`).join("");
+
+  $("vList").innerHTML = `<table><tr><th>Voucher</th><th>Date</th><th>Category</th><th>Mode</th><th>Vehicle</th><th>Amount</th><th>Odo / Litres</th><th>KMPL</th><th>Photo</th></tr>` +
+    (expenses.slice(0, 60).map(e => `<tr><td>${esc(e.voucher)}</td><td>${esc(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.paymentMode)}</td><td>${esc(e.vehicle)}</td><td><b>${inr(e.amount)}</b></td><td>${e.odo ? e.odo + " km / " + e.litres + " L" : "—"}</td><td><b>${esc(e.kmpl || "—")}</b></td><td>${e.photoUrl ? `<img class="thumb" src="${esc(e.photoUrl)}" onclick="window.open('${esc(e.photoUrl)}','_blank')">` : ""}</td></tr>`).join("") || `<tr><td colspan="9">No vouchers recorded.</td></tr>`) + `</table>`;
+}
+
+function toggleMechanicHold(veh) {
+  if (mechanicHolds[veh]) {
+    delete mechanicHolds[veh];
+  } else {
+    const reason = prompt("Enter Mechanic Hold reason for " + veh + ":");
+    if (!reason) return;
+    mechanicHolds[veh] = reason;
+  }
+  saveLocalAll();
+  enqueuePost({ __mechanicHolds: mechanicHolds });
+  renderFleetTab();
+}
+
+function renderFleetTab() {
+  const cycle = getIstCycleKey();
+  $("fleetStatusTable").innerHTML = `<table><tr><th>Vehicle</th><th>Class & Allowed Service</th><th>09:00 AM Shift Check</th><th>Status</th><th>Action</th></tr>` +
+    VEH.map(v => {
+      const info = getVehicleClassInfo(v);
+      const sh = shifts.find(s => s.vehicle === v && s.cycle === cycle);
+      const hold = mechanicHolds[v];
+      let badge = `<span class="badge warn">Pending 9:00 AM Check</span>`;
+      if (hold) badge = `<span class="badge bad">LOCKED: ${esc(hold)}</span>`;
+      else if (sh && sh.status === "ACTIVE") badge = `<span class="badge ok">READY (${esc(sh.driver)})</span>`;
+      return `<tr><td><b>${esc(v)}</b></td><td>${esc(info.label)}</td><td>${sh ? esc(sh.startedAt) : "Not completed"}</td><td>${badge}</td><td><button class="b s ${hold ? "gbtn" : "r"}" onclick="toggleMechanicHold('${esc(v)}')">${hold ? "Release Hold" : "Mechanic Hold"}</button></td></tr>`;
+    }).join("") + `</table>`;
+}
+
+function verifyPhotoItem(id, decision) {
+  verifications.unshift({ id: "VER_" + Date.now(), targetId: id, decision, by: USER ? USER.name : "", at: istNow() });
+  saveLocalAll();
+  enqueuePost({ __photoVerify: verifications[0] });
+  renderVerifyTab();
+}
+
+function renderVerifyTab() {
+  const items = [];
+  shifts.forEach(s => {
+    if (s.selfieUrl) items.push({ id: s.id + "_selfie", title: "Driver Selfie", veh: s.vehicle, by: s.driver, url: s.selfieUrl });
+    (s.photos || []).forEach((p, idx) => items.push({ id: s.id + "_p" + idx, title: p.label, veh: s.vehicle, by: s.driver, url: p.url }));
+  });
+  washes.forEach(w => {
+    if (w.beforePhoto) items.push({ id: w.id + "_b", title: "Before Wash", veh: w.vehicle, by: w.by, url: w.beforePhoto });
+    if (w.afterPhoto) items.push({ id: w.id + "_a", title: "After Wash", veh: w.vehicle, by: w.by, url: w.afterPhoto });
+  });
+  expenses.forEach(e => { if (e.photoUrl) items.push({ id: e.voucher, title: e.category, veh: e.vehicle, by: e.by, url: e.photoUrl }); });
+
+  $("pvList").innerHTML = items.length ? items.slice(0, 30).map(it => {
+    const v = verifications.find(x => x.targetId === it.id);
+    return `<div class="card"><img src="${esc(it.url)}" style="width:100%;height:140px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="window.open('${esc(it.url)}','_blank')"><b>${esc(it.title)}</b> · ${esc(it.veh)}<br><small>By: ${esc(it.by)} · ${v ? "<b>" + esc(v.decision) + "</b>" : "Pending"}</small><div style="margin-top:6px"><button class="b s gbtn" onclick="verifyPhotoItem('${esc(it.id)}','CONFIRMED')">Confirm OK</button><button class="b s r" onclick="verifyPhotoItem('${esc(it.id)}','FLAGGED')">Flag</button></div></div>`;
+  }).join("") : "<p>No photos in verification queue yet.</p>";
+}
+
+function saveHrRecord() {
+  const name = $("hrName").value.trim();
+  if (!name) return alert("Enter staff name.");
+  const rec = { id: "HR_" + Date.now(), name, role: $("hrRole").value, phone: $("hrPhone").value, aadhaar: $("hrAadhaar").value, dlNo: $("hrDlNo").value, dlExp: $("hrDlExp").value, vacDate: $("hrVacDate").value };
+  hrRecords.unshift(rec);
+  saveLocalAll(); enqueuePost({ __hr: rec });
+  renderHrTab();
+}
+
+function saveVehDoc() {
+  const veh = $("docVeh").value;
+  const rec = { vehicle: veh, rc: $("docRc").value, ins: $("docIns").value, fc: $("docFc").value, puc: $("docPuc").value, svcKm: $("docSvcKm").value };
+  const idx = vehDocs.findIndex(x => x.vehicle === veh);
+  if (idx >= 0) vehDocs[idx] = rec; else vehDocs.unshift(rec);
+  saveLocalAll(); enqueuePost({ __vehDoc: rec });
+  renderHrTab();
+}
+
+function renderHrTab() {
+  $("hrTable").innerHTML = `<table><tr><th>Name</th><th>Role</th><th>Mobile</th><th>Aadhaar Ref</th><th>DL No & Expiry</th><th>Vaccination</th></tr>` +
+    (hrRecords.map(h => `<tr><td><b>${esc(h.name)}</b></td><td>${esc(h.role)}</td><td>${esc(h.phone)}</td><td>${esc(h.aadhaar)}</td><td>${esc(h.dlNo)} (${esc(h.dlExp)})</td><td>${esc(h.vacDate)}</td></tr>`).join("") || `<tr><td colspan="6">No HR records added yet.</td></tr>`) + `</table>`;
+
+  $("vehDocTable").innerHTML = `<table><tr><th>Vehicle</th><th>RC Exp</th><th>Insurance Exp</th><th>FC Exp</th><th>PUC Exp</th><th>Service KM</th></tr>` +
+    (vehDocs.map(d => `<tr><td><b>${esc(d.vehicle)}</b></td><td>${esc(d.rc)}</td><td>${esc(d.ins)}</td><td>${esc(d.fc)}</td><td>${esc(d.puc)}</td><td>${esc(d.svcKm)}</td></tr>`).join("") || `<tr><td colspan="6">No vehicle documents saved yet.</td></tr>`) + `</table>`;
+}
+
+function addTask() {
+  const staff = $("tkStaff").value.trim();
+  if (!staff) return alert("Enter assignee name.");
+  const rec = { id: "TSK_" + Date.now(), role: $("tkRole").value, staff, vehicle: $("tkVeh").value, category: $("tkCat").value, due: $("tkDue").value, notes: $("tkNotes").value, status: "PENDING", by: USER ? USER.name : "" };
+  tasks.unshift(rec);
+  saveLocalAll(); enqueuePost({ __task: rec });
+  renderTasksTab();
+}
+
+function completeTask(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  t.status = "COMPLETED"; t.completedAt = istNow();
+  saveLocalAll(); enqueuePost({ __task: t });
+  renderTasksTab();
+}
+
+function renderTasksTab() {
+  $("tkList").innerHTML = `<table><tr><th>Category</th><th>Assigned To</th><th>Vehicle</th><th>Due</th><th>Status</th><th>Action</th></tr>` +
+    (tasks.map(t => `<tr><td><b>${esc(t.category)}</b><br><small>${esc(t.notes || "")}</small></td><td>${esc(t.staff)} (${esc(t.role)})</td><td>${esc(t.vehicle)}</td><td>${esc(t.due)}</td><td><span class="badge ${t.status==="COMPLETED"?"ok":"warn"}">${esc(t.status)}</span></td><td>${t.status!=="COMPLETED"?`<button class="b s gbtn" onclick="completeTask('${esc(t.id)}')">Mark Done</button>`:"✔"}</td></tr>`).join("") || `<tr><td colspan="6">No tasks assigned.</td></tr>`) + `</table>`;
+}
+
+function loadAudit() {
+  fetch(WEB_APP_URL + "?action=audit").then(r => r.json()).then(d => {
+    const list = d.audit || [];
+    $("auditList").innerHTML = `<table><tr><th>Time</th><th>User</th><th>Action</th><th>Ref</th><th>Detail</th></tr>` +
+      list.slice(0, 60).map(a => `<tr><td>${esc(a.at)}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td>${esc(a.ref)}</td><td>${esc(a.detail)}</td></tr>`).join("") + `</table>`;
+  }).catch(() => {});
+}
+
+async function broadcastMyLocation() {
+  if (!USER) return;
+  const gps = await getGps();
+  const activeTrip = trips.find(t => !t.closed && (t.driver === USER.name || t.vehicle === $("shVehicle").value));
+  const rec = { user: USER.name, role: USER.role, gps: gps.text, lat: gps.lat, lng: gps.lng, trip: activeTrip ? activeTrip.serial : "Idle", updatedAt: istNow() };
+  const idx = locations.findIndex(x => x.user === USER.name);
+  if (idx >= 0) locations[idx] = rec; else locations.unshift(rec);
+  saveLocalAll(); enqueuePost({ __location: rec });
+  renderLocationsTab();
+}
+
+function renderLocationsTab() {
+  $("locTable").innerHTML = `<table><tr><th>Staff</th><th>Role</th><th>GPS Coordinates</th><th>Active Trip</th><th>Updated</th><th>Map</th></tr>` +
+    (locations.map(l => `<tr><td><b>${esc(l.user)}</b></td><td>${esc(l.role)}</td><td>${esc(l.gps)}</td><td>${esc(l.trip)}</td><td>${esc(l.updatedAt)}</td><td><a target="_blank" href="https://maps.google.com/?q=${encodeURIComponent(l.gps)}">Open Map</a></td></tr>`).join("") || `<tr><td colspan="6">No GPS pings recorded yet.</td></tr>`) + `</table>`;
+}
+
+function renderSettingsTab() {
+  $("usersAdminTable").innerHTML = `<table><tr><th>Username</th><th>Role</th><th>Reset Password</th><th>Action</th></tr>` +
+    USERS.map((u, i) => `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.role)}</td><td><input type="password" id="admPw_${i}" placeholder="Min 6 chars"></td><td><button class="b s" onclick="updateUserPassword(${i})">Update Password</button></td></tr>`).join("") + `</table>`;
+
+  $("tariffAdminBox").innerHTML = `<div class="g">
+    <div><label>ACLS 1st 20KM Rate/km</label><input type="number" id="rt_acls0" value="${RATES.ACLS[0]}"></div>
+    <div><label>ACLS Extra Rate/km</label><input type="number" id="rt_acls1" value="${RATES.ACLS[1]}"></div>
+    <div><label>BLS 1st 20KM Rate/km</label><input type="number" id="rt_bls0" value="${RATES.BLS[0]}"></div>
+    <div><label>BLS Extra Rate/km</label><input type="number" id="rt_bls1" value="${RATES.BLS[1]}"></div>
+    <div><label>Supervisor Geofence Override PIN</label><input id="admPin" value="${esc(OVERRIDE_PIN)}"></div>
+  </div><button class="b" style="margin-top:8px" onclick="saveAdminSettings()">Save & Sync Config</button>`;
+}
+
+async function updateUserPassword(idx) {
+  const pw = $("admPw_" + idx).value;
+  if (pw.length < 6) return alert("Password must be at least 6 characters.");
+  USERS[idx].h = await sha256Hex(USERS[idx].name + ":" + pw);
+  $("admPw_" + idx).value = "";
+  enqueuePost({ __config: { users: USERS, rates: RATES, mp: MP, frz: FRZ, overridePin: OVERRIDE_PIN } });
+  alert("Updated password for " + USERS[idx].name + " and synced to Google Sheets Config.");
+}
+
+function saveAdminSettings() {
+  RATES.ACLS[0] = n($("rt_acls0").value); RATES.ACLS[1] = n($("rt_acls1").value);
+  RATES.BLS[0] = n($("rt_bls0").value); RATES.BLS[1] = n($("rt_bls1").value);
+  OVERRIDE_PIN = $("admPin").value.trim() || "1089";
+  enqueuePost({ __config: { users: USERS, rates: RATES, mp: MP, frz: FRZ, overridePin: OVERRIDE_PIN } });
+  alert("Tariffs and PIN saved to Google Sheets Config.");
+}
+
+function pull(manual) {
+  setSyncBadge("warn", "Syncing...");
+  fetch(WEB_APP_URL + "?t=" + Date.now(), { cache: "no-store" })
+    .then(r => r.json())
+    .then(d => {
+      if (d && d.result === "success") {
+        if (d.config) {
+          if (Array.isArray(d.config.users) && d.config.users.length) USERS = d.config.users;
+          if (d.config.rates) RATES = Object.assign(RATES, d.config.rates);
+          if (d.config.overridePin) OVERRIDE_PIN = d.config.overridePin;
+        }
+        if (Array.isArray(d.trips)) {
+          trips = d.trips.map(x => Object.assign({}, x, {
+            closed: String(x.status) === "Paid",
+            total: n(x.total), received: n(x.received), due: n(x.due), distance: n(x.distance)
+          }));
+        }
+        if (Array.isArray(d.expenses)) expenses = d.expenses;
+        if (d.v2Data) {
+          if (Array.isArray(d.v2Data.shifts)) shifts = d.v2Data.shifts;
+          if (Array.isArray(d.v2Data.washes)) washes = d.v2Data.washes;
+          if (Array.isArray(d.v2Data.tasks)) tasks = d.v2Data.tasks;
+          if (Array.isArray(d.v2Data.verifications)) verifications = d.v2Data.verifications;
+        }
+        saveLocalAll();
+        setSyncBadge("ok", offlineQueue.length ? "Queued (" + offlineQueue.length + ")" : "Synced");
+        renderAll();
+      } else {
+        setSyncBadge("bad", "Sync Error");
+      }
+    })
+    .catch(() => {
+      setSyncBadge("bad", "Offline");
+      if (manual) alert("Could not reach server. Working from offline cache.");
+    });
+}
+
+function renderAll() {
+  renderHome();
+  renderTripsTab();
+  renderActiveTripPanel();
+  renderCashTab();
+  renderAccountsTab();
+  renderFleetTab();
+  renderVerifyTab();
+  renderHrTab();
+  renderTasksTab();
+  renderLocationsTab();
+  renderSettingsTab();
+  $("shiftLogTable").innerHTML = `<table><tr><th>Cycle</th><th>Driver</th><th>Vehicle</th><th>Start Odo</th><th>Status</th><th>Time</th></tr>` +
+    (shifts.slice(0, 20).map(s => `<tr><td>${esc(s.cycle)}</td><td>${esc(s.driver)}</td><td>${esc(s.vehicle)}</td><td>${esc(s.startOdo)}</td><td><span class="badge ${s.status==="ACTIVE"?"ok":"bad"}">${esc(s.status)}</span></td><td>${esc(s.startedAt)}</td></tr>`).join("") || `<tr><td colspan="6">No shift logs yet.</td></tr>`) + `</table>`;
+  $("wList").innerHTML = `<table><tr><th>Vehicle</th><th>Stage</th><th>Type</th><th>Before</th><th>After</th></tr>` +
+    (washes.slice(0, 20).map(w => `<tr><td>${esc(w.vehicle)}</td><td><span class="badge ${w.stage==="COMPLETED"?"ok":"warn"}">${esc(w.stage)}</span></td><td>${esc(w.washType)}</td><td>${w.beforePhoto?`<img class="thumb" src="${esc(w.beforePhoto)}">`:""}</td><td>${w.afterPhoto?`<img class="thumb" src="${esc(w.afterPhoto)}">`:""}</td></tr>`).join("") || `<tr><td colspan="5">No washes logged.</td></tr>`) + `</table>`;
+  $("o2List").innerHTML = `<table><tr><th>Vehicle</th><th>Action</th><th>PSI</th><th>Photo</th><th>Time</th></tr>` +
+    (o2Logs.slice(0, 20).map(o => `<tr><td>${esc(o.vehicle)}</td><td>${esc(o.action)}</td><td>${esc(o.psi)}</td><td>${o.photoUrl?`<img class="thumb" src="${esc(o.photoUrl)}">`:""}</td><td>${esc(o.at)}</td></tr>`).join("") || `<tr><td colspan="5">No O2 logs yet.</td></tr>`) + `</table>`;
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  cleanQueryIfSensitive();
+  loadLocalAll();
+  initBookingLookups();
+  initShiftUi();
   try {
-    const cachedCfg = localStorage.getItem(CFG_CACHE_KEY);
-    if (cachedCfg) applyConfig(JSON.parse(cachedCfg));
+    const savedLang = localStorage.getItem("svims_lang");
+    if (savedLang) LANG = savedLang;
   } catch (e) {}
-  populateAdminUserDropdown();
+  applyLanguage();
 
   try {
-    const savedSession = sessionStorage.getItem(STORAGE_KEY);
-    if (savedSession) {
-      const parsedUser = JSON.parse(savedSession);
-      const matched = USERS.find((u) => u.name === parsedUser.name);
-      if (matched) {
-        setLoggedInUser(matched);
-        syncFromServer(false);
-        return;
-      }
+    const savedUser = JSON.parse(sessionStorage.getItem("svims_v2_user") || "null");
+    if (savedUser && savedUser.name) {
+      setUser(savedUser);
+      return;
     }
   } catch (e) {}
-
-  syncFromServer(false);
 });
 </script>
 </body>
