@@ -11,14 +11,18 @@ header{flex-shrink:0;background:linear-gradient(120deg,#1f3b57,#2f6fed);color:#f
 header h1{font-size:17px;margin:0;letter-spacing:.2px}header a{color:#fff;font-size:12px}
 header button,header select{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);padding:5px 11px;border-radius:999px;cursor:pointer;font-size:12px}
 header select option{color:#1f3b57}
-nav{flex-shrink:0;display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px;max-width:1280px;width:100%;margin:0 auto;overflow-x:auto;background:rgba(238,243,251,.85);border-bottom:1px solid var(--line)}
+
 nav button{border:0;background:#fff;padding:7px 12px;border-radius:999px;cursor:pointer;color:var(--ink);font-weight:600;font-size:12.5px;box-shadow:0 1px 4px rgba(31,59,87,.1)}
 nav button:hover{background:#e3ecfc}nav button.on{background:var(--brand);color:#fff}
-.v2-scroll{flex:1;min-height:0;overflow-y:auto;padding:14px;padding-bottom:calc(112px + var(--sb));max-width:1280px;width:100%;margin:0 auto;touch-action:pan-y}
-.v2-bottom-bar{flex-shrink:0;z-index:50;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px calc(10px + var(--sb));background:#1f3b57;color:#fff;border-top:1px solid rgba(255,255,255,.2)}
-.v2-bottom-bar button{border:0;border-radius:999px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;color:#fff;background:#2f6fed}
-.v2-bottom-bar button.home{background:#1b9a6c}
-.tab{display:none;background:var(--card);padding:18px;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}.tab.on{display:block}
+.v2-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;will-change:scroll-position;transform:translateZ(0);padding:14px;padding-bottom:calc(36px + var(--sb));max-width:1280px;width:100%;margin:0 auto;touch-action:pan-y}
+.top-nav-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.top-left-grp,.top-right-grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ham-btn{font-size:18px !important;line-height:1;padding:6px 12px !important;font-weight:700}
+.home-top-btn{background:#1b9a6c !important;border-color:rgba(255,255,255,.5) !important;font-weight:700}
+.back-top-btn{background:rgba(255,255,255,.24) !important;font-weight:700}
+#nav{display:none;flex-shrink:0;flex-wrap:wrap;gap:6px;padding:10px 14px;max-width:1280px;width:100%;margin:0 auto;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(31,59,87,.12);z-index:25}
+#nav.open{display:flex}
+.tab{display:none;background:var(--card);padding:18px;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);contain:content}.tab.on{display:block}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 label{display:block;font-size:12px;font-weight:600;margin-bottom:3px;color:#47607b}
 input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fbfcff;color:var(--ink);transition:border .15s,box-shadow .15s}
@@ -56,24 +60,103 @@ th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line)}th{bac
 </style></head><body>
 <div class="v2-shell">
 <div id="login"><div class="lbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0;font-size:18px">Tirupati Ambulance (SVIMS Unit)<br>Staff sign in</h2><button type="button" class="b s" onclick="toggleLang()" id="loginLangBtn">తెలుగు</button></div><form id="lf" onsubmit="doLogin();return false" autocomplete="off"><label>Username</label><input id="lu" name="svims_u" autocomplete="off" autocapitalize="none"><label style="margin-top:8px">Password</label><input id="lp" name="svims_p" type="password" autocomplete="new-password"><p id="le"></p><button class="b r" type="submit" style="width:100%" data-en="Sign in" data-te="లాగిన్ అవ్వండి">Sign in</button><p id="sto" style="font-size:11px;opacity:.7;margin:10px 0 0"></p></form></div></div>
-<header><h1 style="cursor:pointer" title="Home" onclick="show(9)">TIRUPATI AMBULANCE (SVIMS UNIT) · Billing V2</h1>
-<div><button type="button" onclick="toggleLang()" id="topLangBtn">తెలుగు</button> <select id="paper" style="width:auto;padding:4px"><option value="a4">Paper: A4</option><option value="thermal">Paper: 3-inch thermal</option></select> <button id="rp" style="display:none" onclick="if(LASTPRINT)openPrint(LASTPRINT[0],LASTPRINT[1])">Print again</button> <b id="who"></b> <button onclick="logout()">Log out</button> <span id="msg">Ready</span> <a id="sh1" target="_blank" href="https://docs.google.com/spreadsheets/d/1EFmRYk7dq7t3tWWQyPgw9n0gMot7Iar9_W4JBhX2pNg/edit">Open Google Sheet</a> <button onclick="pull()">Refresh Cloud</button></div></header>
+<header>
+  <div class="top-nav-row">
+    <div class="top-left-grp">
+      <button type="button" class="ham-btn" onclick="toggleNavMenu()" title="Menu" aria-label="Menu">☰</button>
+      <button type="button" class="back-top-btn" onclick="goBackV2()" data-en="← Back" data-te="← వెనక్కి">← Back</button>
+      <h1 style="cursor:pointer" title="Home" onclick="show(9)">SVIMS AMBULANCE · V2</h1>
+    </div>
+    <div class="top-right-grp">
+      <button type="button" onclick="toggleLang()" id="topLangBtn">తెలుగు</button>
+      <select id="paper" style="width:auto;padding:4px"><option value="a4">A4</option><option value="thermal">3-in Thermal</option></select>
+      <button id="rp" style="display:none" onclick="if(LASTPRINT)openPrint(LASTPRINT[0],LASTPRINT[1])">Print again</button>
+      <b id="who"></b>
+      <button onclick="pull()">Sync</button>
+      <button onclick="logout()">Log out</button>
+      <button type="button" class="home-top-btn" onclick="show(9)" data-en="Home" data-te="హోమ్">Home</button>
+    </div>
+  </div>
+  <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.9">
+    <span id="msg">Ready</span>
+    <a id="sh1" target="_blank" href="https://docs.google.com/spreadsheets/d/1EFmRYk7dq7t3tWWQyPgw9n0gMot7Iar9_W4JBhX2pNg/edit">Open Google Sheet</a>
+  </div>
+</header>
 <nav id="nav"></nav>
 <main class="v2-scroll">
-<section class="tab on" id="t0"><div class="bk"><div>
+<section class="tab on" id="t0">
 <div id="nextEst" class="box" style="display:none"></div>
-<p><b>Step 1 · Booking.</b> Enter the route first, then the patient details. Save the booking, then use the Print buttons when you need a paper copy. Nothing prints automatically.</p>
-<div class="card"><h3>1 · Trip route</h3><div class="g"><div><label>Pickup</label><input id="pickup" autocomplete="off"></div><div><label>Drop</label><input id="drop" autocomplete="off"></div><div><label>Estimated round-trip KM</label><input type="number" id="distance" step="1" min="0" value="0"></div><div><label>Service</label><select id="service"></select></div><div><label>Vehicle</label><select id="vehicle"></select></div></div></div>
-<div class="card"><h3>2 · Patient / customer</h3><div class="g"><div><label>Date</label><input type="date" id="date"></div><div><label>Bill / Serial No.</label><input id="serial" readonly></div><div><label>Mobile number * (10 digits)</label><input id="phone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile" autocomplete="off"></div><div><label>Patient / Customer *</label><input id="customer" autocomplete="off"></div><div id="profBox" class="box" style="display:none;grid-column:1/-1"></div><div><label>Institution</label><select id="institution"></select></div><div><label>Hospital ID / Patient ID No.</label><input id="caseNo" autocomplete="off"></div></div></div>
-<div class="card"><h3>3 · Crew</h3><div class="g"><div><label>Driver name</label><input id="driver" autocomplete="off"></div><div><label>Driver type</label><select id="driverType"><option>Salary Driver</option><option>Acting Driver</option></select></div><div><label>Technician</label><input id="technicianName" autocomplete="off"></div><div><label>Bill entered by</label><input id="billEnteredBy" readonly placeholder="Set automatically"></div></div></div>
-<div class="card"><h3>Advance taken at booking</h3><div id="advRows"></div><button class="b s" onclick="addPay('adv')">+ Advance</button><button class="b s r" onclick="fullAdv()">Collect full estimate</button></div>
-<div class="card"><h3>Additional charges (billed to the customer)</h3><div id="chRows"></div><button class="b s" onclick="addCharge()">+ Add charge</button></div>
-<div class="box tot" id="sum"></div><div id="estNotes"></div>
-<button class="b r" onclick="printDoc('save')" data-en="Save Booking" data-te="బుకింగ్ సేవ్ చేయండి">Save Booking</button>
-<button class="b" onclick="printDoc('req')" data-en="Print Request Form" data-te="రిక్వెస్ట్ ఫారమ్ ప్రింట్">Print Request Form</button>
-<button class="b" onclick="printDoc('est')" data-en="Print Estimate" data-te="ఎస్టిమేట్ ప్రింట్">Print Estimate</button>
-<button class="b" onclick="newTrip()" data-en="New booking" data-te="కొత్త బుకింగ్">New booking</button>
-</div><aside class="side"><h3>Estimated trip details</h3><div id="est"></div></aside></div>
+<input type="hidden" id="serial">
+
+<!-- STEP 1 OF BOOKING: MOBILE FIRST, NO TRIP ID, NO PRICES -->
+<div id="bkStep1">
+  <p><b>Step 1 of 2 · Patient &amp; Route Details.</b> Enter the 10-digit mobile number first to find existing profiles or add a new patient.</p>
+  <div class="card"><h3>1 · Patient / Customer Details</h3><div class="g">
+    <div><label>Mobile number * (10 digits)</label><input id="phone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Enter 10-digit mobile first" autocomplete="off"></div>
+    <div id="profBox" class="box" style="display:none;grid-column:1/-1"></div>
+    <div><label>Patient / Customer Name *</label><input id="customer" placeholder="Full name" autocomplete="off"></div>
+    <div><label>Date *</label><input type="date" id="date"></div>
+    <div><label>Institution</label><select id="institution"></select></div>
+    <div><label>Hospital ID / Patient ID No.</label><input id="caseNo" autocomplete="off"></div>
+  </div></div>
+
+  <div class="card"><h3>2 · Pickup &amp; Drop Locations</h3><div class="g">
+    <div><label>Pickup Location *</label><input id="pickup" placeholder="Enter pickup point" autocomplete="off"></div>
+    <div><label>Drop Location *</label><input id="drop" placeholder="Enter drop point" autocomplete="off"></div>
+    <div><label>Bill entered by</label><input id="billEnteredBy" readonly placeholder="Set automatically"></div>
+  </div></div>
+
+  <button type="button" class="b r" onclick="goBookingStep2()" data-en="Next: Vehicle, KM &amp; Fare →" data-te="తదుపరి: వాహనం, కి.మీ &amp; ధర →">Next: Vehicle, KM &amp; Fare →</button>
+  <button type="button" class="b" onclick="newTrip()" data-en="Clear / New booking" data-te="కొత్త బుకింగ్">Clear / New booking</button>
+</div>
+
+<!-- STEP 2 OF BOOKING: VEHICLE -> LOCKED SERVICE -> KM AUTO PRICE -> DRIVER & ACLS-ONLY TECH/EQUIPMENT -->
+<div id="bkStep2" style="display:none">
+  <button type="button" class="b s" onclick="goBookingStep1()" data-en="← Edit Patient &amp; Route Details" data-te="← వివరాలు మార్చండి">← Edit Patient &amp; Route Details</button>
+  <div class="box" id="bkSummaryBanner"></div>
+
+  <div class="bk">
+    <div>
+      <div class="card">
+        <h3>3 · Select Vehicle, Round-Trip KM &amp; Service</h3>
+        <div class="g">
+          <div><label>Vehicle Number *</label><select id="vehicle" onchange="onVehicleRuleChange()"></select></div>
+          <div><label>Allowed Ambulance Service *</label><select id="service" onchange="onServiceRuleChange()"></select><small id="svcRuleHint" style="display:block;margin-top:3px;color:#47607b"></small></div>
+          <div><label>Round-Trip KM * (Price updates automatically)</label><input type="number" id="distance" step="1" min="0" value="0" oninput="onKmChange()" onchange="onKmChange()"></div>
+        </div>
+        <div id="kmAutoPriceWrap" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <h3>4 · Crew Assignment (HR Linked)</h3>
+        <div class="g">
+          <div><label>Driver Type</label><select id="driverType" onchange="onDriverTypeChange()"><option>Salary Driver</option><option>Acting Driver</option></select></div>
+          <div id="salDrvWrap"><label>Salary Driver (HR List)</label><select id="driver" onchange="upd()"></select></div>
+          <div id="actDrvWrap" style="display:none"><label>Acting Driver (Acting List)</label><select id="actingDriverSel" onchange="upd()"></select></div>
+        </div>
+        <div id="aclsOnlyWrap" style="display:none;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">
+          <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px">ACLS Medical Crew &amp; Electrical Equipment (ACLS Only)</div>
+          <div class="g">
+            <div><label>Technician Type</label><select id="techType" onchange="onTechTypeChange()"><option>Salary Technician</option><option>Acting Technician</option></select></div>
+            <div id="salTechWrap"><label>Technician (HR List)</label><select id="technicianName" onchange="upd()"></select></div>
+            <div id="actTechWrap" style="display:none"><label>Acting Technician (Acting List)</label><select id="actingTechSel" onchange="upd()"></select></div>
+            <div><label>Monitor &amp; Electrical Equipment</label><select id="aclsEquip" onchange="upd()"><option value="Multipara Monitor + Defibrillator + Ventilator + Syringe Pump">Full ACLS Kit (Monitor, Defib, Vent, Syringe Pump)</option><option value="Multipara Monitor + Defibrillator + Suction">Monitor + Defibrillator + Suction</option><option value="Multipara Monitor Only">Multipara Monitor Only</option><option value="Custom / Checked OK">Custom / Checked OK</option></select></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card"><h3>Additional charges (billed to the customer)</h3><div id="chRows"></div><button type="button" class="b s" onclick="addCharge()">+ Add charge</button></div>
+      <div class="card"><h3>Advance taken at booking (Default: UPI)</h3><div id="advRows"></div><button type="button" class="b s" onclick="addPay('adv')">+ Advance</button><button type="button" class="b s r" onclick="fullAdv()">Collect full estimate</button></div>
+
+      <div class="box tot" id="sum"></div><div id="estNotes"></div>
+      <button type="button" class="b r" onclick="printDoc('req')" data-en="Create &amp; Print Request Form" data-te="రిక్వెస్ట్ ఫారమ్ తయారు చేయండి">Create &amp; Print Request Form</button>
+      <button type="button" class="b" onclick="printDoc('save')" data-en="Save Booking" data-te="బుకింగ్ సేవ్ చేయండి">Save Booking</button>
+      <button type="button" class="b" onclick="printDoc('est')" data-en="Print Estimate" data-te="ఎస్టిమేట్ ప్రింట్">Print Estimate</button>
+      <button type="button" class="b" onclick="newTrip()" data-en="New booking" data-te="కొత్త బుకింగ్">New booking</button>
+    </div>
+    <aside class="side"><h3>Live Fare Summary</h3><div id="est"></div></aside>
+  </div>
+</div>
 </section>
 <section class="tab" id="tc"><div id="closedBar" class="box" style="display:none"></div><div id="plist"><p><b>Step 2 · Pending trips.</b> Booked trips waiting for payment. Click Payment when the trip is finished; closed trips move to Trip History.</p><input id="pq" placeholder="Search pending trips…" autocomplete="off"><div class="wrap" id="pend"></div></div>
 <div id="cform" style="display:none"><button class="b s" onclick="showClose(false)">← Back to pending trips</button>
@@ -93,7 +176,7 @@ th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line)}th{bac
 <h3>Expense vouchers</h3><div class="g">
 <div><label>Voucher no. *</label><input id="vNo" autocomplete="off"></div><div><label>Date *</label><input type="date" id="vDate"></div>
 <div><label>Category</label><select id="vCat" onchange="vToggle()"><option>Petrol / Fuel</option><option>Driver payment</option><option>Acting driver</option><option>Technician</option><option>Reference / Commission</option><option>Other</option></select></div>
-<div><label>Payment Mode</label><select id="vMode"><option>Cash</option><option>UPI</option><option>Fleet Card</option><option>Bank Transfer</option><option>Card</option><option>Cheque</option><option>Credit</option></select></div>
+<div><label>Payment Mode</label><select id="vMode"><option selected>UPI</option><option>Cash</option><option>Fleet Card</option><option>Bank Transfer</option><option>Card</option><option>Cheque</option><option>Credit</option></select></div>
 <div><label>Amount (₹) *</label><input type="number" id="vAmt" min="0"></div><div><label>Paid to / narration</label><input id="vNote" autocomplete="off"></div><div><label>Trip no. (optional)</label><input id="vTrip" placeholder="SVIMS/NOV/01" autocomplete="off"></div><div><label>Vehicle (required for fuel)</label><select id="vVeh"></select></div><div class="fuelF"><label>Odometer reading (km) *</label><input type="number" id="vOdo" min="0"></div><div class="fuelF"><label>Fuel quantity (litres) *</label><input type="number" id="vLit" min="0" step="0.01"></div><div class="fuelF"><label>Full tank fill?</label><select id="vFull"><option>Yes</option><option>No</option></select></div><div><label>Receipt / Meter Photo (Live Camera)</label><input type="file" id="vPhoto" accept="image/*" capture="environment"></div></div>
 <button class="b" onclick="addVoucher()" data-en="Add voucher" data-te="వౌచర్ సేవ్ చేయండి">Add voucher</button> <span>The next voucher number is filled in for continuous entry.</span>
 <h3>Vouchers</h3><input id="vq" placeholder="Search vouchers (number, category, narration, trip)…" autocomplete="off"><div class="wrap" id="vList"></div>
@@ -120,7 +203,7 @@ th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line)}th{bac
       <div><label>Vehicle</label><select id="wVeh"></select></div>
       <div><label>Wash Type</label><select id="wType"><option>Regular Wash</option><option>Post-MLC / Mahaprasthanam Sanitization</option></select></div>
       <div><label>Amount (₹)</label><input type="number" id="wAmt" min="0" value="0"></div>
-      <div><label>Payment Mode</label><select id="wMode"><option>Cash</option><option>UPI</option><option>Credit</option></select></div>
+      <div><label>Payment Mode</label><select id="wMode"><option selected>UPI</option><option>Cash</option><option>Credit</option></select></div>
       <div><label>Live Camera Photo (Before or After)</label><input type="file" id="wPhoto" accept="image/*" capture="environment"></div>
     </div>
     <button class="b gbtn" onclick="saveWashStage()" data-en="Save Wash Stage (Before / After)" data-te="వాటర్ వాష్ ఎంట్రీ">Save Wash Stage (Before / After)</button>
@@ -150,11 +233,41 @@ th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line)}th{bac
   <h3>Photo Verification (Supervisor, Admin &amp; Super Admin)</h3>
   <div id="pvList" class="g"></div>
 </section>
+
+<section class="tab" id="t15">
+  <h3>Cash Handover / క్యాష్ హ్యాండ్ ఓవర్</h3>
+  <div class="card">
+    <div class="g">
+      <div><label>Handover Date *</label><input type="date" id="chDate"></div>
+      <div><label>From Staff / Driver *</label><input id="chFrom" placeholder="Driver / Staff name" autocomplete="off"></div>
+      <div><label>Vehicle</label><select id="chVeh"><option value="">— Select / General —</option></select></div>
+      <div><label>Handover Amount (₹) *</label><input type="number" id="chAmt" min="0" step="0.01"></div>
+      <div><label>Mode</label><select id="chMode"><option selected>Cash</option><option>UPI</option><option>Bank Transfer</option></select></div>
+      <div><label>Received By (Accountant / Supervisor / Admin)</label><input id="chTo" placeholder="e.g. accsvims / sup1svims / pooja" autocomplete="off"></div>
+      <div><label>Remarks / Notes</label><input id="chNote" placeholder="Trip / Shift / Cash count notes" autocomplete="off"></div>
+      <div><label>Proof Photo (Live Camera)</label><input type="file" id="chPhoto" accept="image/*" capture="environment"></div>
+    </div>
+    <button type="button" class="b gbtn" onclick="submitCashHandover()" data-en="Submit Cash Handover" data-te="క్యాష్ హ్యాండ్ ఓవర్ సేవ్ చేయండి">Submit Cash Handover</button>
+  </div>
+
+  <div class="card">
+    <h3>Pending / Open Cash With Staff &amp; Handover Log</h3>
+    <div id="chSummaryBox" class="box"></div>
+    <div class="wrap" id="chList"></div>
+  </div>
+</section>
+
+
+<section class="tab" id="t16">
+  <h3>Live Location Tracker · Drivers &amp; Supervisors (Admin / Super Admin)</h3>
+  <p>Shows the latest reported GPS coordinates, active vehicle, role, and timestamp for logged-in Drivers and Supervisors.</p>
+  <button type="button" class="b gbtn" onclick="reportMyLiveGps(true)">Update My GPS Now</button>
+  <button type="button" class="b" onclick="pull()">Refresh Cloud Locations</button>
+  <div class="wrap" id="liveGpsList" style="margin-top:12px"></div>
+</section>
+
 </main>
-<div class="v2-bottom-bar" id="v2BottomBar">
-  <button type="button" onclick="goBackV2()" data-en="Back" data-te="వెనక్కి">Back</button>
-  <button type="button" class="home" onclick="show(9)" data-en="Home" data-te="హోమ్">Home</button>
-</div>
+
 </div>
 <script>
 const WEB_APP_URL="https://script.google.com/macros/s/AKfycbyXrL5GKAWUCokihxd1pSTxHw0pmxh9DVBZrskMXru5NC0Zwl2Sep95S_zSDeHcCREh/exec";
@@ -163,21 +276,24 @@ let RATES={ACLS:[99,32.5,800],BLS:[40,24,350],PTAS:[35,17,150],MV:[30,16,100],BC
 let FRZ={base:1500,per:13},MP={free:200,rate:16},RESETAT=0,RS=0,SEEDED=[],SEEDCHG=false,CLEAN={death:600,mlc:1500};
 let BAT=[{k:"NONE",n:"None / In-House Driver",base:0,limit:0,rate:0},{k:"LOCAL_DROP",n:"Local Drop",base:350,limit:60,rate:0},{k:"DAY_EECO_OMNI",n:"Duty - Day - EECO / OMNI",base:600,limit:200,rate:3},{k:"DAY_TEMPO",n:"Duty - Day - TEMPO [5 yrs exp]",base:700,limit:200,rate:3.5},{k:"NIGHT_EECO_OMNI",n:"Duty - Night - EECO / OMNI",base:600,limit:200,rate:3},{k:"NIGHT_TEMPO",n:"Duty - Night - TEMPO [5 yrs exp]",base:700,limit:200,rate:3.5},{k:"MAHAPRASTHNAM",n:"Mahaprasthnam Duty",base:600,limit:200,rate:2.5}],MEAL={b:50,l:80,d:50,after:150};let LOGO="";let INST=["SVIMS","PADMAVATHI","MORTUARY","EMERGENCY"];
 let VEH=["T/ AP 39 WF 6012","T/ AP 39 TP 5374","E/ AP 39 WJ 9780","E/ AP 39 WJ 3240","E/ AP 39 WJ 9776","E/ AP 39 WJ 9778","E/ KA 05 AK 3523","O/ AP 39 TD 7834","O/ AP 16 TG 9553","O/ AP 39 JJ 1917","O/ AP 07 TE 1614"];
-const SERV=["ACLS","BLS","PTAS","MV","BCI","Mahaprasthanam"];
-const MODES=["Cash","UPI","Bank Transfer","Card","Cheque"];
+const SERV=["ACLS","BLS","PTAS","MV","Mahaprasthanam"];
+const MODES=["UPI","Cash","Bank Transfer","Card","Cheque"];
 const CATS=["Medicals","Freezer","Others","Cleaning Charges / Blood Stains Removal","Paramedic Charges"],frzAuto=d=>d>0?FRZ.base+Math.max(0,d-20)*FRZ.per:0,clean=v=>String(v==null?"":v).replace(/[|;=:]/g," ").trim(),PAYS=t=>[].concat((t.advRows||[]).map(x=>["A",x]),(t.balRows||[]).map(x=>["B",x])).filter(p=>n(p[1].amt)).map(p=>p[0]+"="+clean(p[1].mode)+"="+n(p[1].amt)+"="+clean(p[1].ref)+"="+clean(p[1].date||t.date)+"="+clean(p[1].by)).join(";");
 const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
-const FIELDS=["date","customer","phone","institution","caseNo","service","vehicle","driver","driverType","technicianName","pickup","drop","distance","waitingHours","discount","billEnteredBy","billClosedBy"];
+const FIELDS=["date","customer","phone","institution","caseNo","service","vehicle","driver","driverType","actingDriverSel","technicianName","techType","actingTechSel","aclsEquip","pickup","drop","distance","waitingHours","discount","billEnteredBy","billClosedBy"];
 const $=id=>document.getElementById(id),n=v=>Math.max(0,parseFloat(v)||0),inr=v=>"₹"+(+v).toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2});
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let expenses=[],trips=[],washes=[],tasks=[],verifications=[],cur={advRows:[],balRows:[]},editing=null,LANG="en",TAB_HIST=[9];
+let expenses=[],trips=[],washes=[],tasks=[],verifications=[],cashHandovers=[],cur={advRows:[],balRows:[]},editing=null,LANG="en",TAB_HIST=[9];
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
 const istNow=()=>new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})+" IST";
 function store(){try{localStorage.setItem("svims_trips",JSON.stringify(trips))}catch(e){}}
-function storeV2(){try{localStorage.setItem("svims_v2",JSON.stringify({washes,tasks,verifications}))}catch(e){}}
+function storeV2(){try{localStorage.setItem("svims_v2",JSON.stringify({washes,tasks,verifications,cashHandovers}))}catch(e){}}
 function msg(t){$("msg").textContent=t}
-function toggleLang(){LANG=LANG==="en"?"te":"en";const label=LANG==="en"?"తెలుగు":"English";if($("topLangBtn"))$("topLangBtn").textContent=label;if($("loginLangBtn"))$("loginLangBtn").textContent=label;document.querySelectorAll("[data-en][data-te]").forEach(el=>{el.textContent=LANG==="te"?el.dataset.te:el.dataset.en})}
-function goBackV2(){const prev=TAB_HIST.length>1?TAB_HIST[TAB_HIST.length-2]:9;show(prev)}
+function applyLang(){const label=LANG==="en"?"తెలుగు":"English";if($("topLangBtn"))$("topLangBtn").textContent=label;if($("loginLangBtn"))$("loginLangBtn").textContent=label;document.querySelectorAll("[data-en][data-te]").forEach(el=>{el.textContent=LANG==="te"?el.dataset.te:el.dataset.en})}
+function toggleLang(){LANG=LANG==="en"?"te":"en";try{localStorage.setItem("svims_lang",LANG)}catch(e){}applyLang()}
+function toggleNavMenu(){const n=$("nav");if(n)n.classList.toggle("open")}
+function closeNavMenu(){const n=$("nav");if(n)n.classList.remove("open")}
+function goBackV2(){closeNavMenu();const prev=TAB_HIST.length>1?TAB_HIST[TAB_HIST.length-2]:9;show(prev)}
 
 async function getGpsText(){
   return new Promise(res=>{
@@ -206,7 +322,7 @@ async function stampPhotoFile(file, label, veh){
       ctx.fillText(istNow()+" | Veh: "+(veh||"SVIMS"),10,c.height-bh+Math.round(bh*0.38));
       ctx.font=Math.max(11,Math.round(bh*0.25))+"px sans-serif";
       ctx.fillText("Staff: "+(USER?USER.name:"Staff")+" | "+(label||"Photo")+" | GPS: "+gps,10,c.height-bh+Math.round(bh*0.76));
-      resolve(c.toDataURL("image/jpeg",0.75));
+      const outUrl=c.toDataURL("image/jpeg",0.75);c.width=0;c.height=0;resolve(outUrl);
     };
     img.src=dataUrl;
   });
@@ -224,15 +340,145 @@ function calc(t){const d=Math.floor(n(t.distance)),sv=t.service,r={lump:0,extraK
  r.net=Math.max(0,r.sub-n(t.discount));
  r.adv=(t.advRows||[]).reduce((s,x)=>s+n(x.amt),0);r.bal=(t.balRows||[]).reduce((s,x)=>s+n(x.amt),0);
  r.rec=r.adv+r.bal;r.due=Math.max(0,r.net-r.rec);if(t.cancelled){r.sub=0;r.net=0;r.due=0}return r}
-function readForm(){FIELDS.forEach(f=>cur[f]=$(f).value);cur.serial=$("serial").value;return cur}
-function fillForm(){["institution","vehicle"].forEach(f=>{const v=cur[f];if(v&&![...$(f).options].some(o=>o.value===v))$(f).add(new Option(v,v))});FIELDS.forEach(f=>{$(f).value=cur[f]!=null?cur[f]:""});$("serial").value=cur.serial||"";payRows();renderCharges();lookup();upd()}
+function readForm(){FIELDS.forEach(f=>{if($(f))cur[f]=$(f).value});if(cur.driverType==="Acting Driver"&&cur.actingDriverSel)cur.driver=cur.actingDriverSel;if(cur.service!=="ACLS"){cur.technicianName="";cur.actingTechSel="";cur.aclsEquip=""}else if(cur.techType==="Acting Technician"&&cur.actingTechSel){cur.technicianName=cur.actingTechSel}cur.serial=$("serial").value;return cur}
+function fillForm(){populateHrDropdowns();["institution","vehicle"].forEach(f=>{const v=cur[f];if(v&&$(f)&&![...$(f).options].some(o=>o.value===v))$(f).add(new Option(v,v))});FIELDS.forEach(f=>{if($(f))$(f).value=cur[f]!=null?cur[f]:""});$("serial").value=cur.serial||"";onVehicleRuleChange();onDriverTypeChange();onTechTypeChange();payRows();renderCharges();lookup();upd()}
 function payRows(){["adv","bal"].forEach(k=>{const a=cur[k+"Rows"];$(k+"Rows").innerHTML=a.map((x,i)=>`<div class="pay"><select data-k="${k}" data-i="${i}" data-f="mode">${MODES.map(m=>`<option ${m===x.mode?"selected":""}>${m}</option>`).join("")}</select><input type="number" min="0" placeholder="Amount" data-k="${k}" data-i="${i}" data-f="amt" value="${esc(x.amt)}"><input placeholder="Ref" data-k="${k}" data-i="${i}" data-f="ref" value="${esc(x.ref)}"><button class="b s r" onclick="delPay('${k}',${i})">✕</button></div>`).join("")})}
-function addPay(k){cur[k+"Rows"].push({mode:"Cash",amt:"",ref:"",date:today(),by:USER?USER.name:""});payRows()}
+function addPay(k){cur[k+"Rows"].push({mode:"UPI",amt:"",ref:"",date:today(),by:USER?USER.name:""});payRows()}
 function delPay(k,i){cur[k+"Rows"].splice(i,1);payRows();upd()}
 function upd(){readForm();(cur.charges||[]).forEach(c=>{if(c.cat==="Freezer"&&c.auto)c.amt=frzAuto(Math.floor(n(cur.distance)))});syncCh();const r=calc(cur);
  const H=`First 20 KM: <b>${inr(r.lump)}</b> · Above: ${r.extraKm} KM = ${inr(r.extraAmt)} · Waiting: ${inr(r.waitAmt)} · Extra charges: ${inr(r.chg)}<br>Subtotal ${inr(r.sub)} · Discount −${inr(n(cur.discount))} · Net total <b>${inr(r.net)}</b> (GST 0%) · Received ${inr(r.rec)} · Balance due <b>${inr(r.due)}</b><br>100% of the estimate must be paid before dispatch: <b>${inr(r.net)}</b> · still to collect: <b>${inr(Math.max(0,r.net-r.rec))}</b>`;$("sum").innerHTML=H;$("sum2").innerHTML=H;{const eb=estBoxes(),en=estNotes();if(eb!==EST_LAST){EST_LAST=eb;$("est").innerHTML=eb}if(en!==NOTE_LAST){NOTE_LAST=en;$("estNotes").innerHTML=en}}if(document.activeElement.id!=="finalKm")$("finalKm").value=cur.distance||"";$("tinfo").innerHTML=`${esc(cur.serial)} · ${esc(cur.customer)} · ${esc(cur.phone)} · ${esc(cur.service)} · ${esc(cur.vehicle)}<br>${esc(cur.pickup)} → ${esc(cur.drop)} · Stage: ${cur.closed?"Closed":"Booked"}`}
-function goBooking(){if(editing)newTrip();else show(0)}
-function newTrip(stay){cur={closed:false,advRows:[],balRows:[],charges:[],date:today(),service:"ACLS",institution:INST[0],vehicle:VEH[0],driverType:"Salary Driver",distance:0,waitingHours:0,discount:0};editing=null;cur.serial=nextSerial(cur.date);fillForm();if(!stay)show(0)}
+
+
+let HR_STAFF=[
+  {empId:"EMP001",name:"Ramesh",role:"Driver",empType:"Salary",phone:"9849000001",active:true},
+  {empId:"EMP002",name:"Suresh",role:"Driver",empType:"Salary",phone:"9849000002",active:true},
+  {empId:"EMP003",name:"Mahesh (Acting)",role:"Driver",empType:"Acting",phone:"9849000003",active:true},
+  {empId:"EMP004",name:"Kiran (Acting)",role:"Driver",empType:"Acting",phone:"9849000004",active:true},
+  {empId:"EMP101",name:"Prakash EMT",role:"Technician",empType:"Salary",phone:"9849000101",active:true},
+  {empId:"EMP102",name:"Naveen EMT",role:"Technician",empType:"Salary",phone:"9849000102",active:true},
+  {empId:"EMP103",name:"Anil EMT (Acting)",role:"Technician",empType:"Acting",phone:"9849000103",active:true}
+];
+let LIVE_LOCS=[];
+
+function allowedServicesForVehicle(veh){
+  const v=String(veh||"").trim().toUpperCase();
+  if(v.startsWith("T/")||v.includes("TEMPO"))return ["ACLS"];
+  if(v.startsWith("O/")||v.includes("OMNI"))return ["Mahaprasthanam"];
+  if(v.startsWith("E/")||v.includes("EECO"))return ["BLS","PTAS","MV"];
+  return ["ACLS","BLS","PTAS","MV","Mahaprasthanam"];
+}
+function isServiceLockedForVehicle(veh){
+  return allowedServicesForVehicle(veh).length===1;
+}
+function onVehicleRuleChange(){
+  const veh=$("vehicle")?$("vehicle").value:"";
+  const allowed=allowedServicesForVehicle(veh);
+  const locked=allowed.length===1;
+  const svcEl=$("service");
+  if(svcEl){
+    const prev=svcEl.value;
+    svcEl.innerHTML=allowed.map(s=>`<option value="${s}">${s}</option>`).join("");
+    svcEl.value=allowed.includes(prev)?prev:allowed[0];
+    svcEl.disabled=locked;
+  }
+  const hint=$("svcRuleHint");
+  if(hint){
+    if(locked)hint.textContent="Locked to "+allowed[0]+" for this vehicle type (prevents price mismatch).";
+    else if(allowed.length===3)hint.textContent="EECO allows BLS, PTAS, and MV only (no ACLS).";
+    else hint.textContent="";
+  }
+  onServiceRuleChange();
+}
+function onServiceRuleChange(){
+  const svc=$("service")?$("service").value:"ACLS";
+  const aclsWrap=$("aclsOnlyWrap");
+  if(aclsWrap){
+    aclsWrap.style.display=(svc==="ACLS")?"":"none";
+  }
+  onKmChange();
+}
+function onDriverTypeChange(){
+  const dt=$("driverType")?$("driverType").value:"Salary Driver";
+  const isAct=(dt==="Acting Driver");
+  if($("salDrvWrap"))$("salDrvWrap").style.display=isAct?"none":"";
+  if($("actDrvWrap"))$("actDrvWrap").style.display=isAct?"":"none";
+  upd();
+}
+function onTechTypeChange(){
+  const tt=$("techType")?$("techType").value:"Salary Technician";
+  const isAct=(tt==="Acting Technician");
+  if($("salTechWrap"))$("salTechWrap").style.display=isAct?"none":"";
+  if($("actTechWrap"))$("actTechWrap").style.display=isAct?"":"none";
+  upd();
+}
+function populateHrDropdowns(){
+  const salDrvs=HR_STAFF.filter(x=>x.active!==false&&x.role==="Driver"&&x.empType==="Salary");
+  const actDrvs=HR_STAFF.filter(x=>x.active!==false&&x.role==="Driver"&&x.empType==="Acting");
+  const salTechs=HR_STAFF.filter(x=>x.active!==false&&x.role==="Technician"&&x.empType==="Salary");
+  const actTechs=HR_STAFF.filter(x=>x.active!==false&&x.role==="Technician"&&x.empType==="Acting");
+  const fmt=x=>`${x.empId} · ${x.name}`;
+  if($("driver")){
+    const v=$("driver").value;
+    $("driver").innerHTML='<option value="">— Select Salary Driver —</option>'+salDrvs.map(x=>`<option value="${esc(fmt(x))}">${esc(fmt(x))}</option>`).join("")+(v&&!salDrvs.some(x=>fmt(x)===v)?`<option value="${esc(v)}">${esc(v)}</option>`:"");
+    if(v)$("driver").value=v;
+  }
+  if($("actingDriverSel")){
+    const v=$("actingDriverSel").value;
+    $("actingDriverSel").innerHTML='<option value="">— Select Acting Driver —</option>'+actDrvs.map(x=>`<option value="${esc(fmt(x))}">${esc(fmt(x))}</option>`).join("")+(v&&!actDrvs.some(x=>fmt(x)===v)?`<option value="${esc(v)}">${esc(v)}</option>`:"");
+    if(v)$("actingDriverSel").value=v;
+  }
+  if($("technicianName")){
+    const v=$("technicianName").value;
+    $("technicianName").innerHTML='<option value="">— Select Salary Technician —</option>'+salTechs.map(x=>`<option value="${esc(fmt(x))}">${esc(fmt(x))}</option>`).join("")+(v&&!salTechs.some(x=>fmt(x)===v)?`<option value="${esc(v)}">${esc(v)}</option>`:"");
+    if(v)$("technicianName").value=v;
+  }
+  if($("actingTechSel")){
+    const v=$("actingTechSel").value;
+    $("actingTechSel").innerHTML='<option value="">— Select Acting Technician —</option>'+actTechs.map(x=>`<option value="${esc(fmt(x))}">${esc(fmt(x))}</option>`).join("")+(v&&!actTechs.some(x=>fmt(x)===v)?`<option value="${esc(v)}">${esc(v)}</option>`:"");
+    if(v)$("actingTechSel").value=v;
+  }
+}
+
+function goBookingStep1(){
+  if($("bkStep1"))$("bkStep1").style.display="";
+  if($("bkStep2"))$("bkStep2").style.display="none";
+}
+function goBookingStep2(){
+  readForm();
+  const bad=["customer","phone","date"].filter(f=>!String(cur[f]||"").trim());
+  if(bad.length){alert("Please fill: "+bad.join(", "));return;}
+  if(!/^\d{10}$/.test(String(cur.phone).trim())){alert("Mobile number must be exactly 10 digits");return;}
+  if($("bkSummaryBanner")){
+    $("bkSummaryBanner").innerHTML=`<b>Patient:</b> ${esc(cur.customer)} (${esc(cur.phone)}) · <b>Date:</b> ${esc(cur.date)}<br><b>Route:</b> ${esc(cur.pickup||"—")} → ${esc(cur.drop||"—")}`;
+  }
+  if($("bkStep1"))$("bkStep1").style.display="none";
+  if($("bkStep2"))$("bkStep2").style.display="";
+  populateHrDropdowns();
+  onVehicleRuleChange();
+  setTimeout(()=>{if($("distance"))$("distance").focus();},50);
+}
+function onKmChange(){
+  upd();
+  const km=Math.floor(n($("distance").value));
+  const wrap=$("kmAutoPriceWrap");
+  if(!wrap)return;
+  if(!(km>0)){
+    wrap.innerHTML='<div class="box">Enter the round-trip KM above to automatically calculate prices for all ambulance types.</div>';
+    return;
+  }
+  const A=(cur.charges||[]).reduce((q,c)=>q+n(c.amt),0);
+  const pr=sv=>calc({service:sv,distance:km}).basic+A;
+  const LABELS={ACLS:"ACLS",BLS:"BLS",PTAS:"Patient Transport (PTAS)",MV:"Mortuary Van (MV)",Mahaprasthanam:"Mahaprasthanam"};
+  const allowed=allowedServicesForVehicle($("vehicle")?$("vehicle").value:cur.vehicle);
+  const locked=allowed.length===1;
+  wrap.innerHTML='<div class="g">'+allowed.map(sv=>{
+    const sel=cur.service===sv;
+    return `<div class="pbox ${sel?"sel":""}" ${locked?"":`data-svc="${sv}"`} style="margin-bottom:0"><small>${LABELS[sv]||sv} (${km} KM)</small><span class="big">${inr(pr(sv))}</span><small style="margin-top:4px;color:${sel?"#e5484d":"#2f6fed"}">${locked?"🔒 Locked to Vehicle":(sel?"✔ Selected":"Tap to select")}</small></div>`;
+  }).join("")+'</div>';
+}
+
+function goBooking(){if(editing)newTrip();else{show(0);goBookingStep1()}}
+function newTrip(stay){cur={closed:false,advRows:[],balRows:[],charges:[],date:today(),service:"ACLS",institution:INST[0],vehicle:VEH[0],driverType:"Salary Driver",distance:0,waitingHours:0,discount:0};editing=null;cur.serial=nextSerial(cur.date);fillForm();goBookingStep1();if(!stay)show(0)}
 function toRow(t){const r=calc(t),o=Object.assign({},t);
  o.basic=r.basic;o.waitingCharges=r.waitAmt;o.total=r.net;o.advance=r.adv;o.balance=r.bal;o.received=r.rec;o.due=r.due;
  o.status=t.cancelled?"Cancelled":t.closed?"Paid":(r.rec>0?"Part-paid":"Booked");
@@ -247,7 +493,7 @@ function fromRow(x){const t=Object.assign({},x),s=String(x.other==null?"":x.othe
  t.driver=x.actingDriver?x.actingDriver:x.driver;t.driverType=x.actingDriver?"Acting Driver":"Salary Driver";t.discount=m(/Discount:\s*([\d.]+)/);t.waitingHours=m(/W:([\d.]+)/);
  t.closed=String(x.status)==="Paid";t.date=String(x.date||"").slice(0,10);t.distance=n(x.distance);
  t.advRows=n(x.advance)?[{mode:"Cash",amt:n(x.advance),ref:"",date:t.date,by:""}]:[];t.balRows=n(x.balance)?[{mode:"Cash",amt:n(x.balance),ref:"",date:t.date,by:""}]:[];
- const pm=s.match(/P:([^|]*)/);if(pm&&pm[1].trim()){t.advRows=[];t.balRows=[];pm[1].trim().split(";").forEach(q=>{const a=q.split("="),row={mode:a[1]||"Cash",amt:n(a[2]),ref:a[3]||"",date:a[4]||t.date,by:a[5]||""};(a[0]==="A"?t.advRows:t.balRows).push(row)})}
+ const pm=s.match(/P:([^|]*)/);if(pm&&pm[1].trim()){t.advRows=[];t.balRows=[];pm[1].trim().split(";").forEach(q=>{const a=q.split("="),row={mode:a[1]||"UPI",amt:n(a[2]),ref:a[3]||"",date:a[4]||t.date,by:a[5]||""};(a[0]==="A"?t.advRows:t.balRows).push(row)})}
  const cx=s.match(/X:([^|]*)/),lg=s.match(/L:([\d.]+)/);if(lg)t.legacy=n(lg[1]);{const fm=s.match(/F:([A-Z]*)/),dm=s.match(/D:([^|]*)/);t.reqPrinted=!!(fm&&fm[1].includes("R"));t.estPrinted=!!(fm&&fm[1].includes("E"));t.dispatched=dm?dm[1].trim():""}t.cancelled=String(x.status)==="Cancelled";t.cancelReason=cx?cx[1].trim():"";return t}
 function push(t){let fr=$("hidden_sheet_sync_frame");if(!fr){fr=document.createElement("iframe");fr.name=fr.id="hidden_sheet_sync_frame";fr.style.display="none";document.body.appendChild(fr)}
  const f=document.createElement("form");f.method="POST";f.action=WEB_APP_URL;f.target="hidden_sheet_sync_frame";f.style.display="none";
@@ -260,6 +506,7 @@ function pull(opt){msg("Loading cloud…");fetch(WEB_APP_URL+pullQ(opt)).then(r=
    if(Array.isArray(d.v2Data.washes))washes=d.v2Data.washes;
    if(Array.isArray(d.v2Data.tasks))tasks=d.v2Data.tasks;
    if(Array.isArray(d.v2Data.verifications))verifications=d.v2Data.verifications;
+   if(Array.isArray(d.v2Data.cashHandovers))cashHandovers=d.v2Data.cashHandovers;if(Array.isArray(d.v2Data.liveLocations))LIVE_LOCS=d.v2Data.liveLocations;
    storeV2();
  }
  const cloud=d.trips.filter(x=>String(x.status)!=="Reserved").map(fromRow),local=Object.fromEntries(trips.map(t=>[t.serial,t]));
@@ -273,13 +520,30 @@ function saveCur(toast){readForm();const bad=["customer","phone","date"].filter(
  if(i>=0){const o=toRow(trips[i]),w=toRow(t),ch=COLS.filter(k=>String(o[k])!==String(w[k])).map(k=>k+": "+o[k]+" → "+w[k]);if(ch.length)audit(t.closed&&!trips[i].closed?"CLOSE":"UPDATE",t.serial,ch.join("; "));trips[i]=Object.assign(trips[i],t)}else{trips.push(t);audit("CREATE",t.serial,t.customer+" · total "+calc(t).net)}
  editing=t.serial;store();push(t);renderAll();return true}
 const sum=(a,f)=>a.reduce((s,t)=>s+f(t),0),exp=t=>n(t.petrolExpense)+n(t.otherExpense)+n(t.referenceAmount)+n(t.technicianAmount)+n(t.actDriverAmount);
-function renderAll(){renderPend();renderReg();renderAcc();renderInst();renderDash();renderSettings();renderHome();renderWashV2();renderTasksV2();renderVerifyV2();upd();toggleLang()}
+let CUR_TAB=9;
+function renderAll(tabIdx){
+  const t=typeof tabIdx==="number"?tabIdx:CUR_TAB;
+  if(t===0)upd();
+  else if(t===1)renderPend();
+  else if(t===2)renderReg();
+  else if(t===3)renderAcc();
+  else if(t===4)renderInst();
+  else if(t===7)renderDash();
+  else if(t===8)renderSettings();
+  else if(t===9)renderHome();
+  else if(t===11)renderBatta();
+  else if(t===12)renderWashV2();
+  else if(t===13)renderTasksV2();
+  else if(t===14)renderVerifyV2();
+  else if(t===15)renderCashHandoverV2();else if(t===16)renderLiveGpsV2();
+  applyLang();
+}
 function renderReg(){const q=$("q").value.toLowerCase(),L=trips.filter(t=>(t.closed||t.cancelled)&&(!q||[t.serial,t.customer,t.phone,t.vehicle,t.institution,t.service].join(" ").toLowerCase().includes(q))).sort((a,b)=>String(b.date).localeCompare(a.date)||String(b.serial).localeCompare(a.serial));
  $("reg").innerHTML=`<table><tr><th>Serial</th><th>Date</th><th>Customer</th><th>Phone</th><th>Inst.</th><th>Service</th><th>Stage</th><th>Entered by</th><th>Dispatched by</th><th>KM</th><th>Total</th><th>Due</th><th>Actions</th></tr>`+L.map(t=>{const r=calc(t);return `<tr><td>${esc(t.serial)}</td><td>${esc(t.date)}</td><td>${esc(t.customer)}</td><td>${esc(t.phone)}</td><td>${esc(t.institution)}</td><td>${esc(t.service)}</td><td>${t.cancelled?"Cancelled":t.closed?"Closed":"Booked"}</td><td>${esc(t.billEnteredBy||"")}</td><td>${esc(dispBy(t))}${t.dispatched?" <small>("+esc(String(t.dispatched).split(" by ")[0])+")</small>":""}</td><td>${esc(t.distance)}</td><td>${inr(r.net)}</td><td>${inr(r.due)}</td><td><button class="b s" data-a="edit" data-s="${esc(t.serial)}">Edit</button><button class="b s" data-a="close" data-s="${esc(t.serial)}">Bill</button><button class="b s" data-a="req" data-s="${esc(t.serial)}">Req</button><button class="b s" data-a="inv" data-s="${esc(t.serial)}">Inv</button></td></tr>`}).join("")+"</table>"}
 const vSum=f=>expenses.filter(f).reduce((q,v)=>q+n(v.amount),0),vIn=(f,e)=>vSum(v=>(!f||v.date>=f)&&(!e||v.date<=e)),storeExp=()=>{try{localStorage.setItem("svims_exp",JSON.stringify(expenses))}catch(e){}};
 function nextVoucher(d){const p="VCH/"+MON[(+d.slice(5,7))-1]+"/";let m=0;expenses.forEach(v=>{if(String(v.voucher).startsWith(p))m=Math.max(m,parseInt(String(v.voucher).slice(p.length))||0)});return p+String(m+1).padStart(3,"0")}
 function vToggle(){const f=$("vCat").value==="Petrol / Fuel";document.querySelectorAll(".fuelF").forEach(e=>e.style.display=f?"":"none")}
-function vehOpts(){const v=$("vVeh").value;$("vVeh").innerHTML='<option value="">— select vehicle —</option>'+VEH.map(x=>`<option>${esc(x)}</option>`).join("");$("vVeh").value=v;if($("wVeh"))$("wVeh").innerHTML=VEH.map(x=>`<option>${esc(x)}</option>`).join("");if($("tkVeh"))$("tkVeh").innerHTML='<option value="">General / Office</option>'+VEH.map(x=>`<option>${esc(x)}</option>`).join("")}
+function vehOpts(){const v=$("vVeh").value;$("vVeh").innerHTML='<option value="">— select vehicle —</option>'+VEH.map(x=>`<option>${esc(x)}</option>`).join("");$("vVeh").value=v;if($("wVeh"))$("wVeh").innerHTML=VEH.map(x=>`<option>${esc(x)}</option>`).join("");if($("tkVeh"))$("tkVeh").innerHTML='<option value="">General / Office</option>'+VEH.map(x=>`<option>${esc(x)}</option>`).join("");if($("chVeh"))$("chVeh").innerHTML='<option value="">— Select / General —</option>'+VEH.map(x=>`<option>${esc(x)}</option>`).join("")
 function fuelSeg(){const by={},segs=[],V={};expenses.filter(x=>x.category==="Petrol / Fuel"&&x.vehicle&&n(x.odo)>0&&n(x.litres)>0).forEach(x=>(V[x.vehicle]=V[x.vehicle]||[]).push(x));
  Object.keys(V).forEach(k=>{let last=null,lit=0;V[k].sort((p,q)=>n(p.odo)-n(q.odo)).forEach(x=>{lit+=n(x.litres);if(String(x.full)!=="No"){if(last!==null&&lit>0){const km=n(x.odo)-last,sg={vehicle:k,voucher:x.voucher,date:String(x.date),km:km,litres:lit,kmpl:km/lit};segs.push(sg);by[x.voucher]=sg.kmpl.toFixed(2)}last=n(x.odo);lit=0}})});return{by:by,segs:segs}}
 async function addVoucher(){const fuel=$("vCat").value==="Petrol / Fuel";
@@ -287,7 +551,7 @@ async function addVoucher(){const fuel=$("vCat").value==="Petrol / Fuel";
  if($("vPhoto")&&$("vPhoto").files&&$("vPhoto").files[0]){
    photoUrl=await stampPhotoFile($("vPhoto").files[0],$("vCat").value,$("vVeh").value);
  }
- const v={voucher:$("vNo").value.trim(),date:$("vDate").value,category:$("vCat").value,paymentMode:$("vMode")?$("vMode").value:"Cash",amount:n($("vAmt").value),note:$("vNote").value.trim(),trip:$("vTrip").value.trim(),by:USER?USER.name:"",vehicle:$("vVeh").value,odo:fuel?n($("vOdo").value):"",litres:fuel?n($("vLit").value):"",full:fuel?$("vFull").value:"",photoUrl:photoUrl,imageCategory:"Fuel_Receipts"};
+ const v={voucher:$("vNo").value.trim(),date:$("vDate").value,category:$("vCat").value,paymentMode:$("vMode")?$("vMode").value:"UPI",amount:n($("vAmt").value),note:$("vNote").value.trim(),trip:$("vTrip").value.trim(),by:USER?USER.name:"",vehicle:$("vVeh").value,odo:fuel?n($("vOdo").value):"",litres:fuel?n($("vLit").value):"",full:fuel?$("vFull").value:"",photoUrl:photoUrl,imageCategory:"Fuel_Receipts"};
  if(!v.voucher||!v.date||!(v.amount>0))return alert("Enter a voucher number, date and an amount above 0");
  if(fuel){if(!v.vehicle)return alert("Select the vehicle for a fuel voucher");if(!(v.odo>0))return alert("Odometer reading is required for fuel vouchers");if(!(v.litres>0))return alert("Fuel quantity (litres) is required for fuel vouchers");
   const prev=Math.max(0,...expenses.filter(x=>x.category==="Petrol / Fuel"&&x.vehicle===v.vehicle&&x.voucher!==v.voucher).map(x=>n(x.odo)));if(v.odo<prev)return alert("Odometer ("+v.odo+") is lower than the last fuel entry for this vehicle ("+prev+"). Please check the reading.")}
@@ -299,7 +563,7 @@ function renderAcc(){const E=sum(trips,exp)+vSum(()=>true),B=sum(trips,t=>calc(t
  $("kpi").innerHTML=[["Total billed",B],["Total collected",C],["Internal expenses (vouchers)",E],["Net profit (collected − expenses)",C-E]].map(x=>`<div>${x[0]}<b>${inr(x[1])}</b></div>`).join("");
  if(!$("vNo").value)$("vNo").value=nextVoucher($("vDate").value||today());
  const q=($("vq").value||"").toLowerCase(),V=expenses.filter(v=>!q||[v.voucher,v.category,v.note,v.trip,v.paymentMode].join(" ").toLowerCase().includes(q)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.voucher).localeCompare(String(a.voucher))).slice(0,300);
- const KM=fuelSeg();$("vList").innerHTML="<table><tr><th>Voucher</th><th>Date</th><th>Category</th><th>Mode</th><th>Amount</th><th>Narration</th><th>Trip</th><th>Vehicle</th><th>Odo</th><th>Litres</th><th>KMPL</th><th>Photo</th><th>By</th><th></th></tr>"+V.map(v=>`<tr><td>${esc(v.voucher)}</td><td>${esc(v.date)}</td><td>${esc(v.category)}</td><td>${esc(v.paymentMode||"")}</td><td>${inr(n(v.amount))}</td><td>${esc(v.note)}</td><td>${esc(v.trip)}</td><td>${esc(v.vehicle)}</td><td>${v.odo||""}</td><td>${v.litres||""}</td><td>${KM.by[v.voucher]||""}</td><td>${v.photoUrl?`<img class="v2-thumb" src="${esc(v.photoUrl)}" onclick="previewUrl('${esc(v.photoUrl)}')">`:""}</td><td>${esc(v.by)}</td><td><button class="b s r" onclick="delVoucher('${esc(v.voucher).replace(/'/g,"")}')">Delete</button></td></tr>`).join("")+`</table><p>Showing ${V.length} voucher(s) · total ${inr(V.reduce((z,v)=>z+n(v.amount),0))}</p>`;
+ const KM=fuelSeg();$("vList").innerHTML="<table><tr><th>Voucher</th><th>Date</th><th>Category</th><th>Mode</th><th>Amount</th><th>Narration</th><th>Trip</th><th>Vehicle</th><th>Odo</th><th>Litres</th><th>KMPL</th><th>Photo</th><th>By</th><th></th></tr>"+V.map(v=>`<tr><td>${esc(v.voucher)}</td><td>${esc(v.date)}</td><td>${esc(v.category)}</td><td>${esc(v.paymentMode||"")}</td><td>${inr(n(v.amount))}</td><td>${esc(v.note)}</td><td>${esc(v.trip)}</td><td>${esc(v.vehicle)}</td><td>${v.odo||""}</td><td>${v.litres||""}</td><td>${KM.by[v.voucher]||""}</td><td>${v.photoUrl?`<img class="v2-thumb" loading="lazy" decoding="async" src="${esc(v.photoUrl)}" onclick="previewUrl('${esc(v.photoUrl)}')">`:""}</td><td>${esc(v.by)}</td><td><button class="b s r" onclick="delVoucher('${esc(v.voucher).replace(/'/g,"")}')">Delete</button></td></tr>`).join("")+`</table><p>Showing ${V.length} voucher(s) · total ${inr(V.reduce((z,v)=>z+n(v.amount),0))}</p>`;
  const D={};trips.forEach(t=>{const k=t.date||"—";D[k]=D[k]||{c:0,e:0,k:0};D[k].c+=calc(t).rec;D[k].e+=exp(t);D[k].k++});expenses.forEach(v=>{const k=v.date||"—";D[k]=D[k]||{c:0,e:0,k:0};D[k].e+=n(v.amount)});
  $("ledger").innerHTML="<table><tr><th>Date</th><th>Trips</th><th>Collected</th><th>Expenses</th><th>Net profit</th></tr>"+Object.keys(D).sort().reverse().map(k=>`<tr><td>${k}</td><td>${D[k].k}</td><td>${inr(D[k].c)}</td><td>${inr(D[k].e)}</td><td>${inr(D[k].c-D[k].e)}</td></tr>`).join("")+"</table>"}
 
@@ -317,9 +581,70 @@ async function saveWashStage(){
     storeV2();post({__wash:open});$("wPhoto").value="";renderWashV2();renderVerifyV2();msg("After Wash completed for "+veh);
   }
 }
+
+async function submitCashHandover(){
+  const dt=$("chDate")?$("chDate").value:today();
+  const fromStaff=($("chFrom")?$("chFrom").value:"").trim()||(USER?USER.name:"");
+  const amt=n($("chAmt")?$("chAmt").value:0);
+  if(!fromStaff)return alert("Enter From Staff / Driver name");
+  if(!(amt>0))return alert("Enter handover amount above 0");
+  let photoUrl="";
+  if($("chPhoto")&&$("chPhoto").files&&$("chPhoto").files[0]){
+    photoUrl=await stampPhotoFile($("chPhoto").files[0],"Cash Handover",($("chVeh")?$("chVeh").value:""));
+  }
+  const rec={
+    id:"CH_"+Date.now(),
+    date:dt,
+    fromStaff:fromStaff,
+    vehicle:$("chVeh")?$("chVeh").value:"",
+    amount:amt,
+    mode:$("chMode")?$("chMode").value:"Cash",
+    receivedBy:($("chTo")?$("chTo").value:"").trim()||(USER?USER.name:""),
+    note:($("chNote")?$("chNote").value:"").trim(),
+    photoUrl:photoUrl,
+    status:"HANDED_OVER",
+    createdAt:istNow(),
+    by:USER?USER.name:"",
+    imageCategory:"Cash_Handover"
+  };
+  cashHandovers.unshift(rec);
+  storeV2();
+  post({__cashHandover:rec});
+  audit("CASH_HANDOVER",rec.id,fromStaff+" -> "+rec.receivedBy+" ₹"+amt);
+  if($("chAmt"))$("chAmt").value="";
+  if($("chNote"))$("chNote").value="";
+  if($("chPhoto"))$("chPhoto").value="";
+  renderCashHandoverV2();
+  msg("Cash handover saved: "+inr(amt));
+}
+function confirmCashReceipt(id){
+  const r=cashHandovers.find(x=>x.id===id);
+  if(!r)return;
+  r.status="RECEIVED";
+  r.receivedBy=(USER?USER.name:r.receivedBy)||"Accountant";
+  r.receivedAt=istNow();
+  storeV2();
+  post({__cashHandover:r});
+  audit("CASH_RECEIVED",id,r.fromStaff+" ₹"+r.amount+" by "+r.receivedBy);
+  renderCashHandoverV2();
+  msg("Cash receipt confirmed");
+}
+function renderCashHandoverV2(){
+  if(!$("chList"))return;
+  if($("chDate")&&!$("chDate").value)$("chDate").value=today();
+  if($("chFrom")&&USER){$("chFrom").value=USER.name;if(USER.role==="driver")$("chFrom").readOnly=true;}if($("chVeh")&&USER&&USER.vehicle&&!$("chVeh").value)$("chVeh").value=USER.vehicle;
+  const totalHanded=cashHandovers.reduce((s,x)=>s+n(x.amount),0);
+  const pendingAmt=cashHandovers.filter(x=>x.status!=="RECEIVED").reduce((s,x)=>s+n(x.amount),0);
+  if($("chSummaryBox")){
+    $("chSummaryBox").innerHTML=`<b>Total Handovers:</b> ${cashHandovers.length} · <b>Total Amount:</b> ${inr(totalHanded)} · <b>Awaiting Receipt Confirmation:</b> ${inr(pendingAmt)}`;
+  }
+  $("chList").innerHTML="<table><tr><th>Date</th><th>From</th><th>Vehicle</th><th>Amount</th><th>Mode</th><th>To / By</th><th>Status</th><th>Proof</th><th>Action</th></tr>"+
+    cashHandovers.slice(0,30).map(x=>`<tr><td>${esc(x.date||"")}</td><td>${esc(x.fromStaff||"")}</td><td>${esc(x.vehicle||"")}</td><td><b>${inr(n(x.amount))}</b></td><td>${esc(x.mode||"Cash")}</td><td>${esc(x.receivedBy||"")}</td><td><span class="v2-badge ${x.status==='RECEIVED'?'ok':'warn'}">${esc(x.status||"HANDED_OVER")}</span></td><td>${x.photoUrl?`<img class="v2-thumb" loading="lazy" decoding="async" src="${esc(x.photoUrl)}" onclick="previewUrl('${esc(x.photoUrl)}')">`:""}</td><td>${x.status!=="RECEIVED"?`<button class="b s gbtn" onclick="confirmCashReceipt('${esc(x.id)}')">Receive Cash</button>`:"✔"}</td></tr>`).join("")+"</table>";
+}
+
 function renderWashV2(){
   if(!$("wList"))return;
-  $("wList").innerHTML="<table><tr><th>Vehicle</th><th>Stage</th><th>Type</th><th>Before</th><th>After</th><th>Amt</th></tr>"+washes.slice(0,20).map(w=>`<tr><td>${esc(w.vehicle)}</td><td><span class="v2-badge ${w.stage==='COMPLETED'?'ok':'warn'}">${esc(w.stage)}</span></td><td>${esc(w.washType||"")}</td><td>${w.beforePhoto?`<img class="v2-thumb" src="${esc(w.beforePhoto)}" onclick="previewUrl('${esc(w.beforePhoto)}')">`:""}</td><td>${w.afterPhoto?`<img class="v2-thumb" src="${esc(w.afterPhoto)}" onclick="previewUrl('${esc(w.afterPhoto)}')">`:""}</td><td>${inr(n(w.amount))}</td></tr>`).join("")+"</table>";
+  $("wList").innerHTML="<table><tr><th>Vehicle</th><th>Stage</th><th>Type</th><th>Before</th><th>After</th><th>Amt</th></tr>"+washes.slice(0,20).map(w=>`<tr><td>${esc(w.vehicle)}</td><td><span class="v2-badge ${w.stage==='COMPLETED'?'ok':'warn'}">${esc(w.stage)}</span></td><td>${esc(w.washType||"")}</td><td>${w.beforePhoto?`<img class="v2-thumb" loading="lazy" decoding="async" src="${esc(w.beforePhoto)}" onclick="previewUrl('${esc(w.beforePhoto)}')">`:""}</td><td>${w.afterPhoto?`<img class="v2-thumb" loading="lazy" decoding="async" src="${esc(w.afterPhoto)}" onclick="previewUrl('${esc(w.afterPhoto)}')">`:""}</td><td>${inr(n(w.amount))}</td></tr>`).join("")+"</table>";
 }
 function addTask(){
   const staff=$("tkStaff").value.trim();if(!staff)return alert("Enter staff name");
@@ -336,7 +661,7 @@ async function completeTask(id, inp){
 }
 function renderTasksV2(){
   if(!$("tkList"))return;
-  $("tkList").innerHTML="<table><tr><th>Task</th><th>To</th><th>Vehicle</th><th>Due</th><th>Status</th><th>Proof</th><th>Action</th></tr>"+tasks.slice(0,25).map(t=>`<tr><td><b>${esc(t.category)}</b><br><small>${esc(t.notes||"")}</small></td><td>${esc(t.assignedTo)} (${esc(t.assignedToRole)})</td><td>${esc(t.vehicle||"Office")}</td><td>${esc(t.dueAt)}</td><td><span class="v2-badge ${t.status==='COMPLETED'?'ok':'warn'}">${esc(t.status)}</span></td><td>${t.photoUrl?`<img class="v2-thumb" src="${esc(t.photoUrl)}" onclick="previewUrl('${esc(t.photoUrl)}')">`:""}</td><td>${t.status!=="COMPLETED"?`<input type="file" accept="image/*" capture="environment" id="tf_${esc(t.id)}" style="width:150px;font-size:11px"><button class="b s gbtn" onclick="completeTask('${esc(t.id)}',document.getElementById('tf_${esc(t.id)}'))">Done</button>`:"✔"}</td></tr>`).join("")+"</table>";
+  $("tkList").innerHTML="<table><tr><th>Task</th><th>To</th><th>Vehicle</th><th>Due</th><th>Status</th><th>Proof</th><th>Action</th></tr>"+tasks.slice(0,25).map(t=>`<tr><td><b>${esc(t.category)}</b><br><small>${esc(t.notes||"")}</small></td><td>${esc(t.assignedTo)} (${esc(t.assignedToRole)})</td><td>${esc(t.vehicle||"Office")}</td><td>${esc(t.dueAt)}</td><td><span class="v2-badge ${t.status==='COMPLETED'?'ok':'warn'}">${esc(t.status)}</span></td><td>${t.photoUrl?`<img class="v2-thumb" loading="lazy" decoding="async" src="${esc(t.photoUrl)}" onclick="previewUrl('${esc(t.photoUrl)}')">`:""}</td><td>${t.status!=="COMPLETED"?`<input type="file" accept="image/*" capture="environment" id="tf_${esc(t.id)}" style="width:150px;font-size:11px"><button class="b s gbtn" onclick="completeTask('${esc(t.id)}',document.getElementById('tf_${esc(t.id)}'))">Done</button>`:"✔"}</td></tr>`).join("")+"</table>";
 }
 function verifyPhoto(recordType, recordId, veh, decision){
   const rec={id:"VER_"+Date.now(),recordType,recordId,vehicle:veh||"",decision,note:decision==="FLAGGED"?"Flagged for re-check":"Confirmed OK",verifiedBy:USER?USER.name:"",verifiedRole:USER?USER.role:"",verifiedAt:istNow()};
@@ -353,7 +678,7 @@ function renderVerifyV2(){
   tasks.forEach(t=>{if(t.photoUrl)items.push({type:"Task",id:t.id,title:t.category,veh:t.vehicle,by:t.assignedTo,url:t.photoUrl})});
   $("pvList").innerHTML=items.length?items.map(it=>{
     const v=verifications.find(x=>x.recordId===it.id);
-    return `<div class="card"><img src="${esc(it.url)}" style="width:100%;height:150px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="previewUrl('${esc(it.url)}')"><div><b>${esc(it.title)}</b> · ${esc(it.veh||"Office")}</div><div style="font-size:12px;opacity:.8">By: ${esc(it.by||"")}</div><div style="font-size:12px;margin:4px 0">Status: ${v?`<b>${esc(v.decision)}</b> (${esc(v.verifiedBy)})`:"Pending"}</div><button class="b s gbtn" onclick="verifyPhoto('${esc(it.type)}','${esc(it.id)}','${esc(it.veh)}','CONFIRMED')">Confirm Pic / Report OK</button><button class="b s r" onclick="verifyPhoto('${esc(it.type)}','${esc(it.id)}','${esc(it.veh)}','FLAGGED')">Flag Mismatch</button></div>`;
+    return `<div class="card"><img loading="lazy" decoding="async" src="${esc(it.url)}" style="width:100%;height:150px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="previewUrl('${esc(it.url)}')"><div><b>${esc(it.title)}</b> · ${esc(it.veh||"Office")}</div><div style="font-size:12px;opacity:.8">By: ${esc(it.by||"")}</div><div style="font-size:12px;margin:4px 0">Status: ${v?`<b>${esc(v.decision)}</b> (${esc(v.verifiedBy)})`:"Pending"}</div><button class="b s gbtn" onclick="verifyPhoto('${esc(it.type)}','${esc(it.id)}','${esc(it.veh)}','CONFIRMED')">Confirm Pic / Report OK</button><button class="b s r" onclick="verifyPhoto('${esc(it.type)}','${esc(it.id)}','${esc(it.veh)}','FLAGGED')">Flag Mismatch</button></div>`;
   }).join(""):"<p>No photos uploaded yet.</p>";
 }
 function previewUrl(u){window.open(u,"_blank")}
@@ -410,12 +735,12 @@ function hideNextEst(){$("nextEst").style.display="none"}
 const dispBy=t=>{const m=String(t.dispatched||"").split(" by ");return m[1]?m[1].trim():""};
 function stage(t,k){if(!t[k]){t[k]=true;store();push(t);audit("STAGE",t.serial,k)}}
 function estFor(sn){const t=trips.find(x=>x.serial===sn);if(!t)return;if(!t.reqPrinted&&!n(t.legacy))return alert("Print the Request Form first. The order is Request Form, then Estimate, then Bill.");stage(t,"estPrinted");hideNextEst();LASTPRINT=[t,"est"];openPrint(t,"est");renderAll()}
-function fullAdv(){readForm();const r=calc(cur),need=Math.max(0,r.net-r.rec);if(!(r.net>0))return alert("Enter the KM, service and charges first so the estimate is known");if(!need)return alert("The full estimate is already collected");cur.advRows.push({mode:"Cash",amt:need,ref:"",date:today(),by:USER?USER.name:""});payRows();upd()}
+function fullAdv(){readForm();const r=calc(cur),need=Math.max(0,r.net-r.rec);if(!(r.net>0))return alert("Enter the KM, service and charges first so the estimate is known");if(!need)return alert("The full estimate is already collected");cur.advRows.push({mode:"UPI",amt:need,ref:"",date:today(),by:USER?USER.name:""});payRows();upd()}
 function dispatchTrip(sn){const t=trips.find(x=>x.serial===sn);if(!t)return;if(t.dispatched)return alert("Already dispatched: "+t.dispatched);
  if(!t.estPrinted&&!n(t.legacy))return alert("Issue the Estimate first. The order is Request Form, then Estimate, then Bill.");const r=calc(t);
  if(r.rec<r.net)return alert("NO PAYMENT, NO VEHICLE.\n"+inr(r.net-r.rec)+" of the estimate ("+inr(r.net)+") is still to be collected before dispatch.");
  const tm=new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit"}).replace(":",".");t.dispatched=today()+" "+tm+" by "+(USER?USER.name:"");store();push(t);audit("DISPATCH",sn,t.dispatched);renderAll();msg("Dispatched "+sn)}
-function loadTrip(s,tab){const t=trips.find(x=>x.serial===s);if(!t)return;cur=JSON.parse(JSON.stringify(t));cur.advRows=cur.advRows||[];cur.balRows=cur.balRows||[];cur.charges=cur.charges||[];editing=t.serial;fillForm();show(tab);showClose(tab===1)}
+function loadTrip(s,tab){const t=trips.find(x=>x.serial===s);if(!t)return;cur=JSON.parse(JSON.stringify(t));cur.advRows=cur.advRows||[];cur.balRows=cur.balRows||[];cur.charges=cur.charges||[];editing=t.serial;fillForm();if(tab===0){if(n(t.distance)>0)goBookingStep2();else goBookingStep1();}show(tab);showClose(tab===1)}
 function renderPend(){const q=($("pq").value||"").toLowerCase(),L=trips.filter(t=>!t.closed&&!t.cancelled&&(!q||[t.serial,t.customer,t.phone,t.vehicle,t.institution].join(" ").toLowerCase().includes(q))).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  $("pend").innerHTML=`<table><tr><th>Serial</th><th>Date</th><th>Customer</th><th>Phone</th><th>Inst.</th><th>Service</th><th>Vehicle</th><th>Paid</th><th>Due</th><th>Entered by</th><th>Request / Estimate</th><th>Dispatch</th><th>Actions</th></tr>`+(L.length?L.map(t=>`<tr><td>${esc(t.serial)}</td><td>${esc(t.date)}</td><td>${esc(t.customer)}</td><td>${esc(t.phone)}</td><td>${esc(t.institution)}</td><td>${esc(t.service)}</td><td>${esc(t.vehicle)}</td><td>${inr(calc(t).rec)}</td><td>${inr(calc(t).due)}</td><td>${esc(t.billEnteredBy||"")}</td><td>${t.reqPrinted?"Req ✓":"Req –"} · ${t.estPrinted?"Est ✓":"Est –"}</td><td>${t.dispatched?"✔ "+esc(t.dispatched):`<button class="b s" data-a="disp" data-s="${esc(t.serial)}">Dispatch</button>`}</td><td><button class="b s r" data-a="close" data-s="${esc(t.serial)}">Payment</button><button class="b s" data-a="edit" data-s="${esc(t.serial)}">Edit</button><button class="b s" data-a="req" data-s="${esc(t.serial)}">Req</button><button class="b s" data-a="est" data-s="${esc(t.serial)}">Est</button><button class="b s" data-a="rcp" data-s="${esc(t.serial)}">Receipt</button><button class="b s" data-a="cancel" data-s="${esc(t.serial)}">Cancel</button></td></tr>`).join(""):'<tr><td colspan="13">No pending trips</td></tr>')+"</table>"}
 function showClose(on){if(on)$("closedBar").style.display="none";$("plist").style.display=on?"none":"";$("cform").style.display=on?"":"none"}
@@ -427,18 +752,19 @@ document.addEventListener("input",e=>{if(e.target.id==="finalKm"){$("distance").
 let USERS=[{name:"kishore",role:"superadmin",h:"7938b09fd98698e9ff6e12be426b6277a2f2df629cbe37a849d9a60342faf775"},{name:"pooja",role:"admin",h:"9df02fcf0823c0c9a4f976becf98db1b43a1fe9a99ce70a6269238a8ca3d57ac"},{name:"gmsvimsop",role:"user",h:"d87dff488d7cb1df8c4570a7503045f1e4a813a7177c604e2b158bf5be7d82b5"},{name:"sup1svims",role:"user",h:"24bd44bf8657d69d41d6aedfab35fc106b29a484c22113527164e05d93b67448"},{name:"sup2svims",role:"user",h:"6957c63e824e316508a2af292b92c8352bc11a52bf042a3cc221d8de9cadaa7b"},{name:"sup3svims",role:"user",h:"210c823a6b54148725e4e16a8a7c96d77b9092b52351113d0fe62763afae7280"},{name:"sup4svims",role:"user",h:"f99f8c3b7d4d764671eb06db2db41bf71eb849a69d84e5c0c30abeff95262c47"},{name:"sup5svims",role:"user",h:"f0bd7dda5a4b1bf8733b2f513de8b1bacf4c686f1696d772d90194a7f92c2fed"},{name:"sup6svims",role:"user",h:"390ef863f6f8d1fa8bb9785492f1ac634d294e61d7048e14e68adf6f2c7bbcbe"}];
 const SEED=[{name:"accsvims",role:"accountant",h:"d50a75cc9e8511b58920c11f650351e908302c75db143b7a6c0f25d8f03284c8"}];
 function seedUsers(){let ch=false;SEED.forEach(x=>{if(!SEEDED.includes(x.name)){if(!USERS.some(u=>u.name===x.name))USERS.push(Object.assign({},x));SEEDED.push(x.name);ch=true}});if(ch)SEEDCHG=true;return ch}
-const ROLES=["user","supervisor","accountant","admin","superadmin"],HIDE={user:[3,6,7,8,10],supervisor:[3,4,6,7,8,10],accountant:[0,6,8],admin:[],superadmin:[]},MIGR=u=>{if(u.role==="user"&&/^sup\d/i.test(u.name))u.role="supervisor"},hidden=(u,i)=>(HIDE[u.role]||[]).includes(i);
+const ROLES=["driver","mechanic","user","supervisor","accountant","admin","superadmin"],HIDE={driver:[0,1,2,3,4,5,6,7,8,10,11,16],mechanic:[0,1,2,3,4,5,6,7,8,10,11,16],user:[6,7,8,10,16],supervisor:[4,6,7,8,10,16],accountant:[0,6,8,16],admin:[],superadmin:[]},MIGR=u=>{if(u.role==="user"&&/^sup\d/i.test(u.name))u.role="supervisor";if(u.role==="user"&&/^mech/i.test(u.name))u.role="mechanic"},hidden=(u,i)=>(HIDE[u.role]||[]).includes(i);
 let USER=null,SAVED=null;
 function keepUser(n){["localStorage","sessionStorage"].forEach(k=>{try{n?window[k].setItem("svims_user",n):window[k].removeItem("svims_user")}catch(e){}});try{document.cookie="svims_user="+(n?encodeURIComponent(n):"")+"; max-age="+(n?31536000:0)+"; path=/; SameSite=None; Secure"}catch(e){}SAVED=n}
 function savedUser(){let v=null;["localStorage","sessionStorage"].forEach(k=>{try{v=v||window[k].getItem("svims_user")}catch(e){}});if(!v){try{const m=document.cookie.match(/(?:^|; )svims_user=([^;]*)/);if(m)v=decodeURIComponent(m[1])}catch(e){}}return v||null}
-function setUser(u){MIGR(u);USER=u;$("who").textContent="👤 "+u.name;$("login").style.display="none";document.querySelectorAll("#nav button").forEach(b=>b.style.display=hidden(u,+b.dataset.t)?"none":"");keepUser(u.name);show(9)}
+function setDriverVehicle(v){if(!USER)return;USER.vehicle=v;try{localStorage.setItem("svims_drv_veh_"+USER.name,v)}catch(e){}if($("who"))$("who").textContent="👤 "+USER.name+(v?" · "+v:"");if($("wVeh")&&v)$("wVeh").value=v;if($("chVeh")&&v)$("chVeh").value=v;if($("vVeh")&&v)$("vVeh").value=v;renderHome();reportMyLiveGps(false);msg("Duty vehicle set: "+v)}
+function setUser(u){MIGR(u);USER=u;try{const sv=localStorage.getItem("svims_drv_veh_"+u.name);if(sv)USER.vehicle=sv}catch(e){}$("who").textContent="👤 "+u.name+(USER.vehicle?" · "+USER.vehicle:"");$("login").style.display="none";document.querySelectorAll("#nav button").forEach(b=>b.style.display=hidden(u,+b.dataset.t)?"none":"");keepUser(u.name);if(["driver","supervisor"].includes(u.role))reportMyLiveGps(false);show(9)}
 async function doLogin(){const nm=$("lu").value.trim().toLowerCase(),u=USERS.find(x=>x.name===nm);
  if(!(window.crypto&&crypto.subtle)){$("le").textContent="This browser blocks secure login. Open the site over https.";return}
  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(nm+":"+$("lp").value)),h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
  if(u&&h===u.h){$("lp").value="";$("lu").value="";$("le").textContent="";setUser(u)}else $("le").textContent="Wrong username or password."}
 function logout(){USER=null;keepUser(null);$("who").textContent="";$("login").style.display="flex";newTrip()}
 {let ok=false;try{localStorage.setItem("svims_t","1");ok=localStorage.getItem("svims_t")==="1"}catch(e){}$("sto").textContent=ok?"This browser can remember your sign-in.":"Sign-in cannot be remembered here (browser storage is blocked inside this page)."}
-const cfgObj=()=>({users:USERS,vehicles:VEH,institutions:INST,logo:LOGO,rates:RATES,frz:FRZ,mp:MP,bat:BAT,meal:MEAL,resetAt:RESETAT,clean:CLEAN,seeded:SEEDED}),SA=()=>USER&&USER.role==="superadmin",LISTS={veh:()=>VEH,inst:()=>INST};
+const cfgObj=()=>({users:USERS,vehicles:VEH,institutions:INST,hrStaff:HR_STAFF,logo:LOGO,rates:RATES,frz:FRZ,mp:MP,bat:BAT,meal:MEAL,resetAt:RESETAT,clean:CLEAN,seeded:SEEDED}),SA=()=>USER&&USER.role==="superadmin",LISTS={veh:()=>VEH,inst:()=>INST};
 const canEdit=u=>USER&&(USER.role==="superadmin"||(USER.role==="admin"&&["user","supervisor"].includes(u.role)));
 function post(o){let fr=$("hidden_sheet_sync_frame");if(!fr){fr=document.createElement("iframe");fr.name=fr.id="hidden_sheet_sync_frame";fr.style.display="none";document.body.appendChild(fr)}
  const f=document.createElement("form");f.method="POST";f.action=WEB_APP_URL;f.target="hidden_sheet_sync_frame";f.style.display="none";const i=document.createElement("input");i.type="hidden";i.name="postData";i.value=JSON.stringify(o);f.appendChild(i);document.body.appendChild(f);f.submit();setTimeout(()=>f.remove(),1500);
@@ -446,7 +772,7 @@ function post(o){let fr=$("hidden_sheet_sync_frame");if(!fr){fr=document.createE
 function saveCfg(){try{localStorage.setItem("svims_cfg",JSON.stringify(cfgObj()))}catch(e){}post({__config:cfgObj()});msg("Settings saved & sent to Sheet");audit("SETTINGS","","users / vehicles / tariff / logo updated");applyCfg()}
 function fixRates(){if(!RATES.BCI)RATES.BCI=[0,0,0]}
 function applyCfg(){fixRates();opts("institution",INST);opts("vehicle",VEH);vehOpts();battaOpts();renderTariff();renderInst();renderSettings()}
-function loadCfg(c){if(c.users)c.users.forEach(MIGR);if(c.resetAt&&c.resetAt>RS){RS=c.resetAt;trips=[];expenses=[];store();storeExp();try{localStorage.setItem("svims_reset",String(RS))}catch(e){}}USERS=c.users;SEEDED=c.seeded||[];seedUsers();if(c.logo!==undefined)LOGO=c.logo;if(c.rates)RATES=c.rates;if(c.frz)FRZ=c.frz;if(c.mp)MP=c.mp;if(c.bat)BAT=c.bat;if(c.meal)MEAL=c.meal;if(c.resetAt)RESETAT=c.resetAt;if(c.clean)CLEAN=c.clean;if(c.vehicles&&c.vehicles.length)VEH=c.vehicles;if(c.institutions&&c.institutions.length)INST=c.institutions;try{localStorage.setItem("svims_cfg",JSON.stringify(cfgObj()))}catch(e){}
+function loadCfg(c){if(c.users)c.users.forEach(MIGR);if(c.resetAt&&c.resetAt>RS){RS=c.resetAt;trips=[];expenses=[];store();storeExp();try{localStorage.setItem("svims_reset",String(RS))}catch(e){}}USERS=c.users;SEEDED=c.seeded||[];seedUsers();if(c.logo!==undefined)LOGO=c.logo;if(c.rates)RATES=c.rates;if(c.frz)FRZ=c.frz;if(c.mp)MP=c.mp;if(c.bat)BAT=c.bat;if(c.meal)MEAL=c.meal;if(c.resetAt)RESETAT=c.resetAt;if(c.clean)CLEAN=c.clean;if(c.vehicles&&c.vehicles.length)VEH=c.vehicles;if(c.institutions&&c.institutions.length)INST=c.institutions;if(Array.isArray(c.hrStaff)&&c.hrStaff.length)HR_STAFF=c.hrStaff;try{localStorage.setItem("svims_cfg",JSON.stringify(cfgObj()))}catch(e){}
  if(USER){const nu=USERS.find(x=>x.name===USER.name);if(!nu){logout();return}USER=nu;document.querySelectorAll("#nav button").forEach(b=>b.style.display=hidden(USER,+b.dataset.t)?"none":"")}if(SEEDCHG){SEEDCHG=false;try{localStorage.setItem("svims_cfg",JSON.stringify(cfgObj()))}catch(e){}post({__config:cfgObj()})}applyCfg();if(!USER&&SAVED){const ru=USERS.find(x=>x.name===SAVED);if(ru)setUser(ru)}}
 async function hashPw(nm,pw){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(nm+":"+pw));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const nSA=()=>USERS.filter(x=>x.role==="superadmin").length;
@@ -463,8 +789,44 @@ function lSave(k,i){const v=$("l"+k+i).value.trim();if(v){LISTS[k]()[i]=v;saveCf
 function lDel(k,i){const L=LISTS[k]();if(L.length>1)ask("Remove "+L[i]+" from the list? Past trips keep their value.").then(ok=>{if(ok){L.splice(i,1);saveCfg()}})}
 function listBlock(k,L,t){return `<h3>${t}</h3><table>`+L.map((v,i)=>`<tr><td><input id="l${k}${i}" value="${esc(v)}"></td><td style="width:150px"><button class="b s" onclick="lSave('${k}',${i})">Save</button><button class="b s r" onclick="lDel('${k}',${i})">Remove</button></td></tr>`).join("")+`<tr><td><input id="n${k}" placeholder="Add new"></td><td><button class="b s" onclick="lAdd('${k}')">Add</button></td></tr></table>`}
 function renderSettings(){if(!USER||hidden(USER,8)||!$("settings"))return;const sa=USER.role==="superadmin";
- $("settings").innerHTML=`<h3>Users</h3><div class="wrap"><table><tr><th>Username</th><th>Role</th><th>New password (blank = keep)</th><th></th></tr>`+USERS.map((u,i)=>{const e=canEdit(u);return `<tr><td>${esc(u.name)}</td><td>${e&&sa?`<select id="ur${i}">${ROLES.map(r=>`<option ${r===u.role?"selected":""}>${r}</option>`).join("")}</select>`:u.role}</td><td>${e?`<input id="up${i}" type="password" autocomplete="new-password">`:""}</td><td>${e?`<button class="b s" onclick="saveUser(${i})">Save</button><button class="b s r" onclick="delUser(${i})">Delete</button>`:""}</td></tr>`}).join("")+`<tr><td><input id="nu" placeholder="new username"></td><td><select id="nr">${(sa?ROLES:["user","supervisor"]).map(r=>`<option>${r}</option>`).join("")}</select></td><td><input id="npw" type="password" placeholder="password (min 6)" autocomplete="new-password"></td><td><button class="b s" onclick="addUser()">Add user</button></td></tr></table></div><p>To rename a user, add a new one and delete the old one.</p>`+listBlock("veh",VEH,"Vehicles")+listBlock("inst",INST,"Institutions")+tariffBlock()+battaBlock()+logoBlock()+auditBlock()+resetBlock()}
+ $("settings").innerHTML=`<h3>Users</h3><div class="wrap"><table><tr><th>Username</th><th>Role</th><th>New password (blank = keep)</th><th></th></tr>`+USERS.map((u,i)=>{const e=canEdit(u);return `<tr><td>${esc(u.name)}</td><td>${e&&sa?`<select id="ur${i}">${ROLES.map(r=>`<option ${r===u.role?"selected":""}>${r}</option>`).join("")}</select>`:u.role}</td><td>${e?`<input id="up${i}" type="password" autocomplete="new-password">`:""}</td><td>${e?`<button class="b s" onclick="saveUser(${i})">Save</button><button class="b s r" onclick="delUser(${i})">Delete</button>`:""}</td></tr>`}).join("")+`<tr><td><input id="nu" placeholder="new username"></td><td><select id="nr">${(sa?ROLES:["user","supervisor"]).map(r=>`<option>${r}</option>`).join("")}</select></td><td><input id="npw" type="password" placeholder="password (min 6)" autocomplete="new-password"></td><td><button class="b s" onclick="addUser()">Add user</button></td></tr></table></div><p>To rename a user, add a new one and delete the old one.</p>`+hrBlock()+listBlock("veh",VEH,"Vehicles")+listBlock("inst",INST,"Institutions")+tariffBlock()+battaBlock()+logoBlock()+auditBlock()+resetBlock()}
 let AUD="";
+
+function hrBlock(){
+  if(!USER||!["admin","superadmin"].includes(USER.role))return "";
+  return `<h3>HR Staff Registry (Drivers, Acting Drivers, Technicians &amp; Emp IDs)</h3>
+  <div class="wrap"><table><tr><th>Emp ID</th><th>Name</th><th>Role</th><th>Type</th><th>Phone</th><th></th></tr>`+
+  HR_STAFF.map((h,i)=>`<tr><td><b>${esc(h.empId)}</b></td><td>${esc(h.name)}</td><td>${esc(h.role)}</td><td>${esc(h.empType)}</td><td>${esc(h.phone||"")}</td><td><button class="b s r" onclick="delHrStaff(${i})">Remove</button></td></tr>`).join("")+
+  `<tr><td><input id="hrEmpId" placeholder="EMP005"></td><td><input id="hrName" placeholder="Staff Name"></td><td><select id="hrRole"><option>Driver</option><option>Technician</option><option>Supervisor</option><option>Mechanic</option></select></td><td><select id="hrType"><option>Salary</option><option>Acting</option></select></td><td><input id="hrPhone" placeholder="10-digit mobile" maxlength="10"></td><td><button class="b s gbtn" onclick="addHrStaff()">+ Add HR</button></td></tr></table></div>`;
+}
+function addHrStaff(){
+  const empId=$("hrEmpId").value.trim().toUpperCase(), name=$("hrName").value.trim(), role=$("hrRole").value, empType=$("hrType").value, phone=$("hrPhone").value.trim();
+  if(!empId||!name)return alert("Enter Employee ID and Name");
+  if(HR_STAFF.some(x=>x.empId===empId))return alert("Employee ID "+empId+" already exists");
+  HR_STAFF.push({empId,name,role,empType,phone,active:true});
+  saveCfg();
+}
+function delHrStaff(i){
+  ask("Remove "+HR_STAFF[i].empId+" ("+HR_STAFF[i].name+") from HR list?").then(ok=>{if(ok){HR_STAFF.splice(i,1);saveCfg()}});
+}
+async function reportMyLiveGps(manual){
+  if(!USER)return;
+  const gps=await getGpsText();
+  const rec={user:USER.name,role:USER.role,vehicle:USER.vehicle||"",gps:gps,at:istNow(),ts:Date.now()};
+  const idx=LIVE_LOCS.findIndex(x=>x.user===USER.name);
+  if(idx>=0)LIVE_LOCS[idx]=rec;else LIVE_LOCS.unshift(rec);
+  try{localStorage.setItem("svims_live_locs",JSON.stringify(LIVE_LOCS))}catch(e){}
+  post({__liveLoc:rec});
+  if(manual){renderLiveGpsV2();msg("Live GPS updated: "+gps);}
+}
+function renderLiveGpsV2(){
+  if(!$("liveGpsList"))return;
+  const list=LIVE_LOCS.slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+  $("liveGpsList").innerHTML=list.length?"<table><tr><th>Staff</th><th>Role</th><th>Vehicle</th><th>GPS Coordinates</th><th>Last Updated (IST)</th><th>Map</th></tr>"+
+    list.map(x=>`<tr><td><b>${esc(x.user)}</b></td><td>${esc(x.role)}</td><td>${esc(x.vehicle||"—")}</td><td>${esc(x.gps)}</td><td>${esc(x.at)}</td><td><a target="_blank" href="https://maps.google.com/?q=${encodeURIComponent(x.gps)}">Open Map</a></td></tr>`).join("")+"</table>"
+    :"<div class='box'>No live locations reported yet. Drivers and Supervisors automatically send GPS updates on login and duty actions.</div>";
+}
+
 function tariffBlock(){if(!SA())return "";const rows=Object.keys(RATES).map((k,i)=>`<tr><td>${esc(k)}</td>${RATES[k].map((v,j)=>`<td><input type="number" step="0.5" id="tf${i}_${j}" value="${v}"></td>`).join("")}</tr>`).join("");
  return `<h3>Tariff (Super Admin)</h3><div class="wrap"><table><tr><th>Service</th><th>Per KM, first 20 KM</th><th>Per KM above 20 KM</th><th>Waiting per hour</th></tr>${rows}</table></div><div class="g"><div><label>Freezer base (₹, up to 20 KM)</label><input type="number" id="tfb" value="${FRZ.base}"></div><div><label>Freezer per KM above 20</label><input type="number" id="tfp" value="${FRZ.per}"></div><div><label>Mahaprasthanam free KM</label><input type="number" id="tmf" value="${MP.free}"></div><div><label>Mahaprasthanam rate per KM after</label><input type="number" id="tmr" value="${MP.rate}"></div><div><label>Cleaning charge, death cases (₹)</label><input type="number" id="tcd" value="${CLEAN.death}"></div><div><label>Cleaning charge, MLC with blood stains (₹)</label><input type="number" id="tcm" value="${CLEAN.mlc}"></div></div><button class="b" onclick="saveTariff()">Save tariff</button><p>New rates apply to bills saved from now on. Old trips are recalculated when opened and saved again.</p>`}
 function saveTariff(){if(!SA())return;const R={};Object.keys(RATES).forEach((k,i)=>{R[k]=[0,1,2].map(j=>n($("tf"+i+"_"+j).value))});RATES=R;FRZ={base:n($("tfb").value),per:n($("tfp").value)};MP={free:n($("tmf").value),rate:n($("tmr").value)};CLEAN={death:n($("tcd").value),mlc:n($("tcm").value)};audit("TARIFF","",JSON.stringify({RATES:RATES,FRZ:FRZ,MP:MP}));saveCfg();upd()}
@@ -473,9 +835,16 @@ function loadAudit(){fetch(WEB_APP_URL+"?action=audit").then(r=>r.json()).then(d
 function logoBlock(){return `<h3>Logo (printed on request forms and bills)</h3>${LOGO?`<img src="${LOGO}" style="max-height:80px;display:block;margin:6px 0">`:"<p>No logo uploaded yet.</p>"}<input type="file" accept="image/*" onchange="logoUp(this)" style="width:auto">${LOGO?` <button class="b s r" onclick="logoDel()">Remove logo</button>`:""}`}
 function logoUp(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let w=Math.min(300,im.width),q=.85,d;const c=document.createElement("canvas");do{c.width=w;c.height=Math.round(im.height*w/im.width);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",q);q-=.1;w=Math.round(w*.9)}while(d.length>35000&&q>.2);LOGO=d;saveCfg()};im.src=r.result};r.readAsDataURL(f)}
 function logoDel(){LOGO="";saveCfg()}
-function renderHome(){if(!USER||!$("home"))return;const pend=trips.filter(t=>!t.closed&&!t.cancelled).length,td=today(),tb=trips.filter(t=>t.date===td).length;
- const T=[[0,"📋","New Booking","Take a booking and print the request form"],[1,"💳","Payments & GST Bill",pend+" pending trip"+(pend===1?"":"s")],[2,"📁","Trip History","Finished trips and invoices"],[3,"🧾","Accounts & Vouchers","Expense vouchers and daily profit"],[7,"📊","Dashboard","Trips, collections and profit"],[10,"📑","Reports","GST register, cash closing, vehicle & fuel"],[11,"🧮","Driver Batta","Wages and meal allowances"],[12,"🚿","Water Wash V2","Before / After stamped wash"],[13,"📌","Office Tasks V2","Assign & track staff tasks"],[14,"🖼️","Photo Verify V2","Confirm or flag uploaded photos"],[4,"🏥","Institution Summary",""],[5,"₹","Tariff & Rules",""],[6,"💾","Backup & Restore",""],[8,"⚙️","Admin Settings","Users, vehicles, logo"]].filter(x=>!hidden(USER,x[0]));
- $("home").innerHTML=`<p style="font-size:16px">Welcome, <b>${esc(USER.name)}</b>. Today: ${tb} booking${tb===1?"":"s"} · ${pend} pending payment${pend===1?"":"s"} · ${trips.filter(t=>!t.closed&&!t.cancelled&&!t.dispatched&&!n(t.legacy)).length} awaiting dispatch.</p><div class="tiles">`+T.map(x=>`<button class="tile" onclick="${x[0]===0?"goBooking()":"show("+x[0]+")"}"><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join("")+"</div>"}
+function renderHome(){if(!USER||!$("home"))return;
+ if(USER.role==="driver"){
+   const myTasks=tasks.filter(t=>t.status!=="COMPLETED").length;
+   const drvTiles=[[12,"🚿","Water Wash","Before / After stamped wash"],[15,"💵","Cash Handover","Submit trip cash & proof"],[13,"📌","My Tasks",myTasks+" open task"+(myTasks===1?"":"s")],[14,"🖼️","My Photo Log","View uploaded duty photos"]];
+   $("home").innerHTML=`<div class="card"><h3>Driver Duty · ${esc(USER.name)}</h3><label>Select Assigned Vehicle</label><select onchange="setDriverVehicle(this.value)"><option value="">— Select Vehicle —</option>${VEH.map(v=>`<option value="${esc(v)}" ${USER.vehicle===v?"selected":""}>${esc(v)}</option>`).join("")}</select><div style="font-size:12px;opacity:.8">${USER.vehicle?"Active Duty Vehicle: <b>"+esc(USER.vehicle)+"</b>":"Please select your vehicle above before starting duty actions."}</div></div><div class="tiles">`+drvTiles.map(x=>`<button class="tile" onclick="show(${x[0]})"><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join("")+"</div>";
+   return;
+ }
+ const pend=trips.filter(t=>!t.closed&&!t.cancelled).length,td=today(),tb=trips.filter(t=>t.date===td).length;
+ const T=[[0,"📋","New Booking","Take a booking and print the request form"],[1,"💳","Payments & GST Bill",pend+" pending trip"+(pend===1?"":"s")],[2,"📁","Trip History","Finished trips and invoices"],[3,"🧾","Accounts & Vouchers","Expense vouchers and daily profit"],[7,"📊","Dashboard","Trips, collections and profit"],[10,"📑","Reports","GST register, cash closing, vehicle & fuel"],[11,"🧮","Driver Batta","Wages and meal allowances"],[12,"🚿","Water Wash V2","Before / After stamped wash"],[13,"📌","Office Tasks V2","Assign & track staff tasks"],[14,"🖼️","Photo Verify V2","Confirm or flag uploaded photos"],[15,"💵","Cash Handover","Driver / staff cash handover & receipt"],[16,"📍","Live GPS V2","Track drivers & supervisors live"],[4,"🏥","Institution Summary",""],[5,"₹","Tariff & Rules",""],[6,"💾","Backup & Restore",""],[8,"⚙️","Admin Settings","Users, vehicles, logo"]].filter(x=>!hidden(USER,x[0]));
+ $("home").innerHTML=`<p style="font-size:16px">Welcome, <b>${esc(USER.name)}</b> (${esc(USER.role)}). Today: ${tb} booking${tb===1?"":"s"} · ${pend} pending payment${pend===1?"":"s"} · ${trips.filter(t=>!t.closed&&!t.cancelled&&!t.dispatched&&!n(t.legacy)).length} awaiting dispatch.</p><div class="tiles">`+T.map(x=>`<button class="tile" onclick="${x[0]===0?"goBooking()":"show("+x[0]+")"}"><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join("")+"</div>"}
 const grp=(L,key,lab)=>{const G={};L.forEach(t=>{const k=key(t)||"—";(G[k]=G[k]||[]).push(t)});return `<h3>${lab}</h3><div class="wrap"><table><tr><th>${lab}</th><th>Trips</th><th>KM</th><th>Billed</th><th>Collected</th><th>Expenses</th></tr>`+Object.keys(G).sort().map(k=>{const a=G[k];return `<tr><td>${esc(k)}</td><td>${a.length}</td><td>${sum(a,t=>n(t.distance))}</td><td>${inr(sum(a,t=>calc(t).net))}</td><td>${inr(sum(a,t=>calc(t).rec))}</td><td>${inr(sum(a,exp))}</td></tr>`}).join("")+"</table></div>"};
 function renderDash(){if(!USER||hidden(USER,7)||!$("dash"))return;const f=$("df").value,e=$("dt").value,L=trips.filter(t=>!t.cancelled&&(!f||t.date>=f)&&(!e||t.date<=e)),C=L.filter(t=>t.closed);
  const K=[["Trips booked",L.length],["Closed",C.length],["Pending (all dates)",trips.filter(t=>!t.closed&&!t.cancelled).length],["Total KM",sum(L,t=>n(t.distance))],["Billed",inr(sum(C,t=>calc(t).net))],["Collected",inr(sum(L,t=>calc(t).rec))],["Due on closed trips",inr(sum(C,t=>calc(t).due))],["Expenses",inr(sum(L,exp)+vIn(f,e))],["Net profit",inr(sum(L,t=>calc(t).rec)-sum(L,exp)-vIn(f,e))]];
@@ -490,14 +859,15 @@ function dlg(text,mode){return new Promise(res=>{const o=document.createElement(
 window.alert=t=>{dlg(String(t),0)};const ask=t=>dlg(String(t),1),askText=t=>dlg(String(t),2);
 window.addEventListener("error",e=>{msg("Error: "+e.message)});
 function estTable(km,ch){if(!(km>0))return "<p>Enter the round-trip KM to see the estimate.</p>";const add=(ch||[]).filter(c=>n(c.amt)>0),A=add.reduce((q,c)=>q+n(c.amt),0),f=sv=>calc({service:sv,distance:km}).basic;
- const rows=[["ACLS","ACLS"],["BLS","BLS"],["Patient Transport (PTAS)","PTAS"],["MV","MV"]].concat(RATES.BCI&&RATES.BCI[0]>0?[["BCI","BCI"]]:[]).map(a=>{const b=f(a[1]);return `<tr><td>${a[0]}</td><td class="r">${inr(b)}</td><td class="r">${inr(A)}</td><td class="r"><b>${inr(b+A)}</b></td></tr>`}).join("");
+ const rows=[["ACLS","ACLS"],["BLS","BLS"],["Patient Transport (PTAS)","PTAS"],["MV","MV"],["Mahaprasthanam","Mahaprasthanam"]].map(a=>{const b=f(a[1]);return `<tr><td>${a[0]}</td><td class="r">${inr(b)}</td><td class="r">${inr(A)}</td><td class="r"><b>${inr(b+A)}</b></td></tr>`}).join("");
  return `<table><tr><th>Service</th><th class="r">Trip fare (${km} KM)</th><th class="r">Additional charges</th><th class="r">Total estimate</th></tr>${rows}</table>${add.length?`<p><b>Additional charges included:</b> ${add.map(c=>esc(c.cat)+" "+inr(n(c.amt))).join(" · ")}</p>`:""}${add.some(c=>c.cat==="Freezer")?"":`<p>Freezer box, if required: ${inr(frzAuto(km))} (added to the estimate when selected).</p>`}`}
 let EST_LAST="",NOTE_LAST="";
-function estBoxes(){const km=Math.floor(n(cur.distance));if(!(km>0&&String(cur.pickup||"").trim()&&String(cur.drop||"").trim()))return `<div class="box">Enter the <b>Pickup</b> and <b>Drop</b> locations and the round-trip KM to see the estimated trip details and prices.</div>`;
- const A=(cur.charges||[]).reduce((q,c)=>q+n(c.amt),0),pr=sv=>calc({service:sv,distance:km}).basic+A,box=(k,l,cls)=>{const unset=k==="BCI"&&!(RATES.BCI&&RATES.BCI[0]>0);return `<div class="pbox ${cls||""} ${cur.service===k?"sel":""}" data-svc="${k}"><small>${l}</small><span class="big">${unset?"Rate not set":inr(pr(k))}</span></div>`};
- return `<p class="trip"><b>${esc(cur.pickup)}</b> → <b>${esc(cur.drop)}</b><br>${km} KM round trip${A?" · includes "+inr(A)+" additional charges":""}</p>`+[["BLS","BLS"],["BCI","BCI"],["PTAS","Patient Transport"],["MV","Mortuary Van"],["Mahaprasthanam","Mahaprasthanam"]].map(x=>box(x[0],x[1])).join("")+box("ACLS","ACLS","sm")}
+function estBoxes(){const km=Math.floor(n(cur.distance));if(!(km>0))return `<div class="box">Enter the round-trip KM to calculate the live fare for <b>${esc(cur.vehicle||"selected vehicle")}</b>.</div>`;
+ const A=(cur.charges||[]).reduce((q,c)=>q+n(c.amt),0),pr=sv=>calc({service:sv,distance:km}).basic+A,LABELS={ACLS:"ACLS",BLS:"BLS",PTAS:"Patient Transport (PTAS)",MV:"Mortuary Van (MV)",Mahaprasthanam:"Mahaprasthanam"};
+ const allowed=allowedServicesForVehicle(cur.vehicle),locked=allowed.length===1;
+ return `<p class="trip"><b>${esc(cur.pickup||"—")}</b> → <b>${esc(cur.drop||"—")}</b><br>${esc(cur.vehicle||"")} · ${km} KM round trip${A?" · +"+inr(A)+" extra":""}</p>`+allowed.map(k=>`<div class="pbox ${cur.service===k?"sel":""}" ${locked?"":`data-svc="${k}"`}><small>${LABELS[k]||k}</small><span class="big">${inr(pr(k))}</span></div>`).join("")}
 document.addEventListener("input",e=>{if(e.target.classList.contains("chnote")){const c=cur.charges[+e.target.dataset.i];if(c)c.note=e.target.value}});
-document.addEventListener("click",e=>{const x=e.target.closest("[data-svc]");if(x){$("service").value=x.dataset.svc;upd()}});
+document.addEventListener("click",e=>{const x=e.target.closest("[data-svc]");if(x){$("service").value=x.dataset.svc;onKmChange()}});
 function estNotes(){return `<ul style="margin:6px 0;padding-left:18px"><li><b>100% of the estimate must be paid before the vehicle is dispatched. No payment, no vehicle.</b></li><li>If the actual KM is more than the estimate, the extra KM is payable. If it is less, the fixed estimated amount must still be paid.</li><li>Cleaning charges of ${inr(CLEAN.death)} apply on all death cases. For Medico Legal Cases (MLC), cleaning charges of ${inr(CLEAN.mlc)} apply in case of blood stains.</li><li>Disposable items are charged at MRP.</li></ul>`}
 function estHTML(t,r){const km=Math.floor(n(t.distance));return `${head()}<h2>ESTIMATE / అంచనా</h2><table><tr><td>Estimate for request no: <b>${esc(t.serial)}</b></td><td>Date: ${esc(t.date)}</td></tr><tr><td>Patient: ${esc(t.customer)}</td><td>Mobile: ${esc(t.phone)}</td></tr><tr><td>Hospital ID: ${esc(t.caseNo)}</td><td>Round-trip distance: <b>${km} KM</b></td></tr><tr><td colspan="2">Pickup: ${esc(t.pickup)} → Drop: ${esc(t.drop)}</td></tr></table>${estTable(km,t.charges)}
 <div class="fare">Selected service: <b>${esc(t.service)}</b> · Payable before dispatch (100%): <b>${inr(r.net)}</b> · Paid: ${inr(r.rec)} · Still to collect: <b>${inr(Math.max(0,r.net-r.rec))}</b><br><b>NO PAYMENT, NO VEHICLE / చెల్లింపు లేకపోతే వాహనం లేదు</b></div>
@@ -594,28 +964,29 @@ function lookup(){const b=$("profBox"),ph=$("phone").value;if(editing||!/^\d{10}
  const seen={},P=[],key=t=>String(t.customer).trim().toLowerCase();L.forEach(t=>{if(key(t)&&!seen[key(t)]){seen[key(t)]=1;P.push(t)}});b._P=P;b.style.display="";
  b.innerHTML=`<b>${P.length>1?"This number has "+P.length+" patient profiles":"Repeat customer"}. Select the patient:</b><br>`+P.map((t,i)=>`<button class="b s" data-prof="${i}">${esc(t.customer)} (${L.filter(x=>key(x)===key(t)).length} trips)</button>`).join("")+`<button class="b s r" data-prof="new">+ New name</button>`;
  if(P.length===1&&!$("customer").value.trim())pickProf(0)}
-function pickProf(i){const t=$("profBox")._P[i];if(!t)return;$("customer").value=t.customer;if(t.institution&&INST.includes(t.institution))$("institution").value=t.institution;["pickup","drop"].forEach(f=>{if(!$(f).value.trim())$(f).value=t[f]||""});upd()}
-document.addEventListener("input",e=>{const el=e.target;if(el.classList.contains("chamt")){const c=cur.charges[+el.dataset.i];c.amt=el.value;c.auto=false;upd()}if(el.id==="vq")renderAcc();if(el.id==="hq")homeSearch();if(el.id==="phone"){el.value=el.value.replace(/\D/g,"").slice(0,10);lookup()}});
+function pickProf(i){const t=$("profBox")._P[i];if(!t)return;$("customer").value=t.customer;if(t.institution&&INST.includes(t.institution))$("institution").value=t.institution;upd()}
+document.addEventListener("input",e=>{const el=e.target;if(el.classList.contains("chamt")){const c=cur.charges[+el.dataset.i];c.amt=el.value;c.auto=false;upd()}if(el.id==="vq"){clearTimeout(window._tVq);window._tVq=setTimeout(renderAcc,140);}if(el.id==="hq"){clearTimeout(window._tHq);window._tHq=setTimeout(homeSearch,140);}if(el.id==="phone"){el.value=el.value.replace(/\D/g,"").slice(0,10);lookup()}});
 document.addEventListener("change",e=>{const el=e.target;if(el.classList.contains("chcat")){const c=cur.charges[+el.dataset.i];c.cat=el.value;if(c.cat==="Freezer"){c.auto=true;c.amt=frzAuto(Math.floor(n(cur.distance)))}else{c.auto=false;c.amt=0}renderCharges();upd()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-prof]");if(b){if(b.dataset.prof==="new"){$("customer").value="";$("customer").focus()}else pickProf(+b.dataset.prof)}const c=e.target.closest("[data-chdel]");if(c){cur.charges.splice(+c.dataset.chdel,1);renderCharges();upd()}});
-const NAMES=["1 · Booking & Request","2 · Payment & GST Bill","Trip History","3 · Accounts & Expenses","Institution Summary","Tariff & Rules","Backup & Restore","Dashboard","Admin Settings","Home","Reports","Driver Batta","Water Wash V2","Office Tasks V2","Photo Verify V2"];
-const TAB_IDS=["t0","tc","t1","t2","t3","t4","t5","td","ts","th","tr","tb","t12","t13","t14"];
-function show(i){if(USER&&hidden(USER,i))return;if(i===1)showClose(false);if(TAB_HIST[TAB_HIST.length-1]!==i)TAB_HIST.push(i);document.querySelectorAll(".tab").forEach(e=>e.classList.remove("on"));if($(TAB_IDS[i]))$(TAB_IDS[i]).classList.add("on");document.querySelectorAll("#nav button").forEach(e=>e.classList.toggle("on",+e.dataset.t===i));if(i)renderAll()}
+const NAMES=["1 · Booking & Request","2 · Payment & GST Bill","Trip History","3 · Accounts & Expenses","Institution Summary","Tariff & Rules","Backup & Restore","Dashboard","Admin Settings","Home","Reports","Driver Batta","Water Wash V2","Office Tasks V2","Photo Verify V2","Cash Handover","Live GPS V2"];
+const TAB_IDS=["t0","tc","t1","t2","t3","t4","t5","td","ts","th","tr","tb","t12","t13","t14","t15","t16"];
+function show(i){if(USER&&hidden(USER,i))return;closeNavMenu();if(i===1)showClose(false);CUR_TAB=i;if(TAB_HIST[TAB_HIST.length-1]!==i)TAB_HIST.push(i);document.querySelectorAll(".tab").forEach(e=>e.classList.remove("on"));if($(TAB_IDS[i]))$(TAB_IDS[i]).classList.add("on");document.querySelectorAll("#nav button").forEach(e=>e.classList.toggle("on",+e.dataset.t===i));renderAll(i)}
 function opts(id,a){const v=$(id).value;$(id).innerHTML=a.map(x=>`<option>${esc(x)}</option>`).join("");if(a.includes(v))$(id).value=v}
-document.addEventListener("input",e=>{const d=e.target.dataset;if(d&&d.k){const row=cur[d.k+"Rows"][d.i];row[d.f]=e.target.value;if(d.f==="amt")clampPay(row,e.target);upd();return}if(FIELDS.includes(e.target.id)){if(e.target.id==="date"&&!editing)$("serial").value=nextSerial(e.target.value||today());upd()}if(e.target.id==="q")renderReg();if(e.target.id==="pq")renderPend()});
-document.addEventListener("change",e=>{const d=e.target.dataset;if(d&&d.k){cur[d.k+"Rows"][d.i][d.f]=e.target.value;upd()}else if(FIELDS.includes(e.target.id)){if(e.target.id==="date"&&!editing)$("serial").value=nextSerial(e.target.value||today());upd()}});
+document.addEventListener("input",e=>{const d=e.target.dataset;if(d&&d.k){const row=cur[d.k+"Rows"][d.i];row[d.f]=e.target.value;if(d.f==="amt")clampPay(row,e.target);upd();return}if(FIELDS.includes(e.target.id)){if(e.target.id==="date"&&!editing)$("serial").value=nextSerial(e.target.value||today());if(e.target.id==="distance")onKmChange();else upd()}if(e.target.id==="q"){clearTimeout(window._tQ);window._tQ=setTimeout(renderReg,140);}if(e.target.id==="pq"){clearTimeout(window._tPq);window._tPq=setTimeout(renderPend,140);}});
+document.addEventListener("change",e=>{const d=e.target.dataset;if(d&&d.k){cur[d.k+"Rows"][d.i][d.f]=e.target.value;upd()}else if(FIELDS.includes(e.target.id)){if(e.target.id==="date"&&!editing)$("serial").value=nextSerial(e.target.value||today());if(e.target.id==="distance")onKmChange();else upd()}});
 const rowClick=e=>{const b=e.target.closest("button");if(!b)return;const t=trips.find(x=>x.serial===b.dataset.s);if(!t)return;
  if(b.dataset.a==="edit")loadTrip(t.serial,0);else if(b.dataset.a==="close")loadTrip(t.serial,1);else if(b.dataset.a==="cancel")cancelTrip(t.serial)
  else if(b.dataset.a==="est")estFor(t.serial);else if(b.dataset.a==="disp")dispatchTrip(t.serial);else if(b.dataset.a==="req"){stage(t,"reqPrinted");openPrint(t,"req")}else openPrint(t,b.dataset.a)};$("reg").addEventListener("click",rowClick);$("pend").addEventListener("click",rowClick);$("hres").addEventListener("click",rowClick);
 $("jf").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("jbox").value=r.result;importJ()};r.readAsText(f)});
-const ORDER=[9,0,1,2,7,10,3,11,12,13,14,4,5,6,8];$("nav").innerHTML=ORDER.map(i=>`<button data-t="${i}" onclick="${i===0?"goBooking()":"show("+i+")"}">${NAMES[i]}</button>`).join("");
+const ORDER=[9,0,1,2,7,10,3,11,12,13,14,15,16,4,5,6,8];$("nav").innerHTML=ORDER.map(i=>`<button data-t="${i}" onclick="${i===0?"goBooking()":"show("+i+")"}">${NAMES[i]}</button>`).join("");
 try{expenses=JSON.parse(localStorage.getItem("svims_exp")||"[]");RS=+localStorage.getItem("svims_reset")||0}catch(e){}
-try{const v2=JSON.parse(localStorage.getItem("svims_v2")||"null");if(v2){washes=v2.washes||[];tasks=v2.tasks||[];verifications=v2.verifications||[]}}catch(e){}
+try{const v2=JSON.parse(localStorage.getItem("svims_v2")||"null");if(v2){washes=v2.washes||[];tasks=v2.tasks||[];verifications=v2.verifications||[];cashHandovers=v2.cashHandovers||[]}}catch(e){}
 try{const c=JSON.parse(localStorage.getItem("svims_cfg")||"null");if(c&&c.users&&c.users.length){USERS=c.users;SEEDED=c.seeded||[];if(c.logo)LOGO=c.logo;if(c.rates)RATES=c.rates;if(c.frz)FRZ=c.frz;if(c.mp)MP=c.mp;if(c.bat)BAT=c.bat;if(c.meal)MEAL=c.meal;if(c.resetAt)RESETAT=c.resetAt;if(c.clean)CLEAN=c.clean;if(c.vehicles&&c.vehicles.length)VEH=c.vehicles;if(c.institutions&&c.institutions.length)INST=c.institutions}}catch(e){}
-opts("institution",INST);opts("vehicle",VEH);opts("service",SERV);vehOpts();renderTariff();renderWashV2();renderTasksV2();renderVerifyV2();
+opts("institution",INST);opts("vehicle",VEH);opts("service",SERV);vehOpts();renderTariff();renderWashV2();renderTasksV2();renderVerifyV2();renderCashHandoverV2();
 $("rf").value=today().slice(0,8)+"01";$("rt").value=today();seedUsers();fixRates();battaOpts();renderBatta();try{const pp=localStorage.getItem("svims_paper");if(pp)$("paper").value=pp}catch(e){}$("paper").addEventListener("change",()=>{try{localStorage.setItem("svims_paper",$("paper").value)}catch(e){}});$("vDate").value=today();$("df").value=today().slice(0,8)+"01";$("dt").value=today();
 try{trips=JSON.parse(localStorage.getItem("svims_trips")||"[]")}catch(e){trips=[]}
 newTrip();show(0);pull();
 {SAVED=savedUser();const ru=USERS.find(x=>x.name===SAVED);if(ru)setUser(ru)}
+try{const ll=JSON.parse(localStorage.getItem("svims_live_locs")||"null");if(Array.isArray(ll))LIVE_LOCS=ll;}catch(e){}populateHrDropdowns();onVehicleRuleChange();try{const sl=localStorage.getItem("svims_lang");if(sl==="te"||sl==="en")LANG=sl;}catch(e){}applyLang();
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>

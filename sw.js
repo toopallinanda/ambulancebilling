@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svims-v2-shell-v3';
+const CACHE_NAME = 'svims-v2-shell-v8';
 const SHELL_ASSETS = ['./', './index.html', './manifest.webmanifest'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(SHELL_ASSETS).catch(() => {})));
