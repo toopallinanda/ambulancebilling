@@ -972,9 +972,17 @@ function getCustomUsers() {
   return USERS.filter(u => u && u.name && u.h && !defaultNames.has(String(u.name).toLowerCase()));
 }
 
+const KEEP_SESSION_KEY = "svims_keep_session";
+
 function purgePcStorage() {
   try {
-    if (window.localStorage) localStorage.clear();
+    if (window.localStorage) {
+      const keepSess = localStorage.getItem(KEEP_SESSION_KEY);
+      const keepLang = localStorage.getItem("svims_lang");
+      localStorage.clear();
+      if (keepSess) localStorage.setItem(KEEP_SESSION_KEY, keepSess);
+      if (keepLang) localStorage.setItem("svims_lang", keepLang);
+    }
   } catch (e) {}
   try {
     if (window.sessionStorage) {
@@ -1250,40 +1258,34 @@ async function doLogin() {
   }
 }
 
-const SESSION_TTL_MS = 3 * 60 * 60 * 1000; // 3 hours inactivity timeout
+const SESSION_TTL_MS = 3 * 60 * 60 * 1000;
 let LAST_ACTIVE_MS = 0;
+let PERSISTENT_USER = null;
 
 function persistLoginSession(u) {
   LAST_ACTIVE_MS = Date.now();
+  if (u && u.name) {
+    PERSISTENT_USER = { name: u.name, role: detectRole(u), h: u.h || "" };
+    try { localStorage.setItem(KEEP_SESSION_KEY, JSON.stringify(PERSISTENT_USER)); } catch (e) {}
+  }
   try {
-    if (window.localStorage) localStorage.clear();
-  } catch (e) {}
-  try {
-    if (window.sessionStorage && u && u.name) {
-      sessionStorage.setItem("svims_v8_session", JSON.stringify({
-        user: { name: u.name, role: detectRole(u), h: u.h || "" },
-        lastActive: LAST_ACTIVE_MS,
-        expiresAt: LAST_ACTIVE_MS + SESSION_TTL_MS
-      }));
-    }
+    if (window.sessionStorage) sessionStorage.removeItem("svims_v8_session");
   } catch (e) {}
 }
 
 function readPersistedSession() {
-  try {
-    if (window.localStorage) localStorage.clear();
-  } catch (e) {}
-  try {
-    if (window.sessionStorage) {
-      const raw = sessionStorage.getItem("svims_v8_session");
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.user && parsed.user.name && Date.now() < (parsed.expiresAt || 0)) {
-        return parsed;
+  if (!PERSISTENT_USER) {
+    try {
+      const raw = localStorage.getItem(KEEP_SESSION_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && obj.name) PERSISTENT_USER = obj;
       }
-      sessionStorage.removeItem("svims_v8_session");
-    }
-  } catch (e) {}
+    } catch (e) {}
+  }
+  if (PERSISTENT_USER && PERSISTENT_USER.name) {
+    return { user: PERSISTENT_USER, lastActive: LAST_ACTIVE_MS || Date.now() };
+  }
   return null;
 }
 
@@ -1305,34 +1307,27 @@ function setUser(u) {
 
 function logout() {
   USER = null;
+  PERSISTENT_USER = null;
   LAST_ACTIVE_MS = 0;
   try { if (window.sessionStorage) sessionStorage.removeItem("svims_v8_session"); } catch (e) {}
+  try { localStorage.removeItem(KEEP_SESSION_KEY); } catch (e) {}
   purgePcStorage();
   $("loginOverlay").style.display = "flex";
 }
 
 function checkSessionExpiry() {
-  if (!USER) return;
-  if (LAST_ACTIVE_MS > 0 && (Date.now() - LAST_ACTIVE_MS) >= SESSION_TTL_MS) {
-    logout();
-  }
+  return;
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (!USER) return;
-  if (document.visibilityState === "visible") {
-    checkSessionExpiry();
-  }
-  if (USER) persistLoginSession(USER);
+  if (USER) LAST_ACTIVE_MS = Date.now();
 });
 
 ["click", "keydown", "touchstart"].forEach(evt => {
   document.addEventListener(evt, () => {
-    if (USER) persistLoginSession(USER);
+    if (USER) LAST_ACTIVE_MS = Date.now();
   }, { passive: true });
 });
-
-setInterval(checkSessionExpiry, 5 * 60 * 1000);
 
 function showTab(tabId) {
   if (TAB_STACK[TAB_STACK.length - 1] !== tabId) TAB_STACK.push(tabId);
@@ -3607,7 +3602,7 @@ async function forceHardReloadAndSync() {
 function restoreSessionIfValid() {
   if (USER) return;
   const savedSess = readPersistedSession();
-  if (savedSess && savedSess.user && savedSess.user.name && Date.now() < (savedSess.expiresAt || 0)) {
+  if (savedSess && savedSess.user && savedSess.user.name) {
     setUser(savedSess.user);
   }
 }
