@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f3b57">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V7</title>
+<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8 (Online Only)</title>
 <style>
 :root{
   --ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#ffffff;
@@ -95,7 +95,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="loginOverlay">
   <div class="lbox">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
-      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V7)</small></h2>
+      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V8 · Internet Required)</small></h2>
       <button type="button" class="b s" id="loginLangBtn" onclick="toggleLang()">తెలుగు</button>
     </div>
     <form id="lf" method="post" action="javascript:void(0);" onsubmit="event.preventDefault();doLogin();return false;" autocomplete="off">
@@ -112,7 +112,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
 <aside id="drawer">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <b>SVIMS Menu V7</b>
+    <b>SVIMS Menu V8</b>
     <button class="b s r" type="button" onclick="toggleDrawer(false)">✕</button>
   </div>
   <div id="drawerList"></div>
@@ -127,7 +127,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       <button type="button" class="hbtn" onclick="goBack()" data-en="← Back" data-te="← వెనక్కి">← Back</button>
       <button type="button" class="hbtn" onclick="goHome()" data-en="Home" data-te="హోమ్">Home</button>
       <button type="button" class="hbtn" onclick="toggleDrawer(true)">☰ Menu</button>
-      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V7</h1>
+      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V8</h1>
     </div>
     <div class="hright">
       <select id="paper" style="width:auto;padding:4px 8px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)">
@@ -135,7 +135,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
         <option value="thermal" style="color:#1f3b57">3" Thermal</option>
       </select>
       <button type="button" class="hbtn lang" id="topLangBtn" onclick="toggleLang()">తెలుగు</button>
-      <span id="syncStatus" class="sync-pill">Syncing...</span>
+      <span id="syncStatus" class="sync-pill" onclick="openSyncDiagnosticModal()" title="Click to view sync status, queue/errors, and retry" style="cursor:pointer">Syncing...</span>
       <span id="who" style="font-size:12px;font-weight:700"></span>
     </div>
   </header>
@@ -603,7 +603,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="printSheet"></div>
 <script>
 /* AUTOMATIC V4 SERVICE WORKER CACHE CLEANUP FOR ANDROID / PWA */
-(function clearStaleCachesForV7() {
+(function clearStaleCachesForV8() {
   try {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
@@ -868,11 +868,54 @@ function refreshAllDriverDropdowns() {
   onBattaDriverSelect();
 }
 
-function setSyncBadge(state, text) {
+let lastSyncInfo = {
+  state: "warn",
+  label: "Syncing...",
+  lastError: "",
+  lastAction: "Initial load",
+  lastUpdated: "",
+  online: Boolean(navigator.onLine),
+  queueCount: 0
+};
+
+function recordSyncDiagnostic(patch) {
+  lastSyncInfo = Object.assign({}, lastSyncInfo, patch, {
+    online: Boolean(navigator.onLine),
+    queueCount: Array.isArray(offlineQueue) ? offlineQueue.length : 0,
+    lastUpdated: istNow()
+  });
+}
+
+function setSyncBadge(state, text, errorDetail) {
   const el = $("syncStatus");
-  if (!el) return;
-  el.className = "sync-pill " + state;
-  el.textContent = text;
+  if (el) {
+    el.className = "sync-pill " + state;
+    el.textContent = text;
+  }
+  recordSyncDiagnostic({
+    state,
+    label: text,
+    lastError: errorDetail !== undefined ? String(errorDetail || "") : (state === "ok" ? "" : lastSyncInfo.lastError)
+  });
+}
+
+function openSyncDiagnosticModal() {
+  recordSyncDiagnostic({});
+  const qCount = Array.isArray(offlineQueue) ? offlineQueue.length : 0;
+  const errMsg = lastSyncInfo.lastError || (lastSyncInfo.state === "bad" ? lastSyncInfo.label : "None");
+  const summary =
+    "V8 ONLINE-ONLY SYNC STATUS\n" +
+    "-------------------------\n" +
+    "Status: " + lastSyncInfo.label + " (" + lastSyncInfo.state.toUpperCase() + ")\n" +
+    "Internet (navigator.onLine): " + (lastSyncInfo.online ? "Online" : "Offline") + "\n" +
+    "Local Offline Queue: " + qCount + " (Disabled in V8 — no PC storage)\n" +
+    "Last Activity: " + (lastSyncInfo.lastAction || "—") + "\n" +
+    "Last Checked: " + (lastSyncInfo.lastUpdated || istNow()) + "\n" +
+    "Last Error / Detail: " + errMsg + "\n\n" +
+    "Tap OK to run 'Sync Cloud Now' now, or Cancel to close.";
+  if (confirm(summary)) {
+    pull(true);
+  }
 }
 
 function getCustomUsers() {
@@ -880,36 +923,68 @@ function getCustomUsers() {
   return USERS.filter(u => u && u.name && u.h && !defaultNames.has(String(u.name).toLowerCase()));
 }
 
-function saveLocalAll() {
+function purgePcStorage() {
   try {
-    localStorage.setItem("svims_v7_all", JSON.stringify({
-      trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, locations, mechanicHolds, offlineQueue,
-      customUsers: getCustomUsers()
-    }));
+    if (window.localStorage) localStorage.clear();
   } catch (e) {}
+  try {
+    if (window.sessionStorage) sessionStorage.clear();
+  } catch (e) {}
+  try {
+    if (typeof window.name === "string" && window.name.startsWith("SVIMS_")) window.name = "";
+  } catch (e) {}
+}
+
+function hasActiveInternet() {
+  return Boolean(navigator.onLine);
+}
+
+function requireOnlineOrAlert(actionLabel) {
+  if (!hasActiveInternet()) {
+    setSyncBadge("bad", "Internet Required");
+    alert("Active internet connection required" + (actionLabel ? " to " + actionLabel : "") + ". No data is stored on this PC.");
+    return false;
+  }
+  return true;
+}
+
+function saveLocalAll() {
+  // Online-only mode: do not store application or session data on PC storage
+  purgePcStorage();
 }
 
 function loadLocalAll() {
-  try {
-    const raw = JSON.parse(localStorage.getItem("svims_v7_all") || localStorage.getItem("svims_v6_all") || localStorage.getItem("svims_v5_all") || localStorage.getItem("svims_v3_all") || "null");
-    if (raw) {
-      trips = raw.trips || []; expenses = raw.expenses || []; shifts = raw.shifts || [];
-      washes = raw.washes || []; o2Logs = raw.o2Logs || []; swaps = raw.swaps || [];
-      tasks = raw.tasks || []; verifications = raw.verifications || [];
-      cashHandovers = raw.cashHandovers || []; hrRecords = raw.hrRecords || []; vehDocs = raw.vehDocs || [];
-      locations = raw.locations || []; mechanicHolds = raw.mechanicHolds || {}; offlineQueue = raw.offlineQueue || [];
-      if (Array.isArray(raw.customUsers) && raw.customUsers.length) {
-        USERS = mergeUsersWithDefaults(raw.customUsers);
-      }
-    }
-  } catch (e) {}
+  // Online-only mode: do not load or keep data from PC storage
+  purgePcStorage();
+  trips = []; expenses = []; shifts = []; washes = []; o2Logs = []; swaps = [];
+  tasks = []; verifications = []; cashHandovers = []; hrRecords = []; vehDocs = [];
+  locations = []; mechanicHolds = {}; offlineQueue = [];
+}
+
+function describePayloadAction(payload) {
+  if (!payload || typeof payload !== "object") return "Cloud write";
+  if (payload.__config) return "Config / Users sync";
+  if (payload.__hr) return "HR Enrollment (" + (payload.__hr.name || "record") + ")";
+  if (payload.__expense) return "Expense Voucher (" + (payload.__expense.voucher || "") + ")";
+  if (payload.__cashHandover) return "Cash Handover (" + (payload.__cashHandover.serial || "") + ")";
+  if (payload.__shift) return "Shift Log (" + (payload.__shift.vehicle || "") + ")";
+  if (payload.__wash) return "Water Wash (" + (payload.__wash.vehicle || "") + ")";
+  if (payload.__o2Log) return "O2 Log (" + (payload.__o2Log.vehicle || "") + ")";
+  if (payload.__swap) return "Vehicle Swap (" + (payload.__swap.serial || "") + ")";
+  if (payload.__task) return "Task (" + (payload.__task.category || "") + ")";
+  if (payload.__photoUpload) return "Photo Upload (" + (payload.__photoUpload.category || "") + ")";
+  if (payload.__audit) return "Audit (" + (payload.__audit.action || "") + ")";
+  if (payload.serial) return "Trip (" + payload.serial + ")";
+  return "Cloud write";
 }
 
 function enqueuePost(payload) {
-  if (!navigator.onLine) {
-    offlineQueue.push({ ts: Date.now(), payload });
-    saveLocalAll();
-    setSyncBadge("warn", "Queued Offline (" + offlineQueue.length + ")");
+  purgePcStorage();
+  const actName = describePayloadAction(payload);
+  recordSyncDiagnostic({ lastAction: actName });
+  if (!hasActiveInternet()) {
+    setSyncBadge("bad", "Internet Required", "Device reports offline (navigator.onLine = false) during: " + actName);
+    alert("No internet connection. Action was not saved locally on this PC.");
     return;
   }
   setSyncBadge("warn", "Syncing...");
@@ -918,32 +993,16 @@ function enqueuePost(payload) {
     mode: "no-cors",
     body: new URLSearchParams({ postData: JSON.stringify(payload) })
   }).then(() => {
-    setSyncBadge("ok", offlineQueue.length ? "Queued (" + offlineQueue.length + ")" : "Synced");
-  }).catch(() => {
-    offlineQueue.push({ ts: Date.now(), payload });
-    saveLocalAll();
-    setSyncBadge("warn", "Queued Offline (" + offlineQueue.length + ")");
+    setSyncBadge("ok", "Synced", "");
+  }).catch(err => {
+    const msg = (err && err.message) ? err.message : "Network/fetch failure posting " + actName;
+    setSyncBadge("bad", "Sync Error", msg);
   });
 }
 
 async function flushOfflineQueue() {
-  if (!navigator.onLine || !offlineQueue.length) return;
-  const pending = offlineQueue.slice();
+  purgePcStorage();
   offlineQueue = [];
-  saveLocalAll();
-  for (const item of pending) {
-    try {
-      await fetch(WEB_APP_URL, {
-        method: "POST",
-        mode: "no-cors",
-        body: new URLSearchParams({ postData: JSON.stringify(item.payload) })
-      });
-    } catch (e) {
-      offlineQueue.push(item);
-    }
-  }
-  saveLocalAll();
-  setSyncBadge(offlineQueue.length ? "warn" : "ok", offlineQueue.length ? "Queued (" + offlineQueue.length + ")" : "Synced");
 }
 
 window.addEventListener("online", () => { flushOfflineQueue(); pull(false); });
@@ -1040,6 +1099,11 @@ function detectRole(u) {
 }
 
 async function doLogin() {
+  purgePcStorage();
+  if (!hasActiveInternet()) {
+    $("le").textContent = "Active internet connection required to sign in.";
+    return;
+  }
   if (window.location.search) {
     try { history.replaceState({}, document.title, location.pathname + location.hash); } catch (e) {}
   }
@@ -1083,29 +1147,13 @@ async function doLogin() {
 const SESSION_TTL_MS = 3 * 60 * 60 * 1000; // Minimum 3 hours login persistence
 
 function persistLoginSession(u) {
-  if (!u || !u.name) return;
-  const payload = JSON.stringify({
-    user: u,
-    expiresAt: Date.now() + SESSION_TTL_MS
-  });
-  try { localStorage.setItem("svims_v7_session", payload); } catch (e) {}
-  try { window.name = "SVIMS_V7_SESSION::" + payload; } catch (e) {}
+  // Do not store login session on PC storage
+  purgePcStorage();
 }
 
 function readPersistedSession() {
-  try {
-    const raw = (localStorage.getItem("svims_v7_session") || localStorage.getItem("svims_v6_session") || localStorage.getItem("svims_v5_session"));
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.user && parsed.user.name) return parsed;
-    }
-  } catch (e) {}
-  try {
-    if (window.name && window.name.startsWith("SVIMS_V7_SESSION::")) {
-      const parsed = JSON.parse(window.name.slice("SVIMS_V7_SESSION::".length));
-      if (parsed && parsed.user && parsed.user.name) return parsed;
-    }
-  } catch (e) {}
+  // Online-only mode: always require fresh sign-in over active internet
+  purgePcStorage();
   return null;
 }
 
@@ -1560,6 +1608,7 @@ function editTripAsAdmin(serial) {
 }
 
 function saveBookingAndDoc(mode) {
+  if (!requireOnlineOrAlert("saveBookingAndDoc")) return;
   if (USER && USER.role === "partner") return alert("Partner role is view-only.");
   const isEdit = Boolean(bkState.editingSerial);
   if (isEdit && !isAdminOrSuper()) return alert("Only Admin and Super Admin can edit existing trips.");
@@ -2396,6 +2445,7 @@ function renderBattaCalc() {
 }
 
 function addBattaToExpense() {
+  if (!requireOnlineOrAlert("addBattaToExpense")) return;
   const drv = $("btName").value.trim();
   if (!drv) return alert("Select an enrolled driver first.");
   const b = getBattaBreakdown();
@@ -2471,6 +2521,7 @@ function toggleFuelFields() {
 }
 
 async function addVoucher() {
+  if (!requireOnlineOrAlert("addVoucher")) return;
   const isFuel = $("vCat").value.includes("Fuel");
   const amt = n($("vAmt").value);
   if (amt <= 0) return alert("Enter amount above 0.");
@@ -2583,6 +2634,7 @@ function mapHrRoleToAccountRole(hrRole) {
 }
 
 async function saveHrRecord() {
+  if (!requireOnlineOrAlert("saveHrRecord")) return;
   const name = $("hrName").value.trim();
   if (!name) return alert("Enter staff or driver name.");
   const role = $("hrRole").value;
@@ -2712,8 +2764,125 @@ function renderLocationsTab() {
 }
 
 /* ADMIN SETTINGS */
+function getAccountFreezeStatus(u) {
+  if (u && u.frozen) {
+    return {
+      frozen: true,
+      code: u.freezeCode || "ON_LEAVE",
+      label: u.freezeCode === "LEFT_ORG" ? "Left Organisation" : "Frozen",
+      reason: u.freezeReason || ""
+    };
+  }
+  return getDriverFreezeStatus(u ? u.name : "");
+}
+
+function setAccountFreezeState(username, statusCode, reasonText) {
+  if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can freeze or unfreeze accounts.");
+  if (!requireOnlineOrAlert("update account freeze status")) return;
+  const target = String(username || "").trim().toLowerCase();
+  if (!target) return;
+  if (USER && String(USER.name || "").trim().toLowerCase() === target && statusCode && statusCode !== "ACTIVE") {
+    return alert("You cannot freeze your own currently signed-in account.");
+  }
+  const isActive = !statusCode || statusCode === "ACTIVE";
+  const cleanCode = isActive ? "ACTIVE" : (statusCode === "LEFT_ORG" ? "LEFT_ORG" : "ON_LEAVE");
+  const cleanReason = isActive ? "" : String(reasonText || "").trim();
+
+  USERS.forEach(u => {
+    if (String(u.name || "").trim().toLowerCase() === target) {
+      u.frozen = !isActive;
+      u.freezeCode = cleanCode;
+      u.freezeReason = cleanReason;
+    }
+  });
+
+  hrRecords.forEach(h => {
+    const hName = String(h.name || "").trim().toLowerCase();
+    const hUname = String(h.defaultLoginUser || buildDefaultStaffUsername(h.name || "")).trim().toLowerCase();
+    if (hName === target || hUname === target) {
+      h.status = cleanCode;
+      h.freezeReason = cleanReason;
+      h.statusUpdatedAt = istNow();
+      h.statusUpdatedBy = USER ? USER.name : "";
+      enqueuePost({ __hr: h });
+    }
+  });
+
+  enqueuePost({
+    __audit: {
+      by: USER ? USER.name : "",
+      action: isActive ? "UNFREEZE_USER" : "FREEZE_USER",
+      ref: target,
+      detail: cleanCode + (cleanReason ? " - " + cleanReason : "")
+    }
+  });
+  syncConfigToCloud();
+  refreshAllDriverDropdowns();
+  renderHrTab();
+  renderSettingsTab();
+}
+
+function promptFreezeAccount(username) {
+  if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can freeze or unfreeze accounts.");
+  const u = USERS.find(x => String(x.name || "").trim().toLowerCase() === String(username || "").trim().toLowerCase());
+  const st = getAccountFreezeStatus(u || { name: username });
+  if (st.frozen) {
+    if (!confirm("Unfreeze account '" + username + "' and allow login again?")) return;
+    setAccountFreezeState(username, "ACTIVE", "");
+    return;
+  }
+  const choice = prompt(
+    "Freeze account '" + username + "':\n" +
+    "1 = Frozen / On Leave (Temporary freeze)\n" +
+    "2 = Left Organisation (Freeze)\n" +
+    "0 = Keep Active",
+    "1"
+  );
+  if (choice === null) return;
+  const c = String(choice).trim();
+  if (c === "0") return;
+  const code = (c === "2" || c.toLowerCase().includes("left")) ? "LEFT_ORG" : "ON_LEAVE";
+  const reason = prompt(
+    "Reason for freezing '" + username + "' (optional):",
+    code === "LEFT_ORG" ? "Left organisation" : "Account frozen"
+  );
+  if (reason === null) return;
+  setAccountFreezeState(username, code, reason);
+}
+
+function deleteUserAccount(idx) {
+  if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can delete user accounts.");
+  if (!requireOnlineOrAlert("delete user account")) return;
+  const u = USERS[idx];
+  if (!u) return;
+  const target = String(u.name || "").trim().toLowerCase();
+  if (USER && String(USER.name || "").trim().toLowerCase() === target) {
+    return alert("You cannot delete your own currently signed-in account.");
+  }
+  const isDefault = DEFAULT_USERS.some(du => String(du.name || "").trim().toLowerCase() === target);
+  if (isDefault && !(USER && USER.role === "superadmin")) {
+    return alert("Only Super Admin can delete built-in default accounts.");
+  }
+  if (!confirm("Permanently delete user account '" + u.name + "'? They will no longer be able to sign in.")) return;
+
+  USERS.splice(idx, 1);
+  enqueuePost({
+    __audit: {
+      by: USER ? USER.name : "",
+      action: "DELETE_USER",
+      ref: target,
+      detail: "Deleted role=" + (u.role || "")
+    }
+  });
+  syncConfigToCloud();
+  refreshAllDriverDropdowns();
+  renderSettingsTab();
+  alert("Deleted account '" + target + "' and synced to Google Sheets Config.");
+}
+
 async function addNewUserAccount() {
   if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can add users.");
+  if (!requireOnlineOrAlert("add user account")) return;
   const nm = String($("newUserName").value || "").trim().toLowerCase();
   const role = $("newUserRole").value;
   const pw = String($("newUserPass").value || "");
@@ -2725,7 +2894,7 @@ async function addNewUserAccount() {
   }
 
   const hash = await sha256Hex(nm + ":" + pw);
-  USERS.push({ name: nm, role, h: hash });
+  USERS.push({ name: nm, role, h: hash, frozen: false, freezeCode: "ACTIVE", freezeReason: "" });
   $("newUserName").value = "";
   $("newUserPass").value = "";
   syncConfigToCloud();
@@ -2736,6 +2905,7 @@ async function addNewUserAccount() {
 
 async function updateUserAccount(idx) {
   if (!isAdminOrSuper()) return;
+  if (!requireOnlineOrAlert("update user account")) return;
   const u = USERS[idx];
   const pw = $("admPw_" + idx).value;
   const newRole = $("admRole_" + idx) ? $("admRole_" + idx).value : u.role;
@@ -2773,7 +2943,7 @@ function syncConfigToCloud() {
 function renderSettingsTab() {
   const isSA = USER && USER.role === "superadmin";
   const allRoles = ["driver", "mechanic", "supervisor", "accountant", "gm", "partner", "admin", "superadmin"];
-  const activeLoginDrivers = USERS.filter(u => detectRole(u) === "driver" && !getDriverFreezeStatus(u.name).frozen);
+  const activeLoginDrivers = USERS.filter(u => detectRole(u) === "driver" && !getAccountFreezeStatus(u).frozen);
   const activeDriversBanner = `<div class="box ok" style="margin-bottom:10px"><b>Active Drivers (Login Enabled):</b> ` +
     (activeLoginDrivers.length
       ? activeLoginDrivers.map(d => `<span class="badge ok" style="margin:2px">${esc(d.name)}</span>`).join(" ")
@@ -2783,17 +2953,20 @@ function renderSettingsTab() {
   $("usersAdminTable").innerHTML = activeDriversBanner +
     `<table><tr><th>Username</th><th>Role</th><th>Status</th><th>New Password (optional)</th><th>Action</th></tr>` +
     USERS.map((u, i) => {
-      const fz = getDriverFreezeStatus(u.name);
-      const badgeCls = fz.code === "LEFT_ORG" ? "bad" : (fz.code === "ON_LEAVE" ? "warn" : "ok");
-      const canFreeze = detectRole(u) === "driver" || fz.frozen;
+      const fz = getAccountFreezeStatus(u);
+      const badgeCls = fz.code === "LEFT_ORG" ? "bad" : (fz.frozen ? "warn" : "ok");
+      const isSelf = USER && String(USER.name || "").trim().toLowerCase() === String(u.name || "").trim().toLowerCase();
+      const isDefault = DEFAULT_USERS.some(du => String(du.name || "").trim().toLowerCase() === String(u.name || "").trim().toLowerCase());
+      const canDelete = !isSelf && (!isDefault || isSA);
       return `<tr>
-        <td><b>${esc(u.name)}</b></td>
+        <td><b>${esc(u.name)}</b>${fz.reason ? `<br><small>${esc(fz.reason)}</small>` : ""}</td>
         <td>${isSA ? `<select id="admRole_${i}">${allRoles.map(r => `<option value="${r}" ${u.role===r?"selected":""}>${r}</option>`).join("")}</select>` : esc(u.role)}</td>
         <td><span class="badge ${badgeCls}">${esc(fz.label)}</span></td>
         <td><input type="password" id="admPw_${i}" placeholder="Min 6 chars"></td>
         <td>
           <button class="b s" onclick="updateUserAccount(${i})">Save User</button>
-          ${canFreeze ? `<button class="b s ${fz.frozen ? "gbtn" : "wbtn"}" onclick="promptFreezeDriver('${esc(u.name)}')">${fz.frozen ? "Unfreeze" : "Freeze"}</button>` : ""}
+          ${!isSelf ? `<button class="b s ${fz.frozen ? "gbtn" : "wbtn"}" onclick="promptFreezeAccount('${esc(u.name)}')">${fz.frozen ? "Unfreeze" : "Freeze"}</button>` : ""}
+          ${canDelete ? `<button class="b s r" onclick="deleteUserAccount(${i})">Delete</button>` : ""}
         </td>
       </tr>`;
     }).join("") + `</table>`;
@@ -2850,7 +3023,10 @@ function mergeUsersWithDefaults(cloudUsers) {
     map.set(k, {
       name: k,
       role: cu.role || prev.role || "driver",
-      h: (cu.h && String(cu.h).length === 64) ? cu.h : (prev.h || "")
+      h: (cu.h && String(cu.h).length === 64) ? cu.h : (prev.h || ""),
+      frozen: Boolean(cu.frozen),
+      freezeCode: cu.freezeCode || (cu.frozen ? "ON_LEAVE" : "ACTIVE"),
+      freezeReason: cu.freezeReason || ""
     });
   });
   return [...map.values()].filter(u => u.h);
@@ -2880,9 +3056,19 @@ async function ensureHrDefaultAccountsInUsers() {
 
 /* CLOUD PULL & MASTER RENDER */
 function pull(manual) {
+  purgePcStorage();
+  recordSyncDiagnostic({ lastAction: manual ? "Manual Cloud Sync" : "Auto Cloud Sync" });
+  if (!hasActiveInternet()) {
+    setSyncBadge("bad", "Internet Required", "Device is offline; active internet required for V8 sync.");
+    if (manual) alert("Active internet connection required to sync. No data is stored on this PC.");
+    return;
+  }
   setSyncBadge("warn", "Syncing...");
   fetch(WEB_APP_URL + "?t=" + Date.now(), { cache: "no-store" })
-    .then(r => r.json())
+    .then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status + " from Apps Script");
+      return r.json();
+    })
     .then(d => {
       if (d && d.result === "success") {
         if (d.config) {
@@ -2926,12 +3112,13 @@ function pull(manual) {
           renderAll();
         });
       } else {
-        setSyncBadge("bad", "Sync Error");
+        setSyncBadge("bad", "Sync Error", (d && d.error) ? String(d.error) : "Server returned non-success response");
       }
     })
-    .catch(() => {
-      setSyncBadge("bad", "Offline");
-      if (manual) alert("Could not reach server. Working from offline cache.");
+    .catch(err => {
+      const msg = (err && err.message) ? err.message : "Failed to reach Apps Script endpoint";
+      setSyncBadge("bad", "Sync Error", msg);
+      if (manual) alert("Could not reach server (" + msg + "). Active internet connection is required; no local cache is used.");
     });
 }
 
@@ -2969,7 +3156,7 @@ function restoreSessionIfValid() {
   }
 }
 
-async function bootV7App() {
+async function bootV8App() {
   loadLocalAll();
   await ensureHrDefaultAccountsInUsers();
   initBookingLookups();
@@ -2984,9 +3171,9 @@ async function bootV7App() {
 }
 
 if (document.readyState === "loading") {
-  window.addEventListener("DOMContentLoaded", bootV7App, { once: true });
+  window.addEventListener("DOMContentLoaded", bootV8App, { once: true });
 } else {
-  bootV7App();
+  bootV8App();
 }
 </script>
 </body>
