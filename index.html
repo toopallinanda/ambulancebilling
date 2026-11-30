@@ -707,20 +707,130 @@ function getAvailableVehiclesForBooking() {
 }
 
 /* ENROLLED DRIVER DROPDOWN & AUTO SALARIED/ACTING RESOLUTION */
+/* DRIVER FREEZE / LEAVE / LEFT ORGANISATION CONTROLS */
+function getHrRecordForDriver(driverName) {
+  const target = String(driverName || "").trim().toLowerCase();
+  if (!target) return null;
+  return hrRecords.find(h => {
+    const hName = String(h.name || "").trim().toLowerCase();
+    const hUname = String(h.defaultLoginUser || buildDefaultStaffUsername(h.name || "")).trim().toLowerCase();
+    return hName === target || hUname === target;
+  }) || null;
+}
+
+function getDriverFreezeStatus(driverName) {
+  const hr = getHrRecordForDriver(driverName);
+  if (hr && (hr.status === "ON_LEAVE" || hr.status === "LEFT_ORG")) {
+    return {
+      frozen: true,
+      code: hr.status,
+      label: hr.status === "LEFT_ORG" ? "Left Organisation" : "On Leave",
+      reason: hr.freezeReason || ""
+    };
+  }
+  const uMatch = USERS.find(u => String(u.name || "").trim().toLowerCase() === String(driverName || "").trim().toLowerCase());
+  if (uMatch && uMatch.frozen) {
+    return {
+      frozen: true,
+      code: uMatch.freezeCode || "ON_LEAVE",
+      label: uMatch.freezeCode === "LEFT_ORG" ? "Left Organisation" : "On Leave",
+      reason: uMatch.freezeReason || ""
+    };
+  }
+  return { frozen: false, code: "ACTIVE", label: "Active", reason: "" };
+}
+
+function setDriverFreezeState(driverName, statusCode, reasonText) {
+  if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can freeze or unfreeze drivers.");
+  const target = String(driverName || "").trim();
+  if (!target) return;
+  const isActive = !statusCode || statusCode === "ACTIVE";
+  const cleanCode = isActive ? "ACTIVE" : (statusCode === "LEFT_ORG" ? "LEFT_ORG" : "ON_LEAVE");
+  const cleanReason = isActive ? "" : String(reasonText || "").trim();
+
+  let hr = getHrRecordForDriver(target);
+  const uname = String((hr && hr.defaultLoginUser) || buildDefaultStaffUsername(target)).trim().toLowerCase();
+  if (!hr) {
+    hr = {
+      id: "HR_" + Date.now(),
+      name: target,
+      role: "Driver",
+      driverType: "Salaried",
+      phone: "",
+      aadhaar: "",
+      dlNo: "",
+      dlExp: "",
+      vacDate: "",
+      defaultLoginUser: uname,
+      defaultPass: "1234"
+    };
+    hrRecords.unshift(hr);
+  }
+  hr.status = cleanCode;
+  hr.freezeReason = cleanReason;
+  hr.statusUpdatedAt = istNow();
+  hr.statusUpdatedBy = USER ? USER.name : "";
+
+  USERS.forEach(u => {
+    const uName = String(u.name || "").trim().toLowerCase();
+    const hName = String(hr.name || "").trim().toLowerCase();
+    if (uName === target.toLowerCase() || uName === uname || uName === hName) {
+      u.frozen = !isActive;
+      u.freezeCode = cleanCode;
+      u.freezeReason = cleanReason;
+    }
+  });
+
+  saveLocalAll();
+  enqueuePost({ __hr: hr });
+  syncConfigToCloud();
+  refreshAllDriverDropdowns();
+  renderHrTab();
+  renderSettingsTab();
+}
+
+function promptFreezeDriver(driverName) {
+  if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can freeze drivers.");
+  const choice = prompt(
+    "Set status for driver '" + driverName + "':\n" +
+    "1 = On Leave (Temporary freeze)\n" +
+    "2 = Left Organisation (Permanent freeze)\n" +
+    "0 = Active (Unfreeze)",
+    "1"
+  );
+  if (choice === null) return;
+  const c = String(choice).trim();
+  if (c === "0" || c.toLowerCase() === "active") {
+    setDriverFreezeState(driverName, "ACTIVE", "");
+    return;
+  }
+  const code = (c === "2" || c.toLowerCase().includes("left")) ? "LEFT_ORG" : "ON_LEAVE";
+  const reason = prompt(
+    "Reason for " + (code === "LEFT_ORG" ? "Left Organisation" : "On Leave") + " (optional):",
+    code === "LEFT_ORG" ? "Left organisation" : "On leave"
+  );
+  if (reason === null) return;
+  setDriverFreezeState(driverName, code, reason);
+}
+
 function getEnrolledDrivers() {
   const map = new Map();
   hrRecords.forEach(h => {
     if (String(h.role || "").toLowerCase() === "driver" && h.name) {
-      map.set(h.name.trim().toLowerCase(), {
-        name: h.name.trim(),
-        driverType: h.driverType === "Acting" ? "Acting" : "Salaried"
-      });
+      const st = getDriverFreezeStatus(h.name);
+      if (!st.frozen) {
+        map.set(h.name.trim().toLowerCase(), {
+          name: h.name.trim(),
+          driverType: h.driverType === "Acting" ? "Acting" : "Salaried"
+        });
+      }
     }
   });
   USERS.forEach(u => {
     if (detectRole(u) === "driver" && u.name) {
       const k = u.name.trim().toLowerCase();
-      if (!map.has(k)) {
+      const st = getDriverFreezeStatus(u.name);
+      if (!st.frozen && !map.has(k)) {
         map.set(k, { name: u.name.trim(), driverType: "Salaried" });
       }
     }
@@ -957,6 +1067,11 @@ async function doLogin() {
     }
   }
   if (rec) {
+    const fz = getDriverFreezeStatus(rec.name);
+    if (fz.frozen) {
+      $("le").textContent = "Account frozen (" + fz.label + (fz.reason ? ": " + fz.reason : "") + "). Contact Admin.";
+      return;
+    }
     $("lu").value = ""; $("lp").value = "";
     const resolved = Object.assign({}, rec, { role: detectRole(rec) });
     setUser(resolved);
@@ -2527,10 +2642,21 @@ function saveVehDoc() {
 
 function renderHrTab() {
   toggleHrDriverType();
-  $("hrTable").innerHTML = `<table><tr><th>Name</th><th>Default Login</th><th>Role</th><th>Classification</th><th>Mobile</th><th>DL No & Expiry</th><th>Vaccination</th></tr>` +
+  $("hrTable").innerHTML = `<table><tr><th>Name</th><th>Default Login</th><th>Role</th><th>Classification</th><th>Status</th><th>DL No & Expiry</th><th>Action</th></tr>` +
     (hrRecords.map(h => {
       const loginInfo = h.defaultLoginUser ? `<b>${esc(h.defaultLoginUser)}</b> / <code>${esc(h.defaultPass || "1234")}</code>` : `<b>${esc(buildDefaultStaffUsername(h.name))}</b> / <code>1234</code>`;
-      return `<tr><td><b>${esc(h.name)}</b></td><td>${loginInfo}</td><td>${esc(h.role)}</td><td>${h.driverType ? `<span class="badge ${h.driverType==="Acting"?"warn":"ok"}">${esc(h.driverType)}</span>` : "—"}</td><td>${esc(h.phone)}</td><td>${esc(h.dlNo)} (${esc(h.dlExp)})</td><td>${esc(h.vacDate)}</td></tr>`;
+      const st = getDriverFreezeStatus(h.name);
+      const badgeCls = st.code === "LEFT_ORG" ? "bad" : (st.code === "ON_LEAVE" ? "warn" : "ok");
+      const stText = st.label + (st.reason ? " (" + st.reason + ")" : "");
+      return `<tr>
+        <td><b>${esc(h.name)}</b></td>
+        <td>${loginInfo}</td>
+        <td>${esc(h.role)}</td>
+        <td>${h.driverType ? `<span class="badge ${h.driverType==="Acting"?"warn":"ok"}">${esc(h.driverType)}</span>` : "—"}</td>
+        <td><span class="badge ${badgeCls}">${esc(stText)}</span></td>
+        <td>${esc(h.dlNo)} (${esc(h.dlExp)})</td>
+        <td><button class="b s ${st.frozen ? "gbtn" : "wbtn"}" onclick="promptFreezeDriver('${esc(h.name)}')">${st.frozen ? "Unfreeze" : "Freeze / Leave"}</button></td>
+      </tr>`;
     }).join("") || `<tr><td colspan="7">No enrollment records added yet.</td></tr>`) + `</table>`;
 
   $("vehDocTable").innerHTML = `<table><tr><th>Vehicle</th><th>RC Exp</th><th>Insurance Exp</th><th>FC Exp</th><th>PUC Exp</th><th>Service KM</th></tr>` +
@@ -2647,13 +2773,30 @@ function syncConfigToCloud() {
 function renderSettingsTab() {
   const isSA = USER && USER.role === "superadmin";
   const allRoles = ["driver", "mechanic", "supervisor", "accountant", "gm", "partner", "admin", "superadmin"];
-  $("usersAdminTable").innerHTML = `<table><tr><th>Username</th><th>Role</th><th>New Password (optional)</th><th>Action</th></tr>` +
-    USERS.map((u, i) => `<tr>
-      <td><b>${esc(u.name)}</b></td>
-      <td>${isSA ? `<select id="admRole_${i}">${allRoles.map(r => `<option value="${r}" ${u.role===r?"selected":""}>${r}</option>`).join("")}</select>` : esc(u.role)}</td>
-      <td><input type="password" id="admPw_${i}" placeholder="Min 6 chars"></td>
-      <td><button class="b s" onclick="updateUserAccount(${i})">Save User</button></td>
-    </tr>`).join("") + `</table>`;
+  const activeLoginDrivers = USERS.filter(u => detectRole(u) === "driver" && !getDriverFreezeStatus(u.name).frozen);
+  const activeDriversBanner = `<div class="box ok" style="margin-bottom:10px"><b>Active Drivers (Login Enabled):</b> ` +
+    (activeLoginDrivers.length
+      ? activeLoginDrivers.map(d => `<span class="badge ok" style="margin:2px">${esc(d.name)}</span>`).join(" ")
+      : "No active drivers currently enabled for login.") +
+    `</div>`;
+
+  $("usersAdminTable").innerHTML = activeDriversBanner +
+    `<table><tr><th>Username</th><th>Role</th><th>Status</th><th>New Password (optional)</th><th>Action</th></tr>` +
+    USERS.map((u, i) => {
+      const fz = getDriverFreezeStatus(u.name);
+      const badgeCls = fz.code === "LEFT_ORG" ? "bad" : (fz.code === "ON_LEAVE" ? "warn" : "ok");
+      const canFreeze = detectRole(u) === "driver" || fz.frozen;
+      return `<tr>
+        <td><b>${esc(u.name)}</b></td>
+        <td>${isSA ? `<select id="admRole_${i}">${allRoles.map(r => `<option value="${r}" ${u.role===r?"selected":""}>${r}</option>`).join("")}</select>` : esc(u.role)}</td>
+        <td><span class="badge ${badgeCls}">${esc(fz.label)}</span></td>
+        <td><input type="password" id="admPw_${i}" placeholder="Min 6 chars"></td>
+        <td>
+          <button class="b s" onclick="updateUserAccount(${i})">Save User</button>
+          ${canFreeze ? `<button class="b s ${fz.frozen ? "gbtn" : "wbtn"}" onclick="promptFreezeDriver('${esc(u.name)}')">${fz.frozen ? "Unfreeze" : "Freeze"}</button>` : ""}
+        </td>
+      </tr>`;
+    }).join("") + `</table>`;
 
   $("tariffAdminBox").innerHTML = `<div class="g">
     <div><label>ACLS 1st 20KM Rate/km</label><input type="number" step="0.5" id="rt_acls0" value="${RATES.ACLS[0]}"></div>
