@@ -1919,6 +1919,13 @@ function cancelBillTrip(serial) {
   renderTripsTab();
 }
 
+let TRIPS_LIMIT = 60;
+function showMoreTrips() { TRIPS_LIMIT += 100; renderTripsTab(); }
+function tripNewestFirst(a, b) {
+  const num = t => parseInt(String(t.serial || "").split("/").pop(), 10) || 0;
+  return String(b.date || "").localeCompare(String(a.date || "")) || num(b) - num(a);
+}
+
 function renderTripsTab() {
   const q = ($("tripSearch").value || "").toLowerCase();
   const canManage = isAdminOrSuper();
@@ -1927,6 +1934,9 @@ function renderTripsTab() {
     : trips;
   const pend = roleFilteredTrips.filter(t => !t.closed && !t.cancelled && (!q || [t.serial, t.customer, t.phone, t.vehicle, t.driver].join(" ").toLowerCase().includes(q)));
   const archive = roleFilteredTrips.filter(t => (t.closed || t.cancelled) && (!q || [t.serial, t.customer, t.phone, t.vehicle, t.driver].join(" ").toLowerCase().includes(q)));
+
+  pend.sort(tripNewestFirst);
+  archive.sort(tripNewestFirst);
 
   $("pendTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Total</th><th>Due</th><th>Entered By</th><th>Dispatched By</th><th>Edited By</th><th>Actions</th></tr>` +
     (pend.length ? pend.map(t => `<tr>
@@ -1949,7 +1959,7 @@ function renderTripsTab() {
     </tr>`).join("") : `<tr><td colspan="11">No pending trips.</td></tr>`) + `</table>`;
 
   $("closedTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Service / Veh</th><th>Status</th><th>Net Total</th><th>Entered By</th><th>Dispatched By</th><th>Edited By</th><th>Closed By</th><th>Print</th></tr>` +
-    (archive.slice(0, 60).map(t => `<tr>
+    (archive.slice(0, TRIPS_LIMIT).map(t => `<tr>
       <td><b>${esc(t.serial)}</b></td>
       <td>${esc(t.date)}</td>
       <td>${esc(t.customer)}</td>
@@ -1961,7 +1971,8 @@ function renderTripsTab() {
       <td>${esc(t.editedBy || "—")}</td>
       <td>${esc(t.billClosedBy || "—")}</td>
       <td>${!t.cancelled ? `<button class="b s" onclick="printBySerial('${esc(t.serial)}','inv')">GST Invoice</button>` : `<small>${esc(t.cancelReason || "")}</small>`}</td>
-    </tr>`).join("") || `<tr><td colspan="11">No closed or cancelled trips yet.</td></tr>`) + `</table>`;
+    </tr>`).join("") || `<tr><td colspan="11">No closed or cancelled trips yet.</td></tr>`) + `</table>` +
+    `<div style="margin:8px 0"><small>Showing ${Math.min(TRIPS_LIMIT, archive.length)} of ${archive.length}</small>${archive.length > TRIPS_LIMIT ? ` <button class="b s" type="button" onclick="showMoreTrips()">Show 100 more</button>` : ""}</div>`;
 }
 
 function openSettlePanel(serial) {
