@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f3b57">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8.1 (Online Only)</title>
+<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8.2 (Single-Place HR Auth)</title>
 <style>
 :root{
   --ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#ffffff;
@@ -117,7 +117,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
 <aside id="drawer">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <b>SVIMS Menu V8</b>
+    <b>SVIMS Menu V8.2</b>
     <button class="b s r" type="button" onclick="toggleDrawer(false)">✕</button>
   </div>
   <div id="drawerList"></div>
@@ -132,7 +132,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       <button type="button" class="hbtn" onclick="goBack()" data-en="← Back" data-te="← వెనక్కి">← Back</button>
       <button type="button" class="hbtn" onclick="goHome()" data-en="Home" data-te="హోమ్">Home</button>
       <button type="button" class="hbtn" onclick="toggleDrawer(true)">☰ Menu</button>
-      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V8</h1>
+      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V8.2</h1>
     </div>
     <div class="hright">
       <select id="paper" style="width:auto;padding:4px 8px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)">
@@ -482,6 +482,20 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
         <h3>Expense Vouchers &amp; Auto KMPL</h3>
         <div class="wrap" id="vList"></div>
       </div>
+
+      <div class="card" id="monthlyGstCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <h3 style="margin:0">Monthly &amp; GST Report (SAC 999315 · 0% Exempt Ambulance Transport)</h3>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <input type="month" id="rptMonth" style="width:auto;padding:6px 10px" onchange="renderMonthlyGstReport()">
+            <button class="b s gbtn" type="button" onclick="downloadMonthlyGstCsv()">Export CSV</button>
+            <button class="b s" type="button" onclick="printMonthlyGstReport()">Print Monthly Report</button>
+          </div>
+        </div>
+        <div class="kpi" id="rptKpi"></div>
+        <div class="wrap" style="margin-top:8px" id="rptServiceTable"></div>
+        <div class="wrap" style="margin-top:10px" id="rptGstRegisterTable"></div>
+      </div>
     </section>
 
     <!-- FLEET READINESS, 9:00 AM STATUS & MECHANIC HOLD -->
@@ -502,13 +516,29 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       </div>
     </section>
 
-    <!-- HR PORTAL & DRIVER ENROLLMENT (SALARIED VS ACTING SET ONLY HERE) -->
+    <!-- HR PORTAL & SINGLE-PLACE STAFF LOGIN / PASSWORD MANAGEMENT -->
     <section class="tab" id="tab-hr">
       <div class="card">
-        <h3>Staff &amp; Driver Enrollment (Salaried vs. Acting Determined Here Only)</h3>
+        <h3>HR Staff Enrollment &amp; Single-Place Login / Password Control</h3>
+        <p style="font-size:12px;color:#47607b;margin:0 0 10px">All staff &amp; driver accounts, roles, passwords, and freeze statuses are managed here in HR (single source of truth).</p>
         <div class="g">
-          <div><label>Staff / Driver Name *</label><input id="hrName" placeholder="e.g. Ravi Kumar"></div>
-          <div><label>Role *</label><select id="hrRole" onchange="toggleHrDriverType()"><option value="Driver">Driver</option><option value="Technician">Technician</option><option value="Supervisor">Supervisor</option><option value="Mechanic">Mechanic</option></select></div>
+          <div><label>Staff / Driver Full Name *</label><input id="hrName" placeholder="e.g. Ravi Kumar"></div>
+          <div><label>Login Username (Optional — auto-4-letters if blank)</label><input id="hrCustomUser" placeholder="e.g. ravi / sup1svims" autocapitalize="none"></div>
+          <div><label>Initial / Custom Password (default: 1234)</label><input id="hrInitPass" type="text" placeholder="Leave blank for 1234" autocomplete="off"></div>
+          <div>
+            <label>Role *</label>
+            <select id="hrRole" onchange="toggleHrDriverType()">
+              <option value="Driver">Driver</option>
+              <option value="Technician">Technician</option>
+              <option value="Supervisor">Supervisor</option>
+              <option value="Mechanic">Mechanic</option>
+              <option value="Accountant">Accountant</option>
+              <option value="GM">GM</option>
+              <option value="Partner">Partner (View Only)</option>
+              <option value="Admin">Admin</option>
+              <option value="Superadmin">Super Admin</option>
+            </select>
+          </div>
           <div id="hrDriverTypeWrap"><label>Driver Employment Classification *</label><select id="hrDriverType"><option value="Salaried">Salaried Driver</option><option value="Acting">Acting Driver</option></select></div>
           <div><label>Mobile</label><input id="hrPhone" maxlength="10"></div>
           <div><label>ID Reference</label><input id="hrAadhaar" placeholder="Staff ID / Ref"></div>
@@ -516,7 +546,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
           <div><label>DL Expiry Date</label><input type="date" id="hrDlExp"></div>
           <div><label>Hepatitis-B / Tetanus Vaccination Date</label><input type="date" id="hrVacDate"></div>
         </div>
-        <button class="b" type="button" onclick="saveHrRecord()">Save Enrollment Record</button>
+        <button class="b gbtn" type="button" onclick="saveHrRecord()">Save Staff &amp; Sync Login</button>
         <div class="wrap" style="margin-top:10px" id="hrTable"></div>
       </div>
 
@@ -571,30 +601,9 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
     <!-- ADMIN SETTINGS -->
     <section class="tab" id="tab-settings">
       <div class="card">
-        <h3>Add New Staff Account (Mechanic, Accountant, Supervisor, Driver, Admin)</h3>
-        <div class="g">
-          <div><label>New Username *</label><input id="newUserName" placeholder="e.g. mech1svims" autocapitalize="none"></div>
-          <div>
-            <label>Role *</label>
-            <select id="newUserRole">
-              <option value="driver">Driver</option>
-              <option value="mechanic">Mechanic</option>
-              <option value="supervisor">Supervisor</option>
-              <option value="accountant">Accountant</option>
-              <option value="gm">GM</option>
-              <option value="partner">Partner (View Only)</option>
-              <option value="admin">Admin</option>
-              <option value="superadmin">Super Admin</option>
-            </select>
-          </div>
-          <div><label>Password * (min 6 chars)</label><input id="newUserPass" type="password" autocomplete="new-password"></div>
-        </div>
-        <button class="b gbtn" style="margin-top:8px" type="button" onclick="addNewUserAccount()">+ Add User &amp; Sync to Sheet</button>
-      </div>
-
-      <div class="card">
-        <h3>Existing User Accounts &amp; Role Management</h3>
-        <div id="usersAdminTable" class="wrap"></div>
+        <h3>Staff Passwords &amp; Accounts (Managed in HR Portal)</h3>
+        <p style="font-size:13px;color:#47607b;margin:0 0 8px">All staff &amp; admin usernames, passwords, roles, freeze controls, and deletions are unified in one place inside the <b>HR Portal</b>.</p>
+        <button class="b" type="button" onclick="showTab('hr')">Open HR Portal to Manage Staff &amp; Passwords →</button>
       </div>
 
       <div class="card">
@@ -968,7 +977,11 @@ function purgePcStorage() {
     if (window.localStorage) localStorage.clear();
   } catch (e) {}
   try {
-    if (window.sessionStorage) sessionStorage.clear();
+    if (window.sessionStorage) {
+      const keep = sessionStorage.getItem("svims_v8_session");
+      sessionStorage.clear();
+      if (keep && USER) sessionStorage.setItem("svims_v8_session", keep);
+    }
   } catch (e) {}
   try {
     if (typeof window.name === "string" && window.name.startsWith("SVIMS_")) window.name = "";
@@ -1237,28 +1250,52 @@ async function doLogin() {
   }
 }
 
-const SESSION_TTL_MS = 3 * 60 * 60 * 1000; // Minimum 3 hours inactivity timeout
+const SESSION_TTL_MS = 3 * 60 * 60 * 1000; // 3 hours inactivity timeout
 let LAST_ACTIVE_MS = 0;
 
 function persistLoginSession(u) {
   LAST_ACTIVE_MS = Date.now();
-  purgePcStorage();
+  try {
+    if (window.localStorage) localStorage.clear();
+  } catch (e) {}
+  try {
+    if (window.sessionStorage && u && u.name) {
+      sessionStorage.setItem("svims_v8_session", JSON.stringify({
+        user: { name: u.name, role: detectRole(u), h: u.h || "" },
+        lastActive: LAST_ACTIVE_MS,
+        expiresAt: LAST_ACTIVE_MS + SESSION_TTL_MS
+      }));
+    }
+  } catch (e) {}
 }
 
 function readPersistedSession() {
-  purgePcStorage();
+  try {
+    if (window.localStorage) localStorage.clear();
+  } catch (e) {}
+  try {
+    if (window.sessionStorage) {
+      const raw = sessionStorage.getItem("svims_v8_session");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.user && parsed.user.name && Date.now() < (parsed.expiresAt || 0)) {
+        return parsed;
+      }
+      sessionStorage.removeItem("svims_v8_session");
+    }
+  } catch (e) {}
   return null;
 }
 
 function setUser(u) {
-  USER = u;
+  USER = Object.assign({}, u, { role: detectRole(u) });
   LAST_ACTIVE_MS = Date.now();
-  persistLoginSession(u);
+  persistLoginSession(USER);
   $("loginOverlay").style.display = "none";
-  $("who").textContent = u.name + " (" + u.role + ")";
+  $("who").textContent = USER.name + " (" + USER.role + ")";
   refreshAllDriverDropdowns();
-  if (u.role === "driver") {
-    $("shDriver").value = u.name;
+  if (USER.role === "driver") {
+    $("shDriver").value = USER.name;
     $("shVehicle").value = VEH[0];
   }
   broadcastMyLocation();
@@ -1269,6 +1306,7 @@ function setUser(u) {
 function logout() {
   USER = null;
   LAST_ACTIVE_MS = 0;
+  try { if (window.sessionStorage) sessionStorage.removeItem("svims_v8_session"); } catch (e) {}
   purgePcStorage();
   $("loginOverlay").style.display = "flex";
 }
@@ -1285,12 +1323,12 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
     checkSessionExpiry();
   }
-  if (USER) LAST_ACTIVE_MS = Date.now();
+  if (USER) persistLoginSession(USER);
 });
 
 ["click", "keydown", "touchstart"].forEach(evt => {
   document.addEventListener(evt, () => {
-    if (USER) LAST_ACTIVE_MS = Date.now();
+    if (USER) persistLoginSession(USER);
   }, { passive: true });
 });
 
@@ -2652,6 +2690,146 @@ function renderAccountsTab() {
 
   $("vList").innerHTML = `<table><tr><th>Voucher</th><th>Date</th><th>Category</th><th>Mode</th><th>Vehicle</th><th>Amount</th><th>Odo / Litres</th><th>KMPL</th><th>Narration</th><th>Photo</th></tr>` +
     (expenses.slice(0, 60).map(e => `<tr><td>${esc(e.voucher)}</td><td>${esc(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.paymentMode)}</td><td>${esc(e.vehicle)}</td><td><b>${inr(e.amount)}</b></td><td>${e.odo ? e.odo + " km / " + e.litres + " L" : "—"}</td><td><b>${esc(e.kmpl || "—")}</b></td><td><small>${esc(e.note || "")}</small></td><td>${e.photoUrl ? `<img class="thumb" src="${esc(e.photoUrl)}" onclick="window.open('${esc(e.photoUrl)}','_blank')">` : ""}</td></tr>`).join("") || `<tr><td colspan="10">No vouchers recorded.</td></tr>`) + `</table>`;
+  renderMonthlyGstReport();
+}
+
+function getSelectedReportMonth() {
+  const inp = $("rptMonth");
+  if (!inp) return today().slice(0, 7);
+  if (!inp.value) inp.value = today().slice(0, 7);
+  return inp.value;
+}
+
+function computeMonthlyGstSummary(ym) {
+  const monthKey = ym || getSelectedReportMonth();
+  const mTrips = trips.filter(t => String(t.date || "").slice(0, 7) === monthKey);
+  const activeTrips = mTrips.filter(t => !t.cancelled);
+  const cancelledTrips = mTrips.filter(t => t.cancelled);
+  const mExpenses = expenses.filter(e => String(e.date || "").slice(0, 7) === monthKey);
+
+  const grossTrips = activeTrips.reduce((s, t) => s + n(t.total), 0);
+  const receivedTrips = activeTrips.reduce((s, t) => s + n(t.received), 0);
+  const dueTrips = activeTrips.reduce((s, t) => s + n(t.due), 0);
+  const totalKm = activeTrips.reduce((s, t) => s + n(t.distance), 0);
+  const totalExpenses = mExpenses.reduce((s, e) => s + n(e.amount), 0);
+
+  const byService = new Map();
+  activeTrips.forEach(t => {
+    const svc = String(t.service || "Other");
+    if (!byService.has(svc)) {
+      byService.set(svc, { service: svc, count: 0, km: 0, taxableExempt: 0, gstAmt: 0, total: 0, received: 0, due: 0 });
+    }
+    const row = byService.get(svc);
+    const amt = n(t.total);
+    row.count += 1;
+    row.km += n(t.distance);
+    row.taxableExempt += amt;
+    row.gstAmt += 0;
+    row.total += amt;
+    row.received += n(t.received);
+    row.due += n(t.due);
+  });
+
+  return {
+    month: monthKey,
+    mTrips,
+    activeTrips,
+    cancelledTrips,
+    mExpenses,
+    grossTrips,
+    receivedTrips,
+    dueTrips,
+    totalKm,
+    totalExpenses,
+    netCashFlow: receivedTrips - totalExpenses,
+    byService: [...byService.values()]
+  };
+}
+
+function renderMonthlyGstReport() {
+  if (!$("rptKpi")) return;
+  const r = computeMonthlyGstSummary();
+  $("rptKpi").innerHTML = [
+    ["Active Trips (" + r.month + ")", String(r.activeTrips.length) + " (" + Math.round(r.totalKm) + " km)"],
+    ["Exempt Supply (GST 0%)", inr(r.grossTrips)],
+    ["Collected / Due", inr(r.receivedTrips) + " / " + inr(r.dueTrips)],
+    ["Monthly Expenses", inr(r.totalExpenses)],
+    ["Cancelled Bills", String(r.cancelledTrips.length)]
+  ].map(x => `<div>${esc(x[0])}<b>${esc(x[1])}</b></div>`).join("");
+
+  $("rptServiceTable").innerHTML = `<table><tr><th>Service Category</th><th>SAC</th><th>Trips</th><th>KM</th><th>Exempt Value (0% GST)</th><th>GST Tax</th><th>Gross Total</th><th>Received</th><th>Due</th></tr>` +
+    (r.byService.map(sRow => `<tr>
+      <td><b>${esc(sRow.service)}</b></td>
+      <td>999315</td>
+      <td>${sRow.count}</td>
+      <td>${Math.round(sRow.km)}</td>
+      <td>${inr(sRow.taxableExempt)}</td>
+      <td>₹0</td>
+      <td><b>${inr(sRow.total)}</b></td>
+      <td>${inr(sRow.received)}</td>
+      <td>${inr(sRow.due)}</td>
+    </tr>`).join("") || `<tr><td colspan="9">No active trips recorded for ${esc(r.month)}.</td></tr>`) + `</table>`;
+
+  $("rptGstRegisterTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Service</th><th>Vehicle</th><th>Status</th><th>Exempt Value (0%)</th><th>Received</th><th>Due</th></tr>` +
+    (r.mTrips.map(t => `<tr>
+      <td><b>${esc(t.serial)}</b></td>
+      <td>${esc(t.date)}</td>
+      <td>${esc(t.customer || "—")}</td>
+      <td>${esc(t.service || "—")}</td>
+      <td>${esc(t.vehicle || "—")}</td>
+      <td><span class="badge ${t.cancelled ? "bad" : (n(t.due) === 0 ? "ok" : "warn")}">${esc(t.cancelled ? "CANCELLED" : (t.status || "Booked"))}</span></td>
+      <td>${t.cancelled ? "₹0 (Cancelled)" : inr(t.total)}</td>
+      <td>${t.cancelled ? "₹0" : inr(t.received)}</td>
+      <td>${t.cancelled ? "₹0" : inr(t.due)}</td>
+    </tr>`).join("") || `<tr><td colspan="9">No bills in ${esc(r.month)}.</td></tr>`) + `</table>`;
+}
+
+function downloadMonthlyGstCsv() {
+  const r = computeMonthlyGstSummary();
+  const lines = [
+    ["Month","Serial","Date","Patient","Phone","Institution","Service","Vehicle","SAC","KM","ExemptValue_GST0","GST_Amount","Total","Received","Due","Status"].join(",")
+  ];
+  r.mTrips.forEach(t => {
+    const isCanc = Boolean(t.cancelled);
+    const exVal = isCanc ? 0 : n(t.total);
+    const vals = [
+      r.month, t.serial, t.date, t.customer, t.phone, t.institution,
+      t.service, t.vehicle, "999315", n(t.distance), exVal, 0,
+      isCanc ? 0 : n(t.total), isCanc ? 0 : n(t.received), isCanc ? 0 : n(t.due),
+      isCanc ? "CANCELLED" : (t.status || "Booked")
+    ].map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"');
+    lines.push(vals.join(","));
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "SVIMS_Monthly_GST_Report_" + r.month + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function printMonthlyGstReport() {
+  const sheet = $("printSheet");
+  if (!sheet) return;
+  const r = computeMonthlyGstSummary();
+  const isThermal = $("paper") && $("paper").value === "thermal";
+  const svcRows = r.byService.map(sRow =>
+    `<tr><td style="border:1px solid #000;padding:4px">${esc(sRow.service)}</td><td style="border:1px solid #000;padding:4px">999315</td><td style="border:1px solid #000;padding:4px">${sRow.count}</td><td style="border:1px solid #000;padding:4px">${inr(sRow.taxableExempt)}</td><td style="border:1px solid #000;padding:4px">₹0</td><td style="border:1px solid #000;padding:4px">${inr(sRow.received)}</td><td style="border:1px solid #000;padding:4px">${inr(sRow.due)}</td></tr>`
+  ).join("");
+  sheet.innerHTML = `<div style="font:12px/1.4 Arial,sans-serif;width:${isThermal?"74mm":"190mm"};max-width:100%;margin:4mm auto;color:#000;background:#fff">
+    <div style="text-align:center"><b>TIRUPATI AMBULANCE (SVIMS UNIT)</b><br>Monthly &amp; GST Report · Month: <b>${esc(r.month)}</b><br>GSTIN: 37AAQFT4056T1Z9 · SAC: 999315 (0% Exempt Ambulance Transport)</div>
+    <table style="width:100%;border-collapse:collapse;margin:8px 0">
+      <tr><td style="border:1px solid #000;padding:5px"><b>Active Trips:</b> ${r.activeTrips.length} (${Math.round(r.totalKm)} KM)</td><td style="border:1px solid #000;padding:5px"><b>Exempt Supply (0% GST):</b> ${inr(r.grossTrips)}</td></tr>
+      <tr><td style="border:1px solid #000;padding:5px"><b>Received:</b> ${inr(r.receivedTrips)} · <b>Due:</b> ${inr(r.dueTrips)}</td><td style="border:1px solid #000;padding:5px"><b>Expenses:</b> ${inr(r.totalExpenses)} · <b>Cancelled:</b> ${r.cancelledTrips.length}</td></tr>
+    </table>
+    <h3 style="margin:8px 0 4px;font-size:13px">Service-Wise GST Summary</h3>
+    <table style="width:100%;border-collapse:collapse">
+      <tr><th style="border:1px solid #000;padding:4px;text-align:left">Service</th><th style="border:1px solid #000;padding:4px;text-align:left">SAC</th><th style="border:1px solid #000;padding:4px;text-align:left">Trips</th><th style="border:1px solid #000;padding:4px;text-align:left">Exempt (0%)</th><th style="border:1px solid #000;padding:4px;text-align:left">GST</th><th style="border:1px solid #000;padding:4px;text-align:left">Received</th><th style="border:1px solid #000;padding:4px;text-align:left">Due</th></tr>
+      ${svcRows || `<tr><td colspan="7" style="border:1px solid #000;padding:4px">No trips in ${esc(r.month)}</td></tr>`}
+    </table>
+  </div>`;
+  setTimeout(() => window.print(), 150);
 }
 
 /* FLEET READINESS & 9:00 AM CYCLE */
@@ -2722,9 +2900,152 @@ function buildDefaultStaffUsername(fullName) {
 
 function mapHrRoleToAccountRole(hrRole) {
   const r = String(hrRole || "").trim().toLowerCase();
+  if (r === "superadmin" || r === "super admin") return "superadmin";
+  if (r === "admin") return "admin";
+  if (r === "gm") return "gm";
+  if (r === "accountant") return "accountant";
   if (r === "mechanic") return "mechanic";
   if (r === "supervisor") return "supervisor";
+  if (r === "partner") return "partner";
   return "driver";
+}
+
+function getUnifiedHrDirectory() {
+  const rows = [];
+  const seenUsers = new Set();
+
+  hrRecords.forEach(h => {
+    if (!h || !h.name) return;
+    const uname = String(h.defaultLoginUser || buildDefaultStaffUsername(h.name)).trim().toLowerCase();
+    seenUsers.add(uname);
+    const uObj = USERS.find(u => String(u.name || "").trim().toLowerCase() === uname);
+    const st = getDriverFreezeStatus(h.name);
+    rows.push({
+      source: "hr",
+      id: h.id || ("HR_" + uname),
+      name: h.name.trim(),
+      username: uname,
+      role: h.role || (uObj ? uObj.role : "Driver"),
+      acctRole: mapHrRoleToAccountRole(h.role || (uObj ? uObj.role : "driver")),
+      driverType: h.driverType || "",
+      dlNo: h.dlNo || h.dlNumber || "",
+      dlExp: h.dlExp || "",
+      passStatus: h.passUpdatedAt ? ("Updated (" + h.passUpdatedAt + ")") : (h.defaultPass && h.defaultPass !== "1234" ? "Custom Set" : "Default (1234)"),
+      freeze: st,
+      hash: (uObj && uObj.h) || h.passwordHash || ""
+    });
+  });
+
+  USERS.forEach(u => {
+    if (!u || !u.name) return;
+    const uname = String(u.name).trim().toLowerCase();
+    if (seenUsers.has(uname)) return;
+    seenUsers.add(uname);
+    const st = getAccountFreezeStatus(u);
+    rows.push({
+      source: "system",
+      id: "SYS_" + uname,
+      name: uname,
+      username: uname,
+      role: detectRole(u).toUpperCase(),
+      acctRole: detectRole(u),
+      driverType: detectRole(u) === "driver" ? "Salaried" : "",
+      dlNo: "",
+      dlExp: "",
+      passStatus: "Active Hash",
+      freeze: st,
+      hash: u.h || ""
+    });
+  });
+
+  return rows;
+}
+
+async function setPasswordFromHr(username, staffName) {
+  if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can set or reset passwords.");
+  if (!requireOnlineOrAlert("update password")) return;
+  const target = String(username || "").trim().toLowerCase();
+  if (!target) return;
+  const targetUser = USERS.find(u => String(u.name || "").trim().toLowerCase() === target);
+  if (targetUser && detectRole(targetUser) === "superadmin" && !(USER && USER.role === "superadmin")) {
+    return alert("Only Super Admin can change a Super Admin password.");
+  }
+
+  const newPw = prompt("Enter new password for '" + (staffName || target) + "' (login: " + target + ", min 4 characters):");
+  if (newPw === null) return;
+  const cleanPw = String(newPw).trim();
+  if (cleanPw.length < 4) return alert("Password must be at least 4 characters.");
+
+  const newHash = await sha256Hex(target + ":" + cleanPw);
+  const uIdx = USERS.findIndex(u => String(u.name || "").trim().toLowerCase() === target);
+  if (uIdx >= 0) {
+    USERS[uIdx].h = newHash;
+  } else {
+    USERS.push({ name: target, role: "driver", h: newHash, frozen: false, freezeCode: "ACTIVE", freezeReason: "" });
+  }
+
+  const stamp = istNow();
+  let hr = hrRecords.find(h => String(h.defaultLoginUser || buildDefaultStaffUsername(h.name || "")).trim().toLowerCase() === target);
+  if (!hr) {
+    hr = {
+      id: "HR_" + Date.now(),
+      name: staffName || target,
+      role: targetUser ? detectRole(targetUser) : "Driver",
+      driverType: (targetUser && detectRole(targetUser) === "driver") ? "Salaried" : "",
+      defaultLoginUser: target,
+      status: "ACTIVE"
+    };
+    hrRecords.unshift(hr);
+  }
+  hr.defaultPass = cleanPw === "1234" ? "1234" : "CUSTOM";
+  hr.passwordHash = newHash;
+  hr.passUpdatedAt = stamp;
+  hr.passUpdatedBy = USER ? USER.name : "";
+
+  enqueuePost({ __hr: hr });
+  enqueuePost({
+    __audit: {
+      by: USER ? USER.name : "",
+      action: "HR_PASSWORD_UPDATE",
+      ref: target,
+      detail: "Password updated via HR Portal"
+    }
+  });
+  syncConfigToCloud();
+  renderHrTab();
+  alert("Password updated for '" + target + "' and synced to Google Sheets.");
+}
+
+async function deleteStaffFromHr(username, staffName) {
+  if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can delete accounts.");
+  if (!requireOnlineOrAlert("delete account")) return;
+  const target = String(username || "").trim().toLowerCase();
+  if (!target) return;
+  if (USER && String(USER.name || "").trim().toLowerCase() === target) {
+    return alert("You cannot delete your own currently signed-in account.");
+  }
+  const isDefault = DEFAULT_USERS.some(du => String(du.name || "").trim().toLowerCase() === target);
+  if (isDefault && !(USER && USER.role === "superadmin")) {
+    return alert("Only Super Admin can delete built-in default accounts.");
+  }
+  if (!confirm("Delete login & enrollment for '" + (staffName || target) + "' (" + target + ")?")) return;
+
+  USERS = USERS.filter(u => String(u.name || "").trim().toLowerCase() !== target);
+  hrRecords = hrRecords.filter(h => String(h.defaultLoginUser || buildDefaultStaffUsername(h.name || "")).trim().toLowerCase() !== target);
+
+  enqueuePost({ __hrDelete: target });
+  enqueuePost({
+    __audit: {
+      by: USER ? USER.name : "",
+      action: "HR_DELETE_USER",
+      ref: target,
+      detail: "Deleted from HR Portal"
+    }
+  });
+  syncConfigToCloud();
+  refreshAllDriverDropdowns();
+  renderHrTab();
+  alert("Removed '" + (staffName || target) + "' and synced to Google Sheets.");
 }
 
 async function saveHrRecord() {
@@ -2732,23 +3053,30 @@ async function saveHrRecord() {
   const name = $("hrName").value.trim();
   if (!name) return alert("Enter staff or driver name.");
   const role = $("hrRole").value;
-  const driverType = role === "Driver" ? $("hrDriverType").value : "";
+  const acctRole = mapHrRoleToAccountRole(role);
+  if (acctRole === "superadmin" && !(USER && USER.role === "superadmin")) {
+    return alert("Only Super Admin can create Super Admin accounts.");
+  }
+  const driverType = acctRole === "driver" ? $("hrDriverType").value : "";
 
-  let baseUname = buildDefaultStaffUsername(name);
+  const customU = $("hrCustomUser") ? $("hrCustomUser").value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "") : "";
+  let baseUname = customU || buildDefaultStaffUsername(name);
   let candidateUname = baseUname;
   let suffix = 1;
-  while (USERS.some(u => String(u.name).toLowerCase() === candidateUname && !hrRecords.some(h => h.name.trim().toLowerCase() === name.toLowerCase() && h.defaultLoginUser === candidateUname))) {
+  while (!customU && USERS.some(u => String(u.name).toLowerCase() === candidateUname && !hrRecords.some(h => h.name.trim().toLowerCase() === name.toLowerCase() && h.defaultLoginUser === candidateUname))) {
     candidateUname = (baseUname.slice(0, 3) + suffix);
     suffix++;
   }
 
-  const acctRole = mapHrRoleToAccountRole(role);
-  const hash = await sha256Hex(candidateUname + ":1234");
+  const initPw = ($("hrInitPass") && $("hrInitPass").value.trim()) ? $("hrInitPass").value.trim() : "1234";
+  if (initPw.length < 4) return alert("Password must be at least 4 characters.");
+  const hash = await sha256Hex(candidateUname + ":" + initPw);
+
   const existingUserIdx = USERS.findIndex(u => String(u.name).toLowerCase() === candidateUname);
   if (existingUserIdx >= 0) {
     USERS[existingUserIdx] = Object.assign({}, USERS[existingUserIdx], { name: candidateUname, role: acctRole, h: hash });
   } else {
-    USERS.push({ name: candidateUname, role: acctRole, h: hash });
+    USERS.push({ name: candidateUname, role: acctRole, h: hash, frozen: false, freezeCode: "ACTIVE", freezeReason: "" });
   }
 
   const rec = {
@@ -2762,19 +3090,24 @@ async function saveHrRecord() {
     dlExp: $("hrDlExp").value,
     vacDate: $("hrVacDate").value,
     defaultLoginUser: candidateUname,
-    defaultPass: "1234"
+    defaultPass: initPw === "1234" ? "1234" : "CUSTOM",
+    passwordHash: hash,
+    passUpdatedAt: initPw === "1234" ? "" : istNow(),
+    status: "ACTIVE"
   };
-  const idx = hrRecords.findIndex(x => x.name.trim().toLowerCase() === name.toLowerCase() && x.role === role);
-  if (idx >= 0) hrRecords[idx] = rec;
+  const idx = hrRecords.findIndex(x => x.name.trim().toLowerCase() === name.toLowerCase() && mapHrRoleToAccountRole(x.role) === acctRole);
+  if (idx >= 0) hrRecords[idx] = Object.assign({}, hrRecords[idx], rec, { id: hrRecords[idx].id });
   else hrRecords.unshift(rec);
 
-  saveLocalAll();
+  if ($("hrName")) $("hrName").value = "";
+  if ($("hrCustomUser")) $("hrCustomUser").value = "";
+  if ($("hrInitPass")) $("hrInitPass").value = "";
+
   enqueuePost({ __hr: rec });
   syncConfigToCloud();
   refreshAllDriverDropdowns();
   renderHrTab();
-  renderSettingsTab();
-  alert("Saved enrollment for " + name + " · Default login created: User '" + candidateUname + "' / Password '1234'.");
+  alert("Saved '" + name + "' · Login: " + candidateUname + " · Password: " + (initPw === "1234" ? "1234" : "Custom password set"));
 }
 
 function saveVehDoc() {
@@ -2782,28 +3115,35 @@ function saveVehDoc() {
   const rec = { vehicle: veh, rc: $("docRc").value, ins: $("docIns").value, fc: $("docFc").value, puc: $("docPuc").value, svcKm: $("docSvcKm").value };
   const idx = vehDocs.findIndex(x => x.vehicle === veh);
   if (idx >= 0) vehDocs[idx] = rec; else vehDocs.unshift(rec);
-  saveLocalAll(); enqueuePost({ __vehDoc: rec });
+  enqueuePost({ __vehDoc: rec });
   renderHrTab();
 }
 
 function renderHrTab() {
   toggleHrDriverType();
-  $("hrTable").innerHTML = `<table><tr><th>Name</th><th>Default Login</th><th>Role</th><th>Classification</th><th>Status</th><th>DL No & Expiry</th><th>Action</th></tr>` +
-    (hrRecords.map(h => {
-      const loginInfo = h.defaultLoginUser ? `<b>${esc(h.defaultLoginUser)}</b> / <code>${esc(h.defaultPass || "1234")}</code>` : `<b>${esc(buildDefaultStaffUsername(h.name))}</b> / <code>1234</code>`;
-      const st = getDriverFreezeStatus(h.name);
-      const badgeCls = st.code === "LEFT_ORG" ? "bad" : (st.code === "ON_LEAVE" ? "warn" : "ok");
+  const canAdmin = isAdminOrSuper();
+  const list = getUnifiedHrDirectory();
+  $("hrTable").innerHTML = `<table><tr><th>Name</th><th>Login Username</th><th>Password Status</th><th>Role</th><th>Status</th><th>DL No &amp; Expiry</th><th>Actions</th></tr>` +
+    (list.map(row => {
+      const st = row.freeze;
+      const badgeCls = st.code === "LEFT_ORG" ? "bad" : (st.frozen ? "warn" : "ok");
       const stText = st.label + (st.reason ? " (" + st.reason + ")" : "");
+      const roleDisp = esc(row.role) + (row.driverType ? ` <span class="badge ${row.driverType==="Acting"?"warn":"ok"}">${esc(row.driverType)}</span>` : "");
+      const isSelf = USER && String(USER.name || "").trim().toLowerCase() === row.username;
       return `<tr>
-        <td><b>${esc(h.name)}</b></td>
-        <td>${loginInfo}</td>
-        <td>${esc(h.role)}</td>
-        <td>${h.driverType ? `<span class="badge ${h.driverType==="Acting"?"warn":"ok"}">${esc(h.driverType)}</span>` : "—"}</td>
+        <td><b>${esc(row.name)}</b></td>
+        <td><code>${esc(row.username)}</code></td>
+        <td><small>${esc(row.passStatus)}</small></td>
+        <td>${roleDisp}</td>
         <td><span class="badge ${badgeCls}">${esc(stText)}</span></td>
-        <td>${esc(h.dlNo)} (${esc(h.dlExp)})</td>
-        <td><button class="b s ${st.frozen ? "gbtn" : "wbtn"}" onclick="promptFreezeDriver('${esc(h.name)}')">${st.frozen ? "Unfreeze" : "Freeze / Leave"}</button></td>
+        <td>${row.dlNo ? `${esc(row.dlNo)} (${esc(row.dlExp)})` : "—"}</td>
+        <td>
+          ${canAdmin ? `<button class="b s" onclick="setPasswordFromHr('${esc(row.username)}','${esc(row.name)}')">Set Password</button>` : ""}
+          ${canAdmin && !isSelf ? `<button class="b s ${st.frozen ? "gbtn" : "wbtn"}" onclick="promptFreezeAccount('${esc(row.username)}')">${st.frozen ? "Unfreeze" : "Freeze"}</button>` : ""}
+          ${canAdmin && !isSelf ? `<button class="b s r" onclick="deleteStaffFromHr('${esc(row.username)}','${esc(row.name)}')">Delete</button>` : ""}
+        </td>
       </tr>`;
-    }).join("") || `<tr><td colspan="7">No enrollment records added yet.</td></tr>`) + `</table>`;
+    }).join("") || `<tr><td colspan="7">No staff records found.</td></tr>`) + `</table>`;
 
   $("vehDocTable").innerHTML = `<table><tr><th>Vehicle</th><th>RC Exp</th><th>Insurance Exp</th><th>FC Exp</th><th>PUC Exp</th><th>Service KM</th></tr>` +
     (vehDocs.map(d => `<tr><td><b>${esc(d.vehicle)}</b></td><td>${esc(d.rc)}</td><td>${esc(d.ins)}</td><td>${esc(d.fc)}</td><td>${esc(d.puc)}</td><td>${esc(d.svcKm)}</td></tr>`).join("") || `<tr><td colspan="6">No vehicle documents saved yet.</td></tr>`) + `</table>`;
@@ -3035,36 +3375,6 @@ function syncConfigToCloud() {
 }
 
 function renderSettingsTab() {
-  const isSA = USER && USER.role === "superadmin";
-  const allRoles = ["driver", "mechanic", "supervisor", "accountant", "gm", "partner", "admin", "superadmin"];
-  const activeLoginDrivers = USERS.filter(u => detectRole(u) === "driver" && !getAccountFreezeStatus(u).frozen);
-  const activeDriversBanner = `<div class="box ok" style="margin-bottom:10px"><b>Active Drivers (Login Enabled):</b> ` +
-    (activeLoginDrivers.length
-      ? activeLoginDrivers.map(d => `<span class="badge ok" style="margin:2px">${esc(d.name)}</span>`).join(" ")
-      : "No active drivers currently enabled for login.") +
-    `</div>`;
-
-  $("usersAdminTable").innerHTML = activeDriversBanner +
-    `<table><tr><th>Username</th><th>Role</th><th>Status</th><th>New Password (optional)</th><th>Action</th></tr>` +
-    USERS.map((u, i) => {
-      const fz = getAccountFreezeStatus(u);
-      const badgeCls = fz.code === "LEFT_ORG" ? "bad" : (fz.frozen ? "warn" : "ok");
-      const isSelf = USER && String(USER.name || "").trim().toLowerCase() === String(u.name || "").trim().toLowerCase();
-      const isDefault = DEFAULT_USERS.some(du => String(du.name || "").trim().toLowerCase() === String(u.name || "").trim().toLowerCase());
-      const canDelete = !isSelf && (!isDefault || isSA);
-      return `<tr>
-        <td><b>${esc(u.name)}</b>${fz.reason ? `<br><small>${esc(fz.reason)}</small>` : ""}</td>
-        <td>${isSA ? `<select id="admRole_${i}">${allRoles.map(r => `<option value="${r}" ${u.role===r?"selected":""}>${r}</option>`).join("")}</select>` : esc(u.role)}</td>
-        <td><span class="badge ${badgeCls}">${esc(fz.label)}</span></td>
-        <td><input type="password" id="admPw_${i}" placeholder="Min 6 chars"></td>
-        <td>
-          <button class="b s" onclick="updateUserAccount(${i})">Save User</button>
-          ${!isSelf ? `<button class="b s ${fz.frozen ? "gbtn" : "wbtn"}" onclick="promptFreezeAccount('${esc(u.name)}')">${fz.frozen ? "Unfreeze" : "Freeze"}</button>` : ""}
-          ${canDelete ? `<button class="b s r" onclick="deleteUserAccount(${i})">Delete</button>` : ""}
-        </td>
-      </tr>`;
-    }).join("") + `</table>`;
-
   $("tariffAdminBox").innerHTML = `<div class="g">
     <div><label>ACLS 1st 20KM Rate/km</label><input type="number" step="0.5" id="rt_acls0" value="${RATES.ACLS[0]}"></div>
     <div><label>ACLS Extra Rate/km</label><input type="number" step="0.5" id="rt_acls1" value="${RATES.ACLS[1]}"></div>
@@ -3135,20 +3445,28 @@ async function ensureHrDefaultAccountsInUsers() {
     if (!uname) continue;
     const acctRole = mapHrRoleToAccountRole(h.role);
     const isFrozen = h.status === "ON_LEAVE" || h.status === "LEFT_ORG";
-    const defaultHash = await sha256Hex(uname + ":" + (h.defaultPass || "1234"));
+    const hrHash = (h.passwordHash && String(h.passwordHash).length === 64)
+      ? String(h.passwordHash)
+      : await sha256Hex(uname + ":" + (h.defaultPass && h.defaultPass !== "CUSTOM" ? h.defaultPass : "1234"));
     const idx = USERS.findIndex(u => String(u.name).toLowerCase() === uname);
     if (idx < 0) {
       USERS.push({
         name: uname,
         role: acctRole,
-        h: defaultHash,
+        h: hrHash,
         frozen: isFrozen,
         freezeCode: isFrozen ? h.status : "ACTIVE",
         freezeReason: h.freezeReason || ""
       });
       changed = true;
     } else {
-      if (!USERS[idx].h) { USERS[idx].h = defaultHash; changed = true; }
+      if (h.passwordHash && String(h.passwordHash).length === 64 && USERS[idx].h !== h.passwordHash) {
+        USERS[idx].h = String(h.passwordHash);
+        changed = true;
+      } else if (!USERS[idx].h) {
+        USERS[idx].h = hrHash;
+        changed = true;
+      }
       if (isFrozen && !USERS[idx].frozen) {
         USERS[idx].frozen = true;
         USERS[idx].freezeCode = h.status;
