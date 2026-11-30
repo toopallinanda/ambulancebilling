@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f3b57">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8.2 (Single-Place HR Auth)</title>
+<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8.3</title>
 <style>
 :root{
   --ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#ffffff;
@@ -501,8 +501,9 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
     <!-- FLEET READINESS, 9:00 AM STATUS & MECHANIC HOLD -->
     <section class="tab" id="tab-fleet">
       <div class="card">
-        <h3>Live 11-Vehicle Fleet Readiness &amp; 09:00 AM IST Reset Status</h3>
+        <h3>Live Fleet Readiness &amp; 09:00 AM IST Reset Status</h3>
         <p style="font-size:12px;color:#47607b">Class Locks: <b>T/</b> Tempo Traveller → ACLS · <b>E/</b> Maruti Eeco → BLS, PTAS, MV, Mahaprasthanam · <b>O/</b> Maruti Omni → All categories except ACLS (Mahaprasthanam, BLS, PTAS, MV)</p>
+        <div id="fleetManageBox"></div>
         <div class="wrap" id="fleetStatusTable"></div>
       </div>
     </section>
@@ -599,6 +600,21 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
     </section>
 
     <!-- ADMIN SETTINGS -->
+    <section class="tab" id="tab-dash">
+      <div class="card"><h3>Dashboard</h3><div id="dashBox"></div></div>
+    </section>
+
+    <section class="tab" id="tab-diag">
+      <div class="card">
+        <h3>🩺 Diagnose — find where the problem is</h3>
+        <p style="font-size:12px;color:#47607b;margin:0 0 8px">Checks device, internet, Google Apps Script, sheet columns, saved data and recent app errors.</p>
+        <button class="b" type="button" onclick="runDiagnosis()">Run Full Diagnosis</button>
+        <button class="b gbtn" type="button" onclick="testConfigSave()">Test Settings Save</button>
+        <button class="b wbtn" type="button" onclick="copyDiagReport()">Copy Report</button>
+        <div id="diagOut" style="margin-top:10px"></div>
+      </div>
+    </section>
+
     <section class="tab" id="tab-settings">
       <div class="card">
         <h3>Staff Passwords &amp; Accounts (Managed in HR Portal)</h3>
@@ -609,6 +625,14 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       <div class="card">
         <h3>Tariff Rates, Mahaprasthanam Rules, UPI QR &amp; Geofence PIN</h3>
         <div id="tariffAdminBox"></div>
+      </div>
+
+      <div class="card">
+        <h3>Backup &amp; Restore</h3>
+        <p style="font-size:12px;color:#47607b;margin:0 0 8px">Backup holds all trips, expenses, logs, staff and settings (includes password hashes — keep the file private). Restore is Super Admin only.</p>
+        <button class="b gbtn" type="button" onclick="downloadBackup()">⬇ Download Backup</button>
+        <button class="b" type="button" onclick="copyBackup()">Copy Backup Text</button>
+        <div style="margin-top:8px"><label>Restore from backup file (Super Admin)</label><input type="file" accept=".json,application/json" onchange="restoreBackup(this)"></div>
       </div>
     </section>
   </main>
@@ -636,6 +660,22 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
     }
   } catch (e) {}
 })();
+
+const ERR_LOG = [];
+function logErr(src, msg) {
+  ERR_LOG.unshift({ t: new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" }), src, msg: String(msg).slice(0, 300) });
+  if (ERR_LOG.length > 40) ERR_LOG.pop();
+}
+window.addEventListener("error", e => logErr("JS error", (e.message || "") + (e.lineno ? " (line " + e.lineno + ")" : "")));
+window.addEventListener("unhandledrejection", e => logErr("Promise", (e.reason && e.reason.message) || e.reason));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function safePrint() {
+  try { if (window.Android && typeof window.Android.print === "function") return window.Android.print(); } catch (e) {}
+  window.print();
+}
+function openExternal(url) {
+  try { const w = window.open(url, "_blank"); if (!w) location.href = url; } catch (e) { location.href = url; }
+}
 
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyXrL5GKAWUCokihxd1pSTxHw0pmxh9DVBZrskMXru5NC0Zwl2Sep95S_zSDeHcCREh/exec";
 let UPI_ID = "TRP4556@FBL";
@@ -1236,10 +1276,11 @@ async function doLogin() {
       const u = String(hr.defaultLoginUser || buildDefaultStaffUsername(hr.name)).trim().toLowerCase();
       return u === nm;
     });
-    if (hrMatch) {
+    const accountExists = USERS.some(u => String(u.name).toLowerCase() === nm);
+    if (hrMatch && !accountExists) {
       const acctRole = mapHrRoleToAccountRole(hrMatch.role);
       rec = { name: nm, role: acctRole, h };
-      if (!USERS.some(u => String(u.name).toLowerCase() === nm)) USERS.push(rec);
+      USERS.push(rec);
       saveLocalAll();
       syncConfigToCloud();
     }
@@ -1265,7 +1306,7 @@ let PERSISTENT_USER = null;
 function persistLoginSession(u) {
   LAST_ACTIVE_MS = Date.now();
   if (u && u.name) {
-    PERSISTENT_USER = { name: u.name, role: detectRole(u), h: u.h || "" };
+    PERSISTENT_USER = { name: u.name, role: detectRole(u) };
     try { localStorage.setItem(KEEP_SESSION_KEY, JSON.stringify(PERSISTENT_USER)); } catch (e) {}
   }
   try {
@@ -1368,7 +1409,7 @@ function getRoleTiles(role) {
       { id:"shift", ico:"🔄", en:"Change Vehicle / End Shift", te:"వాహనం మార్చండి / షిఫ్ట్ ముగించండి", sub:"Switch or close duty" }
     ],
     mechanic: [
-      { id:"fleet", ico:"🔧", en:"Daily 9:00 AM Inspection", te:"ఉదయం 9:00 తనిఖీ", sub:"11-vehicle readiness" },
+      { id:"fleet", ico:"🔧", en:"Daily 9:00 AM Inspection", te:"ఉదయం 9:00 తనిఖీ", sub:"Fleet readiness" },
       { id:"fleet", ico:"⛔", en:"Mechanic Hold List", te:"మెకానిక్ హోల్డ్ వాహనాలు", sub:"Lock / release vehicles" },
       { id:"wash", ico:"✅", en:"Completed Vehicles & Wash", te:"పూర్తయిన వాహనాలు", sub:"Inspection & wash logs" }
     ],
@@ -1393,12 +1434,14 @@ function getRoleTiles(role) {
     { id:"cash", ico:"💰", en:"Cash With Drivers", te:"డ్రైవర్ల వద్ద నగదు", sub:"End-trip Cash/UPI & 24h alert" },
     { id:"batta", ico:"🧮", en:"Driver Batta", te:"డ్రైవర్ బత్తా", sub:"Batta & Add to Expense" },
     { id:"accounts", ico:"⛽", en:"Accounts & Fuel", te:"అకౌంట్స్ & ఫ్యూయల్", sub:"Vouchers, UPI & KMPL" },
-    { id:"fleet", ico:"🚑", en:"Fleet & 9:00 AM Status", te:"ఫ్లీట్ & 9:00 AM స్థితి", sub:"11 vehicles & safety locks" },
+    { id:"fleet", ico:"🚑", en:"Fleet & 9:00 AM Status", te:"ఫ్లీట్ & 9:00 AM స్థితి", sub:"Vehicles & safety locks" },
     { id:"verify", ico:"🖼️", en:"Photo Verification", te:"ఫోటో వెరిఫికేషన్", sub:"Google Drive proof queue" },
     { id:"hr", ico:"🪪", en:"HR & Driver Enrollment", te:"హెచ్‌ఆర్ & డ్రైవర్ నమోదు", sub:"Salaried/Acting, DL & FC" },
     { id:"tasks", ico:"📌", en:"Tasks & Audit Logs", te:"టాస్క్‌లు & ఆడిట్ లాగ్", sub:"Assignments & alerts" }
   ];
+  mgmt.push({ id:"dash", ico:"📈", en:"Dashboard", te:"డాష్‌బోర్డ్", sub:"Today, month & dues" });
   if (isAdminOrSuper()) {
+    mgmt.push({ id:"diag", ico:"🩺", en:"Diagnose", te:"డయాగ్నోస్", sub:"Find errors & sync problems" });
     mgmt.push({ id:"locations", ico:"📍", en:"Live Locations", te:"లైవ్ లొకేషన్లు", sub:"Driver & supervisor GPS" });
     mgmt.push({ id:"settings", ico:"⚙️", en:"Admin Settings", te:"అడ్మిన్ సెట్టింగ్స్", sub:"Add users, tariffs & QR" });
   }
@@ -1678,6 +1721,14 @@ function renderBookingExtras() {
   ).join("");
 }
 
+function dispatchReady(t) {
+  const est = (t.estimate != null && t.estimate !== "") ? n(t.estimate) : n(t.total);
+  return n(t.received) >= est;
+}
+function stampDispatch(t) {
+  if (!t.dispatchedBy && !t.cancelled && dispatchReady(t)) t.dispatchedBy = USER ? USER.name : "";
+}
+
 function nextSerial(dateStr) {
   const mIdx = Math.max(0, Math.min(11, (parseInt(String(dateStr).slice(5, 7), 10) || 1) - 1));
   const prefix = "SVIMS/" + MON[mIdx] + "/";
@@ -1690,10 +1741,21 @@ function nextSerial(dateStr) {
   return prefix + String(maxNo + 1).padStart(2, "0");
 }
 
+function ensurePaymentRows(t) {
+  if (!t) return;
+  if ((!t.advRows || !t.advRows.length) && n(t.advance) > 0) {
+    t.advRows = [{ mode: "UPI", amt: n(t.advance), ref: "Restored from sheet", date: t.date || today(), by: t.billEnteredBy || "" }];
+  }
+  if ((!t.balRows || !t.balRows.length) && n(t.balance) > 0) {
+    t.balRows = [{ mode: "UPI", amt: n(t.balance), ref: "Restored from sheet", date: t.date || today(), by: t.billClosedBy || "" }];
+  }
+}
+
 function editTripAsAdmin(serial) {
   if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can edit trips.");
   const t = trips.find(x => x.serial === serial);
   if (!t) return;
+  ensurePaymentRows(t);
   bkState = {
     selectedService: t.service || "ACLS",
     charges: JSON.parse(JSON.stringify(t.charges || [])).map(c => ({ mode: c.mode || "lumpsum", label: c.label || c.cat || "Extra Charge", amt: n(c.amt) })),
@@ -1755,6 +1817,7 @@ function saveBookingAndDoc(mode) {
   const wait = n($("bkWait").value);
   const fare = calcServiceFare(bkState.selectedService, km, wait, bkState.charges);
   const adv = bkState.advRows.reduce((s, r) => s + n(r.amt), 0);
+  if (adv > fare.total) return alert("Advance " + inr(adv) + " is more than the total " + inr(fare.total) + ". Payments cannot exceed the bill amount.");
   const due = Math.max(0, fare.total - adv);
 
   const selectedDriver = $("bkDriver").value.trim();
@@ -1780,6 +1843,8 @@ function saveBookingAndDoc(mode) {
     editedBy: isEdit ? (USER ? USER.name : "") : (existing ? existing.editedBy || "" : "")
   });
 
+  tripObj.estimate = fare.total;
+  stampDispatch(tripObj);
   const idx = trips.findIndex(x => x.serial === serial);
   if (idx >= 0) trips[idx] = tripObj;
   else trips.unshift(tripObj);
@@ -1806,7 +1871,14 @@ function buildSheetTripRow(t) {
   const row = {};
   COLS.forEach(c => row[c] = t[c] != null ? t[c] : "");
   const extraSummary = (t.charges || []).map(c => `${c.label || c.cat || "Extra"}(${c.mode === "per_km" ? c.amt + "/km" : "₹" + c.amt})`).join(", ");
-  row.other = [extraSummary, t.editedBy ? "EDITED_BY:" + t.editedBy : "", t.cancelled ? "CANCELLED:" + (t.cancelReason || "") : ""].filter(Boolean).join(" | ");
+  let meta = "";
+  try {
+    meta = "META:" + encodeURIComponent(JSON.stringify({
+      c: t.charges || [], a: t.advRows || [], b: t.balRows || [],
+      d: n(t.discount), w: n(t.waitingHours), dt: t.driverType || "", e: t.estimate == null ? "" : n(t.estimate), dp: t.dispatchedBy || ""
+    }));
+  } catch (e) {}
+  row.other = [extraSummary, t.editedBy ? "EDITED_BY:" + t.editedBy : "", t.cancelled ? "CANCELLED:" + (t.cancelReason || "") : "", meta].filter(Boolean).join(" | ");
   return row;
 }
 
@@ -1827,7 +1899,7 @@ function resetBookingForm() {
 
 function shareBookingWhatsApp() {
   const msgTxt = `TIRUPATI AMBULANCE (SVIMS UNIT)\nTrip No: ${$("bkSerial").value}\nPatient: ${$("bkCustomer").value}\nRoute: ${$("bkPickup").value} -> ${$("bkDrop").value}\nVehicle: ${$("bkVehicle").value} (${bkState.selectedService})\nKM: ${$("bkDistance").value}\nUPI: ${UPI_ID}`;
-  window.open("https://wa.me/?text=" + encodeURIComponent(msgTxt), "_blank");
+  openExternal("https://wa.me/?text=" + encodeURIComponent(msgTxt));
 }
 
 /* PAYMENT & GST BILL */
@@ -1856,7 +1928,7 @@ function renderTripsTab() {
   const pend = roleFilteredTrips.filter(t => !t.closed && !t.cancelled && (!q || [t.serial, t.customer, t.phone, t.vehicle, t.driver].join(" ").toLowerCase().includes(q)));
   const archive = roleFilteredTrips.filter(t => (t.closed || t.cancelled) && (!q || [t.serial, t.customer, t.phone, t.vehicle, t.driver].join(" ").toLowerCase().includes(q)));
 
-  $("pendTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Total</th><th>Due</th><th>Edited By</th><th>Actions</th></tr>` +
+  $("pendTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Total</th><th>Due</th><th>Entered By</th><th>Dispatched By</th><th>Edited By</th><th>Actions</th></tr>` +
     (pend.length ? pend.map(t => `<tr>
       <td><b>${esc(t.serial)}</b></td>
       <td>${esc(t.date)}</td>
@@ -1864,7 +1936,9 @@ function renderTripsTab() {
       <td>${esc(t.driver || "—")}${t.driver ? `<br><small>${esc(resolveDriverClassification(t.driver))}</small>` : ""}</td>
       <td>${esc(t.service)}<br><small>${esc(t.vehicle)}</small></td>
       <td>${inr(t.total)}</td>
-      <td><b>${inr(t.due)}</b></td>
+      <td><b>${inr(t.due)}</b>${dispatchReady(t) ? "" : `<br><span class="badge bad">Not paid for dispatch</span>`}</td>
+      <td>${esc(t.billEnteredBy || "—")}</td>
+      <td>${esc(t.dispatchedBy || "—")}</td>
       <td>${esc(t.editedBy || "—")}</td>
       <td>
         ${canManage ? `<button class="b s" onclick="editTripAsAdmin('${esc(t.serial)}')">Edit</button>` : ""}
@@ -1872,9 +1946,9 @@ function renderTripsTab() {
         <button class="b s" onclick="printBySerial('${esc(t.serial)}','req')">Req</button>
         ${canManage ? `<button class="b s wbtn" onclick="cancelBillTrip('${esc(t.serial)}')">Cancel</button>` : ""}
       </td>
-    </tr>`).join("") : `<tr><td colspan="9">No pending trips.</td></tr>`) + `</table>`;
+    </tr>`).join("") : `<tr><td colspan="11">No pending trips.</td></tr>`) + `</table>`;
 
-  $("closedTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Service / Veh</th><th>Status</th><th>Net Total</th><th>Edited By</th><th>Closed By</th><th>Print</th></tr>` +
+  $("closedTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Service / Veh</th><th>Status</th><th>Net Total</th><th>Entered By</th><th>Dispatched By</th><th>Edited By</th><th>Closed By</th><th>Print</th></tr>` +
     (archive.slice(0, 60).map(t => `<tr>
       <td><b>${esc(t.serial)}</b></td>
       <td>${esc(t.date)}</td>
@@ -1882,16 +1956,19 @@ function renderTripsTab() {
       <td>${esc(t.service)} · ${esc(t.vehicle)}</td>
       <td><span class="badge ${t.cancelled ? "bad" : "ok"}">${t.cancelled ? "CANCELLED" : "CLOSED"}</span></td>
       <td>${inr(t.total)}</td>
+      <td>${esc(t.billEnteredBy || "—")}</td>
+      <td>${esc(t.dispatchedBy || "—")}</td>
       <td>${esc(t.editedBy || "—")}</td>
       <td>${esc(t.billClosedBy || "—")}</td>
       <td>${!t.cancelled ? `<button class="b s" onclick="printBySerial('${esc(t.serial)}','inv')">GST Invoice</button>` : `<small>${esc(t.cancelReason || "")}</small>`}</td>
-    </tr>`).join("") || `<tr><td colspan="9">No closed or cancelled trips yet.</td></tr>`) + `</table>`;
+    </tr>`).join("") || `<tr><td colspan="11">No closed or cancelled trips yet.</td></tr>`) + `</table>`;
 }
 
 function openSettlePanel(serial) {
   const t = trips.find(x => x.serial === serial);
   if (!t) return;
   settleSerial = serial;
+  ensurePaymentRows(t);
   settleBalRows = (t.balRows || []).slice();
   $("settleCard").style.display = "block";
   $("btnCloseTripBill").style.display = isAdminOrSuper() ? "inline-block" : "none";
@@ -1940,6 +2017,7 @@ function saveSettlePayment(closeNow) {
   const rec = adv + bal;
   const due = Math.max(0, net - rec);
 
+  if (rec > net) return alert("Payments received " + inr(rec) + " exceed the net bill " + inr(net) + ". Payments cannot exceed the bill total.");
   if (closeNow && due > 0) return alert("Balance due is " + inr(due) + ". Collect full payment before closing and generating GST bill.");
 
   t.distance = km; t.waitingHours = wait; t.discount = disc;
@@ -1947,6 +2025,7 @@ function saveSettlePayment(closeNow) {
   t.basic = f.basic; t.waitingCharges = f.waitAmt; t.total = net;
   t.advance = adv; t.balance = bal; t.received = rec; t.due = due;
   t.editedBy = USER ? USER.name : "";
+  stampDispatch(t);
   if (closeNow) {
     t.closed = true;
     t.status = "Paid";
@@ -1963,7 +2042,7 @@ function shareReceiptWhatsApp() {
   const t = trips.find(x => x.serial === settleSerial);
   if (!t) return;
   const txt = `TIRUPATI AMBULANCE (SVIMS UNIT)\nBill: ${t.serial}\nPatient: ${t.customer}\nTotal: ${inr(t.total)} | Received: ${inr(t.received)} | Due: ${inr(t.due)}\nUPI: ${UPI_ID}`;
-  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+  openExternal("https://wa.me/?text=" + encodeURIComponent(txt));
 }
 
 function printBySerial(serial, kind) {
@@ -2013,7 +2092,7 @@ function printDocument(t, kind) {
     <div style="display:flex;justify-content:space-between;margin-top:28px"><span>Customer Signature (Agreed)</span><span>Driver</span><span>Authorised Signatory</span></div>
   </div>`;
   setTimeout(() => {
-    window.print();
+    safePrint();
   }, 150);
 }
 
@@ -2147,8 +2226,11 @@ function toggleEndTripRef() {
 
 function renderActiveTripPanel() {
   let openTrips = trips.filter(t => !t.closed && !t.cancelled);
+  let blockedCnt = 0;
   if (USER && detectRole(USER) === "driver") {
-    openTrips = openTrips.filter(t => isTripAssignedToDriver(t, USER));
+    const mine = openTrips.filter(t => isTripAssignedToDriver(t, USER));
+    blockedCnt = mine.filter(t => !dispatchReady(t)).length;
+    openTrips = mine.filter(dispatchReady);
   }
   const curSel = $("actTripSel").value;
   $("actTripSel").innerHTML = openTrips.length
@@ -2158,7 +2240,7 @@ function renderActiveTripPanel() {
 
   const t = openTrips.find(x => x.serial === $("actTripSel").value) || openTrips[0];
   if (!t) {
-    $("activeTripBox").innerHTML = "No active trip assigned to your account.";
+    $("activeTripBox").innerHTML = "No active trip assigned to your account." + (blockedCnt ? " <b>" + blockedCnt + " trip(s) waiting for 100% estimate payment — no payment, no vehicle.</b>" : "");
     $("endTripQrPanel").style.display = "none";
     return;
   }
@@ -2657,7 +2739,9 @@ async function addVoucher() {
   const lit = isFuel ? n($("vLit").value) : 0;
   let kmpl = "";
   if (isFuel && veh && odo > 0 && lit > 0) {
-    const prevFuel = expenses.find(x => x.category && x.category.includes("Fuel") && x.vehicle === veh && n(x.odo) > 0 && n(x.odo) < odo);
+    const prevFuel = expenses
+      .filter(x => x.category && x.category.includes("Fuel") && x.vehicle === veh && n(x.odo) > 0 && n(x.odo) < odo)
+      .sort((a, b) => n(b.odo) - n(a.odo))[0];
     if (prevFuel) kmpl = ((odo - n(prevFuel.odo)) / lit).toFixed(2);
   }
   const file = $("vPhoto").files && $("vPhoto").files[0];
@@ -2824,7 +2908,7 @@ function printMonthlyGstReport() {
       ${svcRows || `<tr><td colspan="7" style="border:1px solid #000;padding:4px">No trips in ${esc(r.month)}</td></tr>`}
     </table>
   </div>`;
-  setTimeout(() => window.print(), 150);
+  setTimeout(() => safePrint(), 150);
 }
 
 /* FLEET READINESS & 9:00 AM CYCLE */
@@ -2842,7 +2926,47 @@ function toggleMechanicHold(veh) {
   renderFleetTab();
 }
 
+function addVehicle() {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin can add vehicles.");
+  const prefix = $("nvClass").value;
+  const reg = String($("nvReg").value || "").toUpperCase().replace(/\s+/g, " ").trim();
+  if (!/^[A-Z]{2} ?\d{1,2} ?[A-Z]{1,3} ?\d{1,4}$/.test(reg)) {
+    return alert("Enter a valid registration number, e.g. AP 39 WJ 1234");
+  }
+  const full = prefix + " " + reg;
+  const norm = x => String(x).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(1);
+  if (VEH.some(v => norm(v) === norm(full))) return alert("This vehicle is already in the fleet.");
+  VEH.push(full);
+  saveLocalAll();
+  syncConfigToCloud();
+  $("nvReg").value = "";
+  renderAll();
+}
+
+function removeVehicle(veh) {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin can remove vehicles.");
+  if (trips.some(t => t.vehicle === veh && !t.closed && !t.cancelled)) {
+    return alert("Cannot remove " + veh + ": it has pending trips.");
+  }
+  if (!confirm("Remove " + veh + " from the fleet?\nPast trip records keep the vehicle number.")) return;
+  VEH = VEH.filter(v => v !== veh);
+  delete mechanicHolds[veh];
+  saveLocalAll();
+  syncConfigToCloud();
+  renderAll();
+}
+
 function renderFleetTab() {
+  if ($("fleetManageBox")) {
+    $("fleetManageBox").innerHTML = isAdminOrSuper() ? `<div class="g" style="margin:8px 0 12px;align-items:end">
+      <div><label>Vehicle Class</label><select id="nvClass">
+        <option value="E/">Maruti Eeco (E/)</option>
+        <option value="O/">Maruti Omni (O/)</option>
+        <option value="T/">Tempo Traveller (T/)</option></select></div>
+      <div><label>Registration No.</label><input id="nvReg" placeholder="AP 39 WJ 1234" autocapitalize="characters"></div>
+      <div><button class="b gbtn" type="button" onclick="addVehicle()">+ Add Vehicle</button></div>
+    </div>` : "";
+  }
   const cycle = getIstCycleKey();
   $("fleetStatusTable").innerHTML = `<table><tr><th>Vehicle</th><th>Class & Allowed Categories</th><th>09:00 AM Shift Check</th><th>Status</th><th>Action</th></tr>` +
     VEH.map(v => {
@@ -2852,7 +2976,7 @@ function renderFleetTab() {
       let badge = `<span class="badge warn">Pending 9:00 AM Check</span>`;
       if (hold) badge = `<span class="badge bad">HIDDEN / LOCKED: ${esc(hold)}</span>`;
       else if (sh && sh.status === "ACTIVE") badge = `<span class="badge ok">READY (${esc(sh.driver)})</span>`;
-      return `<tr><td><b>${esc(v)}</b></td><td>${esc(info.label)}</td><td>${sh ? esc(sh.startedAt) : "Not completed"}</td><td>${badge}</td><td><button class="b s ${hold ? "gbtn" : "r"}" onclick="toggleMechanicHold('${esc(v)}')">${hold ? "Release Hold" : "Mechanic Hold"}</button></td></tr>`;
+      return `<tr><td><b>${esc(v)}</b></td><td>${esc(info.label)}</td><td>${sh ? esc(sh.startedAt) : "Not completed"}</td><td>${badge}</td><td><button class="b s ${hold ? "gbtn" : "r"}" onclick="toggleMechanicHold('${esc(v)}')">${hold ? "Release Hold" : "Mechanic Hold"}</button>${isAdminOrSuper() ? ` <button class="b s r" onclick="removeVehicle('${esc(v)}')">Remove</button>` : ""}</td></tr>`;
     }).join("") + `</table>`;
 }
 
@@ -3364,7 +3488,8 @@ function syncConfigToCloud() {
   enqueuePost({
     __config: {
       users: USERS, rates: RATES, mp: MP, frz: FRZ, bat: BAT, meal: MEAL,
-      upiId: UPI_ID, upiName: UPI_NAME, staticQr: STATIC_QR_URL, overridePin: OVERRIDE_PIN
+      upiId: UPI_ID, upiName: UPI_NAME, staticQr: STATIC_QR_URL, overridePin: OVERRIDE_PIN,
+      vehicles: VEH
     }
   });
 }
@@ -3502,6 +3627,7 @@ function pull(manual) {
           if (d.config.upiName) UPI_NAME = d.config.upiName;
           if (d.config.staticQr) STATIC_QR_URL = d.config.staticQr;
           if (d.config.overridePin) OVERRIDE_PIN = d.config.overridePin;
+          if (Array.isArray(d.config.vehicles) && d.config.vehicles.length) VEH = d.config.vehicles.map(v => String(v));
         }
         if (Array.isArray(d.trips)) {
           const localMap = Object.fromEntries(trips.map(x => [x.serial, x]));
@@ -3509,7 +3635,19 @@ function pull(manual) {
             const prev = localMap[x.serial] || {};
             const otherStr = String(x.other || "");
             const edMatch = otherStr.match(/EDITED_BY:([^|]+)/);
-            return Object.assign({}, prev, x, {
+            let metaObj = {};
+            const mMatch = otherStr.match(/META:([^|\s]+)/);
+            if (mMatch) { try { metaObj = JSON.parse(decodeURIComponent(mMatch[1])) || {}; } catch (e) {} }
+            const metaFields = mMatch ? {
+              charges: Array.isArray(metaObj.c) ? metaObj.c : [],
+              advRows: Array.isArray(metaObj.a) ? metaObj.a : [],
+              balRows: Array.isArray(metaObj.b) ? metaObj.b : [],
+              discount: n(metaObj.d), waitingHours: n(metaObj.w),
+              driverType: metaObj.dt || prev.driverType || x.driverType || "",
+              estimate: (metaObj.e === "" || metaObj.e == null) ? (prev.estimate != null ? prev.estimate : null) : n(metaObj.e),
+              dispatchedBy: metaObj.dp || prev.dispatchedBy || ""
+            } : {};
+            return Object.assign({}, prev, x, metaFields, {
               closed: String(x.status) === "Paid",
               cancelled: String(x.status) === "Cancelled",
               editedBy: edMatch ? edMatch[1].trim() : (prev.editedBy || ""),
@@ -3528,6 +3666,7 @@ function pull(manual) {
         }
         ensureHrDefaultAccountsInUsers().then(() => {
           saveLocalAll();
+          validateActiveSession();
           setSyncBadge("ok", offlineQueue.length ? "Queued (" + offlineQueue.length + ")" : "Synced");
           renderAll();
         });
@@ -3558,6 +3697,7 @@ function renderAll() {
   renderVerifyTab();
   renderHrTab();
   renderTasksTab();
+  renderDashTab();
   renderLocationsTab();
   renderSettingsTab();
   $("shiftLogTable").innerHTML = `<table><tr><th>Cycle</th><th>Driver</th><th>Vehicle</th><th>Start Odo</th><th>Status</th><th>Time</th></tr>` +
@@ -3599,6 +3739,15 @@ async function forceHardReloadAndSync() {
   }
 }
 
+function validateActiveSession() {
+  if (!USER) return;
+  const rec = USERS.find(u => String(u.name).toLowerCase() === String(USER.name).toLowerCase());
+  if (!rec) { logout(); alert("Your account is no longer active. Please sign in again."); return; }
+  if (getDriverFreezeStatus(rec.name).frozen) { logout(); alert("Your account has been frozen. Contact Admin."); return; }
+  const newRole = detectRole(rec);
+  if (newRole !== USER.role) { USER.role = newRole; persistLoginSession(USER); }
+}
+
 function restoreSessionIfValid() {
   if (USER) return;
   const savedSess = readPersistedSession();
@@ -3608,6 +3757,7 @@ function restoreSessionIfValid() {
 }
 
 async function bootV8App() {
+  try { if ($("lf") && !$("connTestBtn")) $("lf").insertAdjacentHTML("afterend", '<button type="button" id="connTestBtn" class="b s" style="margin-top:6px" onclick="quickConnTest()">Check connection</button>'); } catch (e) {}
   loadLocalAll();
   await ensureHrDefaultAccountsInUsers();
   initBookingLookups();
@@ -3620,6 +3770,193 @@ async function bootV8App() {
   applyLanguage();
   restoreSessionIfValid();
 }
+
+
+/* DASHBOARD */
+function renderDashTab() {
+  const el = $("dashBox");
+  if (!el || !USER) return;
+  const td = today(), ym = td.slice(0, 7);
+  const live = trips.filter(t => !t.cancelled);
+  const sum = (a, f) => a.reduce((x, t) => x + n(f(t)), 0);
+  const dayT = live.filter(t => t.date === td), monT = live.filter(t => String(t.date).startsWith(ym));
+  const exM = expenses.filter(e => String(e.date).startsWith(ym)), exD = expenses.filter(e => e.date === td);
+  const cycle = getIstCycleKey();
+  const ready = VEH.filter(v => shifts.some(s => s.vehicle === v && s.cycle === cycle && s.status === "ACTIVE") && !mechanicHolds[v]).length;
+  const k = (l, v) => `<div>${l}<b>${v}</b></div>`;
+  const rows = VEH.map(v => {
+    const vt = monT.filter(t => t.vehicle === v);
+    return `<tr><td>${esc(v)}</td><td>${vt.length}</td><td>${inr(sum(vt, t => t.total))}</td></tr>`;
+  }).join("");
+  el.innerHTML = `<div class="kpi">${k("Trips today", dayT.length)}${k("Billed today", inr(sum(dayT, t => t.total)))}${k("Collected today", inr(sum(dayT, t => t.received)))}${k("Expenses today", inr(sum(exD, e => e.amount)))}</div>
+  <div class="kpi">${k("Trips this month", monT.length)}${k("Billed (month)", inr(sum(monT, t => t.total)))}${k("Collected (month)", inr(sum(monT, t => t.received)))}${k("Expenses (month)", inr(sum(exM, e => e.amount)))}${k("Net (month)", inr(sum(monT, t => t.received) - sum(exM, e => e.amount)))}</div>
+  <div class="kpi">${k("Pending trips", live.filter(t => !t.closed).length)}${k("Total dues", inr(sum(live, t => t.due)))}${k("Vehicles ready", ready + " / " + VEH.length)}${k("Cash overdue >24h", getOverdueCashList().length)}</div>
+  <div class="wrap"><table><tr><th>Vehicle</th><th>Trips (month)</th><th>Billed (month)</th></tr>${rows}</table></div>`;
+}
+
+/* DIAGNOSE */
+let DIAG_ROWS = [];
+function dg(group, name, status, detail, fix) { DIAG_ROWS.push({ group, name, status, detail: detail || "", fix: fix || "" }); }
+function diagText() {
+  return "SVIMS V8.3 diagnosis " + new Date().toISOString() + " by " + (USER ? USER.name : "-") + "\n" +
+    DIAG_ROWS.map(r => "[" + r.status.toUpperCase() + "] " + r.group + " / " + r.name + ": " + r.detail + (r.fix && r.status !== "ok" ? "  -> " + r.fix : "")).join("\n");
+}
+function copyDiagReport() {
+  const txt = diagText();
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => alert("Report copied."), () => prompt("Copy report:", txt));
+  else prompt("Copy report:", txt);
+}
+function renderDiag() {
+  const c = x => DIAG_ROWS.filter(r => r.status === x).length;
+  const bad = c("bad"), warn = c("warn");
+  $("diagOut").innerHTML = `<div class="box ${bad ? "bad" : warn ? "warn" : "ok"}"><b>${bad} problem(s) · ${warn} warning(s) · ${c("ok")} passed</b></div><div class="wrap"><table><tr><th>Area</th><th>Check</th><th>Result</th><th>Fix</th></tr>` +
+    DIAG_ROWS.map(r => `<tr><td>${esc(r.group)}</td><td>${esc(r.name)}</td><td><span class="badge ${r.status}">${esc(r.detail || r.status)}</span></td><td><small>${r.status === "ok" ? "" : esc(r.fix)}</small></td></tr>`).join("") + `</table></div>`;
+}
+async function fetchServer() {
+  const t0 = performance.now();
+  const r = await fetch(WEB_APP_URL + "?diag=1&t=" + Date.now(), { cache: "no-store" });
+  const ms = Math.round(performance.now() - t0);
+  if (!r.ok) return { ms, err: "HTTP " + r.status };
+  const txt = await r.text();
+  try { return { ms, d: JSON.parse(txt) }; } catch (e) { return { ms, err: "NOT_JSON" }; }
+}
+async function runDiagnosis() {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin can run diagnosis.");
+  DIAG_ROWS = [];
+  $("diagOut").textContent = "Running checks…";
+  const ua = navigator.userAgent || "";
+  const app = window.Android ? "Android app (bridge)" : /; wv\)/.test(ua) ? "Android WebView" : matchMedia("(display-mode: standalone)").matches ? "Installed app" : "Browser";
+  dg("Device", "Environment", "ok", app + " · " + screen.width + "x" + screen.height);
+  dg("Device", "Internet", navigator.onLine ? "ok" : "bad", navigator.onLine ? "Online" : "Offline", "Connect Wi-Fi or mobile data");
+  dg("Device", "HTTPS", window.isSecureContext ? "ok" : "warn", window.isSecureContext ? "Secure" : "Not secure", "Host over https — GPS and camera need it");
+  dg("Device", "Password hashing", (window.crypto && crypto.subtle) ? "ok" : "warn", (window.crypto && crypto.subtle) ? "Native" : "Fallback (slower, works)", "Use https for native hashing");
+  let ls = "ok"; try { localStorage.setItem("_t", "1"); localStorage.removeItem("_t"); } catch (e) { ls = "bad"; }
+  dg("Device", "Browser storage", ls, ls === "ok" ? "Working (login survives refresh)" : "Blocked", "Allow site data, avoid private mode; login will not persist");
+  dg("Device", "Printing", (window.Android && window.Android.print) || window.print ? "ok" : "warn", window.Android ? "Android bridge" : "Browser print", "In an Android wrapper expose Android.print() or print from browser");
+  try { const pm = await navigator.permissions.query({ name: "geolocation" }); dg("Device", "GPS permission", pm.state === "granted" ? "ok" : pm.state === "denied" ? "bad" : "warn", pm.state, "Allow location for the app in phone settings"); }
+  catch (e) { dg("Device", "GPS permission", "warn", "Cannot read state", "Allow location when asked"); }
+  dg("Device", "Camera", navigator.mediaDevices ? "ok" : "warn", navigator.mediaDevices ? "Available" : "Unavailable", "Allow camera/file access for the app");
+
+  let srv = null;
+  try { srv = await fetchServer(); } catch (e) { dg("Server", "Apps Script reachable", "bad", e.message || "Failed", "Check internet, URL, or that the deployment still exists"); }
+  if (srv && srv.err === "NOT_JSON") dg("Server", "Apps Script reachable", "bad", "Returned a web page, not data", "Deploy as Web app: Execute as Me, access Anyone, use the /exec URL");
+  else if (srv && srv.err) dg("Server", "Apps Script reachable", "bad", srv.err, "Redeploy the web app (new version) and check Executions log");
+  else if (srv && srv.d) {
+    const d = srv.d;
+    dg("Server", "Apps Script reachable", srv.ms > 6000 ? "warn" : "ok", srv.ms + " ms", "Slow server or network");
+    dg("Server", "Read result", d.result === "success" ? "ok" : "bad", d.result === "success" ? "success" : String(d.error || "error"), "Open Apps Script → Executions for the error");
+    ["trips", "expenses"].forEach(k => dg("Server", "Sheet data: " + k, Array.isArray(d[k]) ? "ok" : "bad", Array.isArray(d[k]) ? d[k].length + " rows" : "Missing", "Sheet tab name or header row does not match the script"));
+    const v2 = d.v2Data || {};
+    ["shifts", "washes", "tasks", "verifications", "hrRecords", "cashHandovers"].forEach(k => dg("Server", "Sheet data: " + k, Array.isArray(v2[k]) ? "ok" : "warn", Array.isArray(v2[k]) ? v2[k].length + " rows" : "Missing", "Script is not returning this list"));
+    dg("Server", "Settings saved", d.config ? "ok" : "warn", d.config ? "Found" : "None", "Save settings once as Admin");
+    if (d.config) {
+      const sv = d.config.vehicles;
+      dg("Server", "Vehicle list in sheet", Array.isArray(sv) && sv.length ? "ok" : "warn", Array.isArray(sv) && sv.length ? sv.length + " vehicles" : "Not stored (using built-in list)", "Press Test Settings Save; if still missing, Apps Script must store config.vehicles");
+      dg("Server", "Staff accounts", Array.isArray(d.config.users) && d.config.users.length ? "ok" : "warn", (d.config.users || []).length + " accounts", "");
+    }
+    const sample = (d.trips || [])[0];
+    if (sample) {
+      const miss = COLS.filter(c => !(c in sample));
+      dg("Server", "Trip sheet columns", miss.length ? "bad" : "ok", miss.length ? "Missing: " + miss.join(", ") : COLS.length + " columns OK", "Add the missing headers in row 1 of the trips sheet");
+    }
+  }
+
+  const seen = {}, dup = [];
+  trips.forEach(t => { if (seen[t.serial]) dup.push(t.serial); seen[t.serial] = 1; });
+  dg("Data", "Duplicate trip numbers", dup.length ? "bad" : "ok", dup.length ? dup.slice(0, 5).join(", ") : "None", "Two trips share a serial; fix one in the sheet");
+  const over = trips.filter(t => !t.cancelled && n(t.received) > n(t.total) + 1);
+  dg("Data", "Overpaid trips", over.length ? "warn" : "ok", over.length ? over.slice(0, 5).map(t => t.serial).join(", ") : "None", "Received is more than bill; review these trips");
+  const cdue = trips.filter(t => t.closed && n(t.due) > 0);
+  dg("Data", "Closed with balance due", cdue.length ? "warn" : "ok", cdue.length ? cdue.slice(0, 5).map(t => t.serial).join(", ") : "None", "Trips closed while money is due");
+  const badPh = trips.filter(t => !t.cancelled && t.phone && !/^\d{10}$/.test(String(t.phone).trim()));
+  dg("Data", "Mobile numbers", badPh.length ? "warn" : "ok", badPh.length ? badPh.length + " not 10 digits" : "All valid", "Edit those trips");
+  const unk = [...new Set(trips.map(t => t.vehicle).filter(v => v && !VEH.includes(v)))];
+  dg("Data", "Vehicles in trips", unk.length ? "warn" : "ok", unk.length ? "Not in fleet: " + unk.slice(0, 4).join(", ") : "All in fleet", "Add them in Fleet tab if still in use");
+  dg("Data", "Admin account", USERS.some(u => detectRole(u) === "superadmin") ? "ok" : "bad", "", "No Super Admin exists");
+  dg("Settings", "Override PIN", OVERRIDE_PIN === "1089" ? "warn" : "ok", OVERRIDE_PIN === "1089" ? "Still default" : "Changed", "Change it in Admin Settings");
+  dg("Settings", "UPI ID", UPI_ID ? "ok" : "bad", UPI_ID || "Empty", "Set UPI ID in Admin Settings");
+  dg("Settings", "Tariff rates", [RATES.ACLS, RATES.BLS, RATES.PTAS, RATES.MV].every(r => n(r[0]) > 0) ? "ok" : "bad", "", "A tariff rate is zero");
+  dg("App", "Recent app errors", ERR_LOG.length ? "bad" : "ok", ERR_LOG.length ? ERR_LOG.length + " logged" : "None", "See below");
+  ERR_LOG.slice(0, 12).forEach(e => dg("Errors", e.t + " · " + e.src, "bad", e.msg, "Send this report to the developer"));
+  renderDiag();
+}
+async function testConfigSave() {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin.");
+  $("diagOut").textContent = "Saving settings and reading them back (5 sec)…";
+  try {
+    syncConfigToCloud();
+    await sleep(5000);
+    const r = await fetchServer();
+    if (!r.d || !r.d.config) return alert("FAILED: server returned no settings. " + (r.err || ""));
+    const c = r.d.config, okV = Array.isArray(c.vehicles) && c.vehicles.length === VEH.length, okU = c.upiId === UPI_ID;
+    alert((okU ? "✔ Settings saved to sheet.\n" : "✘ Settings NOT saved (UPI mismatch).\n") + (okV ? "✔ Vehicles saved." : "✘ Vehicles NOT saved — Apps Script must store config.vehicles."));
+  } catch (e) { alert("FAILED: " + (e.message || e)); }
+  $("diagOut").textContent = "";
+}
+async function quickConnTest() {
+  const out = $("le"); out.textContent = "Checking…";
+  try {
+    const r = await fetchServer();
+    out.textContent = r.d ? "Server OK (" + r.ms + " ms)" + (r.d.result === "success" ? "" : " but returned error: " + (r.d.error || "")) : "Server problem: " + r.err;
+  } catch (e) { out.textContent = "Cannot reach server: " + (e.message || e); }
+}
+
+/* BACKUP & RESTORE */
+function buildBackupObject() {
+  return { app: "SVIMS-V8.3", at: istNow(), by: USER ? USER.name : "", trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, mechanicHolds,
+    config: { users: USERS.map(u => ({ name: u.name, role: u.role, h: u.h })), rates: RATES, mp: MP, frz: FRZ, bat: BAT, meal: MEAL, upiId: UPI_ID, upiName: UPI_NAME, overridePin: OVERRIDE_PIN, vehicles: VEH } };
+}
+function downloadBackup() {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin.");
+  const txt = JSON.stringify(buildBackupObject());
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" }));
+    a.download = "SVIMS_backup_" + today() + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { copyBackup(); }
+}
+function copyBackup() {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin.");
+  const txt = JSON.stringify(buildBackupObject());
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => alert("Backup copied. Paste it into a file and keep it safe."), () => prompt("Copy backup:", txt));
+  else prompt("Copy backup:", txt);
+}
+async function restoreBackup(input) {
+  const f = input.files && input.files[0];
+  input.value = "";
+  if (!f) return;
+  if (!USER || USER.role !== "superadmin") return alert("Only Super Admin can restore.");
+  if (!requireOnlineOrAlert("restore backup")) return;
+  let b;
+  try { b = JSON.parse(await f.text()); } catch (e) { return alert("Not a valid backup file."); }
+  if (!b || b.app !== "SVIMS-V8.3" || !Array.isArray(b.trips)) return alert("This file is not a V8.3 backup.");
+  if (!confirm("Restore " + b.trips.length + " trips and " + (b.expenses || []).length + " expenses (and settings) to Google Sheets? Existing rows with the same serial are overwritten.")) return;
+  const c = b.config || {};
+  if (Array.isArray(c.users)) USERS = mergeUsersWithDefaults(c.users);
+  if (c.rates) RATES = Object.assign(RATES, c.rates);
+  if (c.mp) MP = Object.assign(MP, c.mp);
+  if (c.frz) FRZ = Object.assign(FRZ, c.frz);
+  if (c.bat) BAT = c.bat;
+  if (c.meal) MEAL = Object.assign(MEAL, c.meal);
+  if (c.upiId) UPI_ID = c.upiId;
+  if (c.upiName) UPI_NAME = c.upiName;
+  if (c.overridePin) OVERRIDE_PIN = c.overridePin;
+  if (Array.isArray(c.vehicles) && c.vehicles.length) VEH = c.vehicles;
+  syncConfigToCloud();
+  for (const t of b.trips) { enqueuePost(buildSheetTripRow(t)); await sleep(400); }
+  for (const e of (b.expenses || [])) { enqueuePost({ __expense: e }); await sleep(400); }
+  alert("Restore sent. Press Force Refresh to confirm the data.");
+  pull(true);
+}
+
+(function hookSyncErrors() {
+  const orig = setSyncBadge;
+  setSyncBadge = function (state, label, detail) {
+    if (state === "bad") logErr("Sync", label + (detail ? ": " + detail : ""));
+    return orig.apply(this, arguments);
+  };
+})();
 
 if (document.readyState === "loading") {
   window.addEventListener("DOMContentLoaded", bootV8App, { once: true });
