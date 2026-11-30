@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f3b57">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V5</title>
+<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V7</title>
 <style>
 :root{
   --ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#ffffff;
@@ -95,7 +95,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="loginOverlay">
   <div class="lbox">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
-      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V5)</small></h2>
+      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V7)</small></h2>
       <button type="button" class="b s" id="loginLangBtn" onclick="toggleLang()">తెలుగు</button>
     </div>
     <form id="lf" method="post" action="javascript:void(0);" onsubmit="event.preventDefault();doLogin();return false;" autocomplete="off">
@@ -112,7 +112,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
 <aside id="drawer">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <b>SVIMS Menu V5</b>
+    <b>SVIMS Menu V7</b>
     <button class="b s r" type="button" onclick="toggleDrawer(false)">✕</button>
   </div>
   <div id="drawerList"></div>
@@ -127,7 +127,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       <button type="button" class="hbtn" onclick="goBack()" data-en="← Back" data-te="← వెనక్కి">← Back</button>
       <button type="button" class="hbtn" onclick="goHome()" data-en="Home" data-te="హోమ్">Home</button>
       <button type="button" class="hbtn" onclick="toggleDrawer(true)">☰ Menu</button>
-      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V5</h1>
+      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V7</h1>
     </div>
     <div class="hright">
       <select id="paper" style="width:auto;padding:4px 8px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)">
@@ -603,7 +603,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="printSheet"></div>
 <script>
 /* AUTOMATIC V4 SERVICE WORKER CACHE CLEANUP FOR ANDROID / PWA */
-(function clearStaleCachesForV5() {
+(function clearStaleCachesForV7() {
   try {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
@@ -765,23 +765,32 @@ function setSyncBadge(state, text) {
   el.textContent = text;
 }
 
+function getCustomUsers() {
+  const defaultNames = new Set(DEFAULT_USERS.map(u => String(u.name).toLowerCase()));
+  return USERS.filter(u => u && u.name && u.h && !defaultNames.has(String(u.name).toLowerCase()));
+}
+
 function saveLocalAll() {
   try {
-    localStorage.setItem("svims_v5_all", JSON.stringify({
-      trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, locations, mechanicHolds, offlineQueue
+    localStorage.setItem("svims_v7_all", JSON.stringify({
+      trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, locations, mechanicHolds, offlineQueue,
+      customUsers: getCustomUsers()
     }));
   } catch (e) {}
 }
 
 function loadLocalAll() {
   try {
-    const raw = JSON.parse(localStorage.getItem("svims_v5_all") || localStorage.getItem("svims_v3_all") || "null");
+    const raw = JSON.parse(localStorage.getItem("svims_v7_all") || localStorage.getItem("svims_v6_all") || localStorage.getItem("svims_v5_all") || localStorage.getItem("svims_v3_all") || "null");
     if (raw) {
       trips = raw.trips || []; expenses = raw.expenses || []; shifts = raw.shifts || [];
       washes = raw.washes || []; o2Logs = raw.o2Logs || []; swaps = raw.swaps || [];
       tasks = raw.tasks || []; verifications = raw.verifications || [];
       cashHandovers = raw.cashHandovers || []; hrRecords = raw.hrRecords || []; vehDocs = raw.vehDocs || [];
       locations = raw.locations || []; mechanicHolds = raw.mechanicHolds || {}; offlineQueue = raw.offlineQueue || [];
+      if (Array.isArray(raw.customUsers) && raw.customUsers.length) {
+        USERS = mergeUsersWithDefaults(raw.customUsers);
+      }
     }
   } catch (e) {}
 }
@@ -930,9 +939,23 @@ async function doLogin() {
   if (!nm || !pw) { $("le").textContent = "Enter username and password."; return; }
   if (!(window.crypto && crypto.subtle)) { $("le").textContent = "HTTPS required for secure sign-in."; return; }
 
+  await ensureHrDefaultAccountsInUsers();
   const h = await sha256Hex(nm + ":" + pw);
-  const rec = USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h)
+  let rec = USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h)
     || DEFAULT_USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h);
+  if (!rec && pw === "1234") {
+    const hrMatch = hrRecords.find(hr => {
+      const u = String(hr.defaultLoginUser || buildDefaultStaffUsername(hr.name)).trim().toLowerCase();
+      return u === nm;
+    });
+    if (hrMatch) {
+      const acctRole = mapHrRoleToAccountRole(hrMatch.role);
+      rec = { name: nm, role: acctRole, h };
+      if (!USERS.some(u => String(u.name).toLowerCase() === nm)) USERS.push(rec);
+      saveLocalAll();
+      syncConfigToCloud();
+    }
+  }
   if (rec) {
     $("lu").value = ""; $("lp").value = "";
     const resolved = Object.assign({}, rec, { role: detectRole(rec) });
@@ -945,12 +968,30 @@ async function doLogin() {
 const SESSION_TTL_MS = 3 * 60 * 60 * 1000; // Minimum 3 hours login persistence
 
 function persistLoginSession(u) {
+  if (!u || !u.name) return;
+  const payload = JSON.stringify({
+    user: u,
+    expiresAt: Date.now() + SESSION_TTL_MS
+  });
+  try { localStorage.setItem("svims_v7_session", payload); } catch (e) {}
+  try { window.name = "SVIMS_V7_SESSION::" + payload; } catch (e) {}
+}
+
+function readPersistedSession() {
   try {
-    localStorage.setItem("svims_v5_session", JSON.stringify({
-      user: u,
-      expiresAt: Date.now() + SESSION_TTL_MS
-    }));
+    const raw = (localStorage.getItem("svims_v7_session") || localStorage.getItem("svims_v6_session") || localStorage.getItem("svims_v5_session"));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.user && parsed.user.name) return parsed;
+    }
   } catch (e) {}
+  try {
+    if (window.name && window.name.startsWith("SVIMS_V7_SESSION::")) {
+      const parsed = JSON.parse(window.name.slice("SVIMS_V7_SESSION::".length));
+      if (parsed && parsed.user && parsed.user.name) return parsed;
+    }
+  } catch (e) {}
+  return null;
 }
 
 function setUser(u) {
@@ -975,21 +1016,17 @@ function setUser(u) {
 
 function logout() {
   USER = null;
-  try {
-    localStorage.removeItem("svims_v5_session");
-    sessionStorage.removeItem("svims_v5_user");
-  } catch (e) {}
+  try { localStorage.removeItem("svims_v7_session"); } catch (e) {}
+  try { if (window.name && window.name.startsWith("SVIMS_V7_SESSION::")) window.name = ""; } catch (e) {}
   $("loginOverlay").style.display = "flex";
 }
 
 function checkSessionExpiry() {
   if (!USER) return;
-  try {
-    const savedSess = JSON.parse(localStorage.getItem("svims_v5_session") || "null");
-    if (!savedSess || Date.now() >= (savedSess.expiresAt || 0)) {
-      logout();
-    }
-  } catch (e) {}
+  const savedSess = readPersistedSession();
+  if (!savedSess || Date.now() >= (savedSess.expiresAt || 0)) {
+    logout();
+  }
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -2417,11 +2454,42 @@ function toggleHrDriverType() {
   $("hrDriverTypeWrap").style.display = $("hrRole").value === "Driver" ? "block" : "none";
 }
 
-function saveHrRecord() {
+function buildDefaultStaffUsername(fullName) {
+  const clean = String(fullName || "").replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
+  if (clean.length >= 4) return clean.slice(0, 4);
+  return (clean + "user").slice(0, 4);
+}
+
+function mapHrRoleToAccountRole(hrRole) {
+  const r = String(hrRole || "").trim().toLowerCase();
+  if (r === "mechanic") return "mechanic";
+  if (r === "supervisor") return "supervisor";
+  return "driver";
+}
+
+async function saveHrRecord() {
   const name = $("hrName").value.trim();
   if (!name) return alert("Enter staff or driver name.");
   const role = $("hrRole").value;
   const driverType = role === "Driver" ? $("hrDriverType").value : "";
+
+  let baseUname = buildDefaultStaffUsername(name);
+  let candidateUname = baseUname;
+  let suffix = 1;
+  while (USERS.some(u => String(u.name).toLowerCase() === candidateUname && !hrRecords.some(h => h.name.trim().toLowerCase() === name.toLowerCase() && h.defaultLoginUser === candidateUname))) {
+    candidateUname = (baseUname.slice(0, 3) + suffix);
+    suffix++;
+  }
+
+  const acctRole = mapHrRoleToAccountRole(role);
+  const hash = await sha256Hex(candidateUname + ":1234");
+  const existingUserIdx = USERS.findIndex(u => String(u.name).toLowerCase() === candidateUname);
+  if (existingUserIdx >= 0) {
+    USERS[existingUserIdx] = Object.assign({}, USERS[existingUserIdx], { name: candidateUname, role: acctRole, h: hash });
+  } else {
+    USERS.push({ name: candidateUname, role: acctRole, h: hash });
+  }
+
   const rec = {
     id: "HR_" + Date.now(),
     name,
@@ -2431,7 +2499,9 @@ function saveHrRecord() {
     aadhaar: $("hrAadhaar").value,
     dlNo: $("hrDlNo").value,
     dlExp: $("hrDlExp").value,
-    vacDate: $("hrVacDate").value
+    vacDate: $("hrVacDate").value,
+    defaultLoginUser: candidateUname,
+    defaultPass: "1234"
   };
   const idx = hrRecords.findIndex(x => x.name.trim().toLowerCase() === name.toLowerCase() && x.role === role);
   if (idx >= 0) hrRecords[idx] = rec;
@@ -2439,9 +2509,11 @@ function saveHrRecord() {
 
   saveLocalAll();
   enqueuePost({ __hr: rec });
+  syncConfigToCloud();
   refreshAllDriverDropdowns();
   renderHrTab();
-  alert("Saved enrollment for " + name + (driverType ? " (" + driverType + " Driver)" : "") + ".");
+  renderSettingsTab();
+  alert("Saved enrollment for " + name + " · Default login created: User '" + candidateUname + "' / Password '1234'.");
 }
 
 function saveVehDoc() {
@@ -2455,8 +2527,11 @@ function saveVehDoc() {
 
 function renderHrTab() {
   toggleHrDriverType();
-  $("hrTable").innerHTML = `<table><tr><th>Name</th><th>Role</th><th>Classification</th><th>Mobile</th><th>ID Ref</th><th>DL No & Expiry</th><th>Vaccination</th></tr>` +
-    (hrRecords.map(h => `<tr><td><b>${esc(h.name)}</b></td><td>${esc(h.role)}</td><td>${h.driverType ? `<span class="badge ${h.driverType==="Acting"?"warn":"ok"}">${esc(h.driverType)}</span>` : "—"}</td><td>${esc(h.phone)}</td><td>${esc(h.aadhaar)}</td><td>${esc(h.dlNo)} (${esc(h.dlExp)})</td><td>${esc(h.vacDate)}</td></tr>`).join("") || `<tr><td colspan="7">No enrollment records added yet.</td></tr>`) + `</table>`;
+  $("hrTable").innerHTML = `<table><tr><th>Name</th><th>Default Login</th><th>Role</th><th>Classification</th><th>Mobile</th><th>DL No & Expiry</th><th>Vaccination</th></tr>` +
+    (hrRecords.map(h => {
+      const loginInfo = h.defaultLoginUser ? `<b>${esc(h.defaultLoginUser)}</b> / <code>${esc(h.defaultPass || "1234")}</code>` : `<b>${esc(buildDefaultStaffUsername(h.name))}</b> / <code>1234</code>`;
+      return `<tr><td><b>${esc(h.name)}</b></td><td>${loginInfo}</td><td>${esc(h.role)}</td><td>${h.driverType ? `<span class="badge ${h.driverType==="Acting"?"warn":"ok"}">${esc(h.driverType)}</span>` : "—"}</td><td>${esc(h.phone)}</td><td>${esc(h.dlNo)} (${esc(h.dlExp)})</td><td>${esc(h.vacDate)}</td></tr>`;
+    }).join("") || `<tr><td colspan="7">No enrollment records added yet.</td></tr>`) + `</table>`;
 
   $("vehDocTable").innerHTML = `<table><tr><th>Vehicle</th><th>RC Exp</th><th>Insurance Exp</th><th>FC Exp</th><th>PUC Exp</th><th>Service KM</th></tr>` +
     (vehDocs.map(d => `<tr><td><b>${esc(d.vehicle)}</b></td><td>${esc(d.rc)}</td><td>${esc(d.ins)}</td><td>${esc(d.fc)}</td><td>${esc(d.puc)}</td><td>${esc(d.svcKm)}</td></tr>`).join("") || `<tr><td colspan="6">No vehicle documents saved yet.</td></tr>`) + `</table>`;
@@ -2620,6 +2695,11 @@ function saveAdminSettings() {
 function mergeUsersWithDefaults(cloudUsers) {
   const map = new Map();
   DEFAULT_USERS.forEach(u => map.set(u.name.toLowerCase(), Object.assign({}, u)));
+  (USERS || []).forEach(u => {
+    if (!u || !u.name || !u.h) return;
+    const k = String(u.name).trim().toLowerCase();
+    map.set(k, Object.assign({}, u, { name: k }));
+  });
   (cloudUsers || []).forEach(cu => {
     if (!cu || !cu.name) return;
     const k = String(cu.name).trim().toLowerCase();
@@ -2631,6 +2711,28 @@ function mergeUsersWithDefaults(cloudUsers) {
     });
   });
   return [...map.values()].filter(u => u.h);
+}
+
+async function ensureHrDefaultAccountsInUsers() {
+  if (!Array.isArray(hrRecords) || !hrRecords.length) return false;
+  let changed = false;
+  for (const h of hrRecords) {
+    if (!h || !h.name) continue;
+    const uname = String(h.defaultLoginUser || buildDefaultStaffUsername(h.name)).trim().toLowerCase();
+    if (!uname) continue;
+    const acctRole = mapHrRoleToAccountRole(h.role);
+    const defaultHash = await sha256Hex(uname + ":" + (h.defaultPass || "1234"));
+    const idx = USERS.findIndex(u => String(u.name).toLowerCase() === uname);
+    if (idx < 0) {
+      USERS.push({ name: uname, role: acctRole, h: defaultHash });
+      changed = true;
+    } else if (!USERS[idx].h) {
+      USERS[idx].h = defaultHash;
+      changed = true;
+    }
+  }
+  if (changed) saveLocalAll();
+  return changed;
 }
 
 /* CLOUD PULL & MASTER RENDER */
@@ -2675,9 +2777,11 @@ function pull(manual) {
           if (Array.isArray(d.v2Data.hrRecords)) hrRecords = d.v2Data.hrRecords;
           if (Array.isArray(d.v2Data.cashHandovers)) cashHandovers = d.v2Data.cashHandovers;
         }
-        saveLocalAll();
-        setSyncBadge("ok", offlineQueue.length ? "Queued (" + offlineQueue.length + ")" : "Synced");
-        renderAll();
+        ensureHrDefaultAccountsInUsers().then(() => {
+          saveLocalAll();
+          setSyncBadge("ok", offlineQueue.length ? "Queued (" + offlineQueue.length + ")" : "Synced");
+          renderAll();
+        });
       } else {
         setSyncBadge("bad", "Sync Error");
       }
@@ -2714,8 +2818,17 @@ function renderAll() {
     (o2Logs.slice(0, 20).map(o => `<tr><td>${esc(o.vehicle)}</td><td>${esc(o.action)}</td><td>${esc(o.psi)}</td><td>${o.photoUrl?`<img class="thumb" src="${esc(o.photoUrl)}">`:""}</td><td>${esc(o.at)}</td></tr>`).join("") || `<tr><td colspan="5">No O2 logs yet.</td></tr>`) + `</table>`;
 }
 
-window.addEventListener("DOMContentLoaded", () => {
+function restoreSessionIfValid() {
+  if (USER) return;
+  const savedSess = readPersistedSession();
+  if (savedSess && savedSess.user && savedSess.user.name && Date.now() < (savedSess.expiresAt || 0)) {
+    setUser(savedSess.user);
+  }
+}
+
+async function bootV7App() {
   loadLocalAll();
+  await ensureHrDefaultAccountsInUsers();
   initBookingLookups();
   initShiftUi();
   initBattaTab();
@@ -2724,15 +2837,14 @@ window.addEventListener("DOMContentLoaded", () => {
     if (savedLang) LANG = savedLang;
   } catch (e) {}
   applyLanguage();
+  restoreSessionIfValid();
+}
 
-  try {
-    const savedSess = JSON.parse(localStorage.getItem("svims_v5_session") || "null");
-    if (savedSess && savedSess.user && savedSess.user.name && Date.now() < (savedSess.expiresAt || 0)) {
-      setUser(savedSess.user);
-      return;
-    }
-  } catch (e) {}
-});
+if (document.readyState === "loading") {
+  window.addEventListener("DOMContentLoaded", bootV7App, { once: true });
+} else {
+  bootV7App();
+}
 </script>
 </body>
 </html>
