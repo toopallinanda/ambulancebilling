@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f3b57">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8 (Online Only)</title>
+<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8.1 (Online Only)</title>
 <style>
 :root{
   --ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#ffffff;
@@ -82,6 +82,11 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 @media(max-width:680px){input,select,textarea{font-size:16px}.pay,.chg-row{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(2,1fr)}}
 
 #printSheet{display:none}
+.fab-refresh{position:fixed;right:16px;bottom:calc(18px + var(--sb));z-index:65;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1f3b57,#2f6fed);color:#fff;border:2px solid #fff;border-radius:999px;padding:10px 14px;font:700 12px/1 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;box-shadow:0 6px 20px rgba(31,59,87,.32);cursor:pointer;touch-action:manipulation}
+.fab-refresh:hover{filter:brightness(1.06)}
+.fab-refresh.spinning .fab-ico{display:inline-block;animation:svimsSpin .8s linear infinite}
+@keyframes svimsSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media print{.fab-refresh{display:none!important}}
 @media print{
   html,body,.shell{height:auto!important;overflow:visible!important;background:#fff!important}
   body > *:not(#printSheet){display:none!important}
@@ -601,6 +606,11 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 </div>
 
 <div id="printSheet"></div>
+<button type="button" id="fabRefreshBtn" class="fab-refresh" onclick="forceHardReloadAndSync()" title="Force reload latest version & sync cloud data" aria-label="Force Refresh & Sync">
+  <span class="fab-ico">⟳</span>
+  <span data-en="Force Refresh" data-te="ఫోర్స్ రిఫ్రెష్">Force Refresh</span>
+</button>
+
 <script>
 /* AUTOMATIC V4 SERVICE WORKER CACHE CLEANUP FOR ANDROID / PWA */
 (function clearStaleCachesForV8() {
@@ -845,6 +855,28 @@ function resolveDriverClassification(driverName) {
   return found ? found.driverType : "Salaried";
 }
 
+function isTripAssignedToDriver(trip, userObj) {
+  if (!trip || !userObj) return false;
+  if (detectRole(userObj) !== "driver") return true;
+  const uName = String(userObj.name || "").trim().toLowerCase();
+  if (!uName) return false;
+  const candidateKeys = new Set([uName]);
+  hrRecords.forEach(h => {
+    if (!h || !h.name) return;
+    const hLogin = String(h.defaultLoginUser || buildDefaultStaffUsername(h.name)).trim().toLowerCase();
+    const hFull = String(h.name || "").trim().toLowerCase();
+    if (hLogin === uName || hFull === uName) {
+      if (hFull) candidateKeys.add(hFull);
+      if (hLogin) candidateKeys.add(hLogin);
+    }
+  });
+  const drv = String(trip.driver || "").trim().toLowerCase();
+  const actDrv = String(trip.actingDriver || "").trim().toLowerCase();
+  return (drv && candidateKeys.has(drv)) || (actDrv && candidateKeys.has(actDrv));
+}
+
+
+
 function populateDriverSelect(selectId, selectedName, includeEmptyLabel) {
   const sel = $(selectId);
   if (!sel) return;
@@ -860,11 +892,19 @@ function populateDriverSelect(selectId, selectedName, includeEmptyLabel) {
 }
 
 function refreshAllDriverDropdowns() {
+  const isDrv = USER && USER.role === "driver";
+  const drvDefault = isDrv ? USER.name : null;
   populateDriverSelect("bkDriver", null, "— Select Enrolled Driver —");
   onBookDriverSelect();
-  populateDriverSelect("shDriver", USER && USER.role === "driver" ? USER.name : null, "— Select Driver —");
-  populateDriverSelect("chDriver", null, "— Select Driver —");
-  populateDriverSelect("btName", null, "— Select Enrolled Driver —");
+  populateDriverSelect("shDriver", drvDefault, "— Select Driver —");
+  populateDriverSelect("chDriver", drvDefault, "— Select Driver —");
+  populateDriverSelect("btName", drvDefault, "— Select Enrolled Driver —");
+  ["shDriver", "chDriver", "btName"].forEach(id => {
+    if ($(id)) {
+      if (isDrv) $(id).value = USER.name;
+      $(id).disabled = Boolean(isDrv);
+    }
+  });
   onBattaDriverSelect();
 }
 
@@ -1078,9 +1118,62 @@ async function captureAndStampPhoto(file, category, label, veh) {
   return stamped;
 }
 
+function sha256FallbackJs(ascii) {
+  const rightRotate = (v, a) => (v >>> a) | (v << (32 - a));
+  const mathPow = Math.pow, maxWord = mathPow(2, 32);
+  let i, j, result = "";
+  const words = [], asciiBitLength = ascii.length * 8;
+  const hash = [], k = [];
+  let primeCounter = 0;
+  const isComposite = {};
+  for (let candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += "\x80";
+  while (ascii.length % 64 - 56) ascii += "\x00";
+  for (i = 0; i < ascii.length; i++) {
+    j = ascii.charCodeAt(i);
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = (asciiBitLength / maxWord) | 0;
+  words[words.length] = asciiBitLength;
+  for (j = 0; j < words.length;) {
+    const w = words.slice(j, j += 16);
+    const oldHash = hash.slice(0);
+    for (i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+        (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+      const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash.unshift((temp1 + temp2) | 0);
+      hash.pop();
+      hash[4] = (hash[4] + temp1) | 0;
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? 0 : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+
 async function sha256Hex(str) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  try {
+    if (window.crypto && crypto.subtle && typeof TextEncoder !== "undefined") {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch (e) {}
+  const utf8 = unescape(encodeURIComponent(str));
+  return sha256FallbackJs(utf8);
 }
 
 function detectRole(u) {
@@ -1111,7 +1204,7 @@ async function doLogin() {
   const pw = String($("lp").value || "");
   $("le").textContent = "";
   if (!nm || !pw) { $("le").textContent = "Enter username and password."; return; }
-  if (!(window.crypto && crypto.subtle)) { $("le").textContent = "HTTPS required for secure sign-in."; return; }
+  
 
   await ensureHrDefaultAccountsInUsers();
   const h = await sha256Hex(nm + ":" + pw);
@@ -1144,33 +1237,29 @@ async function doLogin() {
   }
 }
 
-const SESSION_TTL_MS = 3 * 60 * 60 * 1000; // Minimum 3 hours login persistence
+const SESSION_TTL_MS = 3 * 60 * 60 * 1000; // Minimum 3 hours inactivity timeout
+let LAST_ACTIVE_MS = 0;
 
 function persistLoginSession(u) {
-  // Do not store login session on PC storage
+  LAST_ACTIVE_MS = Date.now();
   purgePcStorage();
 }
 
 function readPersistedSession() {
-  // Online-only mode: always require fresh sign-in over active internet
   purgePcStorage();
   return null;
 }
 
 function setUser(u) {
   USER = u;
+  LAST_ACTIVE_MS = Date.now();
   persistLoginSession(u);
   $("loginOverlay").style.display = "none";
   $("who").textContent = u.name + " (" + u.role + ")";
   refreshAllDriverDropdowns();
   if (u.role === "driver") {
     $("shDriver").value = u.name;
-    let lockedVeh = localStorage.getItem("svims_drv_veh_" + u.name) || sessionStorage.getItem("svims_drv_veh_" + u.name);
-    if (!lockedVeh) {
-      lockedVeh = VEH[0];
-      try { localStorage.setItem("svims_drv_veh_" + u.name, lockedVeh); } catch (e) {}
-    }
-    $("shVehicle").value = lockedVeh;
+    $("shVehicle").value = VEH[0];
   }
   broadcastMyLocation();
   showTab("home");
@@ -1179,15 +1268,14 @@ function setUser(u) {
 
 function logout() {
   USER = null;
-  try { localStorage.removeItem("svims_v7_session"); } catch (e) {}
-  try { if (window.name && window.name.startsWith("SVIMS_V7_SESSION::")) window.name = ""; } catch (e) {}
+  LAST_ACTIVE_MS = 0;
+  purgePcStorage();
   $("loginOverlay").style.display = "flex";
 }
 
 function checkSessionExpiry() {
   if (!USER) return;
-  const savedSess = readPersistedSession();
-  if (!savedSess || Date.now() >= (savedSess.expiresAt || 0)) {
+  if (LAST_ACTIVE_MS > 0 && (Date.now() - LAST_ACTIVE_MS) >= SESSION_TTL_MS) {
     logout();
   }
 }
@@ -1197,16 +1285,16 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
     checkSessionExpiry();
   }
-  if (USER) persistLoginSession(USER);
+  if (USER) LAST_ACTIVE_MS = Date.now();
 });
 
 ["click", "keydown", "touchstart"].forEach(evt => {
   document.addEventListener(evt, () => {
-    if (USER) persistLoginSession(USER);
+    if (USER) LAST_ACTIVE_MS = Date.now();
   }, { passive: true });
 });
 
-setInterval(checkSessionExpiry, 60 * 1000);
+setInterval(checkSessionExpiry, 5 * 60 * 1000);
 
 function showTab(tabId) {
   if (TAB_STACK[TAB_STACK.length - 1] !== tabId) TAB_STACK.push(tabId);
@@ -1729,8 +1817,11 @@ function cancelBillTrip(serial) {
 function renderTripsTab() {
   const q = ($("tripSearch").value || "").toLowerCase();
   const canManage = isAdminOrSuper();
-  const pend = trips.filter(t => !t.closed && !t.cancelled && (!q || [t.serial, t.customer, t.phone, t.vehicle, t.driver].join(" ").toLowerCase().includes(q)));
-  const archive = trips.filter(t => (t.closed || t.cancelled) && (!q || [t.serial, t.customer, t.phone, t.vehicle, t.driver].join(" ").toLowerCase().includes(q)));
+  const roleFilteredTrips = (USER && detectRole(USER) === "driver")
+    ? trips.filter(t => isTripAssignedToDriver(t, USER))
+    : trips;
+  const pend = roleFilteredTrips.filter(t => !t.closed && !t.cancelled && (!q || [t.serial, t.customer, t.phone, t.vehicle, t.driver].join(" ").toLowerCase().includes(q)));
+  const archive = roleFilteredTrips.filter(t => (t.closed || t.cancelled) && (!q || [t.serial, t.customer, t.phone, t.vehicle, t.driver].join(" ").toLowerCase().includes(q)));
 
   $("pendTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Total</th><th>Due</th><th>Edited By</th><th>Actions</th></tr>` +
     (pend.length ? pend.map(t => `<tr>
@@ -1985,7 +2076,7 @@ async function submitShiftStart() {
   enqueuePost({ __shift: shiftRec });
   renderAll();
   if (criticalLockReason) alert("VEHICLE LOCKED: " + criticalLockReason + ". Vehicle blocked from Ready status.");
-  else alert("Shift started and 360° inspection synced for " + veh);
+  else { startShiftCountdown(); alert("Shift started and 360° inspection synced for " + veh); }
 }
 
 function endCurrentShift() {
@@ -2023,17 +2114,18 @@ function toggleEndTripRef() {
 
 function renderActiveTripPanel() {
   let openTrips = trips.filter(t => !t.closed && !t.cancelled);
-  if (USER && USER.role === "driver") {
-    const mine = openTrips.filter(t => String(t.driver || "").toLowerCase() === USER.name.toLowerCase());
-    if (mine.length) openTrips = mine;
+  if (USER && detectRole(USER) === "driver") {
+    openTrips = openTrips.filter(t => isTripAssignedToDriver(t, USER));
   }
   const curSel = $("actTripSel").value;
-  $("actTripSel").innerHTML = openTrips.map(t => `<option value="${esc(t.serial)}">${esc(t.serial)} · ${esc(t.customer)} (${esc(t.vehicle)})</option>`).join("");
+  $("actTripSel").innerHTML = openTrips.length
+    ? openTrips.map(t => `<option value="${esc(t.serial)}">${esc(t.serial)} · ${esc(t.customer)} (${esc(t.vehicle)})</option>`).join("")
+    : `<option value="">No trip assigned to you</option>`;
   if (curSel && openTrips.some(x => x.serial === curSel)) $("actTripSel").value = curSel;
 
   const t = openTrips.find(x => x.serial === $("actTripSel").value) || openTrips[0];
   if (!t) {
-    $("activeTripBox").innerHTML = "No active trip assigned.";
+    $("activeTripBox").innerHTML = "No active trip assigned to your account.";
     $("endTripQrPanel").style.display = "none";
     return;
   }
@@ -2162,11 +2254,10 @@ function getTripCollectionMeta(t) {
 }
 
 function getDriverEndTripCandidates() {
-  const isDrv = USER && USER.role === "driver";
-  const drvName = USER ? USER.name.toLowerCase() : "";
+  const isDrv = USER && detectRole(USER) === "driver";
   return trips.filter(t => {
     if (t.cancelled) return false;
-    if (isDrv && String(t.driver || "").toLowerCase() !== drvName) return false;
+    if (isDrv && !isTripAssignedToDriver(t, USER)) return false;
     const meta = getTripCollectionMeta(t);
     return meta.amount > 0 && (Boolean(t.endTripLog) || t.tripStage === "Completed at Office" || !t.closed);
   });
@@ -2389,8 +2480,11 @@ function initBattaTab() {
   const tripSel = $("btTripSel");
   if (tripSel) {
     const prev = tripSel.value;
-    tripSel.innerHTML = `<option value="">— Manual Entry —</option>` + trips.slice(0, 80).map(t => `<option value="${esc(t.serial)}">${esc(t.serial)} · ${esc(t.driver || "Driver")} (${t.distance} KM)</option>`).join("");
-    if (prev) tripSel.value = prev;
+    const battaTrips = (USER && detectRole(USER) === "driver")
+      ? trips.filter(t => isTripAssignedToDriver(t, USER))
+      : trips;
+    tripSel.innerHTML = `<option value="">— Manual Entry —</option>` + battaTrips.slice(0, 80).map(t => `<option value="${esc(t.serial)}">${esc(t.serial)} · ${esc(t.driver || "Driver")} (${t.distance} KM)</option>`).join("");
+    if (prev && battaTrips.some(x => x.serial === prev)) tripSel.value = prev;
   }
   populateDriverSelect("btName", null, "— Select Enrolled Driver —");
   onBattaDriverSelect();
@@ -3040,14 +3134,27 @@ async function ensureHrDefaultAccountsInUsers() {
     const uname = String(h.defaultLoginUser || buildDefaultStaffUsername(h.name)).trim().toLowerCase();
     if (!uname) continue;
     const acctRole = mapHrRoleToAccountRole(h.role);
+    const isFrozen = h.status === "ON_LEAVE" || h.status === "LEFT_ORG";
     const defaultHash = await sha256Hex(uname + ":" + (h.defaultPass || "1234"));
     const idx = USERS.findIndex(u => String(u.name).toLowerCase() === uname);
     if (idx < 0) {
-      USERS.push({ name: uname, role: acctRole, h: defaultHash });
+      USERS.push({
+        name: uname,
+        role: acctRole,
+        h: defaultHash,
+        frozen: isFrozen,
+        freezeCode: isFrozen ? h.status : "ACTIVE",
+        freezeReason: h.freezeReason || ""
+      });
       changed = true;
-    } else if (!USERS[idx].h) {
-      USERS[idx].h = defaultHash;
-      changed = true;
+    } else {
+      if (!USERS[idx].h) { USERS[idx].h = defaultHash; changed = true; }
+      if (isFrozen && !USERS[idx].frozen) {
+        USERS[idx].frozen = true;
+        USERS[idx].freezeCode = h.status;
+        USERS[idx].freezeReason = h.freezeReason || "";
+        changed = true;
+      }
     }
   }
   if (changed) saveLocalAll();
@@ -3146,6 +3253,37 @@ function renderAll() {
     (washes.slice(0, 20).map(w => `<tr><td>${esc(w.vehicle)}</td><td><span class="badge ${w.stage==="COMPLETED"?"ok":"warn"}">${esc(w.stage)}</span></td><td>${esc(w.washType)}</td><td>${w.beforePhoto?`<img class="thumb" src="${esc(w.beforePhoto)}">`:""}</td><td>${w.afterPhoto?`<img class="thumb" src="${esc(w.afterPhoto)}">`:""}</td></tr>`).join("") || `<tr><td colspan="5">No washes logged.</td></tr>`) + `</table>`;
   $("o2List").innerHTML = `<table><tr><th>Vehicle</th><th>Action</th><th>PSI</th><th>Photo</th><th>Time</th></tr>` +
     (o2Logs.slice(0, 20).map(o => `<tr><td>${esc(o.vehicle)}</td><td>${esc(o.action)}</td><td>${esc(o.psi)}</td><td>${o.photoUrl?`<img class="thumb" src="${esc(o.photoUrl)}">`:""}</td><td>${esc(o.at)}</td></tr>`).join("") || `<tr><td colspan="5">No O2 logs yet.</td></tr>`) + `</table>`;
+}
+
+async function forceHardReloadAndSync() {
+  purgePcStorage();
+  const btn = $("fabRefreshBtn");
+  if (btn) btn.classList.add("spinning");
+  recordSyncDiagnostic({ lastAction: "Floating Force Refresh & Reload" });
+  if (!hasActiveInternet()) {
+    if (btn) btn.classList.remove("spinning");
+    setSyncBadge("bad", "Internet Required", "Active internet connection is required to force-load from cloud.");
+    alert("Active internet connection required to force-load. No data is stored on this PC.");
+    return;
+  }
+  try {
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+  } catch (e) {}
+  try {
+    const baseUrl = window.location.origin + window.location.pathname;
+    const hashPart = window.location.hash || "";
+    window.location.replace(baseUrl + "?v=8&force_reload=" + Date.now() + hashPart);
+  } catch (e) {
+    pull(true);
+    if (btn) btn.classList.remove("spinning");
+  }
 }
 
 function restoreSessionIfValid() {
