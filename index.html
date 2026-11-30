@@ -1252,6 +1252,39 @@ function detectRole(u) {
   return r;
 }
 
+async function refreshAuthFromServer() {
+  try {
+    const r = await fetchServer();
+    const d = r.d;
+    if (!d || d.result !== "success") return false;
+    if (d.config && Array.isArray(d.config.users)) USERS = mergeUsersWithDefaults(d.config.users);
+    ((d.v2Data || {}).hrRecords || []).forEach(hr => {
+      const u = String(hr.defaultLoginUser || buildDefaultStaffUsername(hr.name || "")).trim().toLowerCase();
+      const ph = hr.passwordHash;
+      if (u && ph && String(ph).length === 64) {
+        const acc = USERS.find(a => String(a.name).toLowerCase() === u);
+        if (acc) acc.h = String(ph);
+      }
+    });
+    return true;
+  } catch (e) { logErr("Login refresh", e.message || e); return false; }
+}
+
+async function verifyPasswordSaved(target, newHash) {
+  await sleep(5000);
+  try {
+    const r = await fetchServer();
+    const d = r.d || {};
+    const cu = ((d.config || {}).users || []).find(u => String(u.name).toLowerCase() === target);
+    const hr = ((d.v2Data || {}).hrRecords || []).find(h => String(h.defaultLoginUser || buildDefaultStaffUsername(h.name || "")).trim().toLowerCase() === target);
+    if ((cu && cu.h === newHash) || (hr && hr.passwordHash === newHash)) {
+      alert("✔ Password for '" + target + "' is confirmed saved on the server. It will work on every device.");
+    } else {
+      alert("✘ The new password for '" + target + "' did NOT reach the server, so other devices will reject it. Open Diagnose and press Run Full Diagnosis, then try again.");
+    }
+  } catch (e) { alert("Could not confirm the password on the server: " + (e.message || e)); }
+}
+
 async function doLogin() {
   purgePcStorage();
   if (!hasActiveInternet()) {
@@ -1271,6 +1304,11 @@ async function doLogin() {
   const h = await sha256Hex(nm + ":" + pw);
   let rec = USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h)
     || DEFAULT_USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h);
+  if (!rec) {
+    await refreshAuthFromServer();
+    rec = USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h)
+      || DEFAULT_USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h);
+  }
   if (!rec && pw === "1234") {
     const hrMatch = hrRecords.find(hr => {
       const u = String(hr.defaultLoginUser || buildDefaultStaffUsername(hr.name)).trim().toLowerCase();
@@ -3133,6 +3171,7 @@ async function setPasswordFromHr(username, staffName) {
   hr.passUpdatedBy = USER ? USER.name : "";
 
   enqueuePost({ __hr: hr });
+  await sleep(1500);
   enqueuePost({
     __audit: {
       by: USER ? USER.name : "",
@@ -3141,9 +3180,10 @@ async function setPasswordFromHr(username, staffName) {
       detail: "Password updated via HR Portal"
     }
   });
+  await sleep(1500);
   syncConfigToCloud();
   renderHrTab();
-  alert("Password updated for '" + target + "' and synced to Google Sheets.");
+  verifyPasswordSaved(target, newHash);
 }
 
 async function deleteStaffFromHr(username, staffName) {
@@ -3865,6 +3905,9 @@ async function runDiagnosis() {
       dg("Server", "Vehicle list in sheet", Array.isArray(sv) && sv.length ? "ok" : "warn", Array.isArray(sv) && sv.length ? sv.length + " vehicles" : "Not stored (using built-in list)", "Press Test Settings Save; if still missing, Apps Script must store config.vehicles");
       dg("Server", "Staff accounts", Array.isArray(d.config.users) && d.config.users.length ? "ok" : "warn", (d.config.users || []).length + " accounts", "");
     }
+    const hrs = v2.hrRecords || [];
+    const noHash = hrs.filter(h => h.defaultPass === "CUSTOM" && !(h.passwordHash && String(h.passwordHash).length === 64));
+    dg("Server", "Custom passwords stored", noHash.length ? "bad" : "ok", noHash.length ? noHash.length + " staff have no saved password hash (" + noHash.slice(0, 3).map(h => h.name).join(", ") + ")" : "All saved", "Apps Script is not storing HR passwordHash — new passwords only work on the device where they were set");
     const sample = (d.trips || [])[0];
     if (sample) {
       const miss = COLS.filter(c => !(c in sample));
