@@ -216,6 +216,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
         <div class="card">
           <h3>Advance Payment (Default UPI: <span class="upiLabel">TRP4556@FBL</span>)</h3>
           <div id="bkAdvList"></div>
+          <label style="display:flex;gap:6px;align-items:center;margin:6px 0;font-size:12px"><input type="checkbox" id="bkBypass" style="width:auto"> Allow dispatch without full payment (driver collects the balance) — needs Override PIN</label>
           <button class="b s" type="button" onclick="addBookingAdv()">+ Add Payment</button>
           <button class="b s gbtn" type="button" onclick="collectFullEstimate()">Collect Full 100% Amount</button>
         </div>
@@ -286,18 +287,19 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
     <section class="tab" id="tab-shift">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-          <h3 style="margin:0">Daily Vehicle Check — Shift Start</h3>
+          <h3 style="margin:0">Driver Shift Start &amp; Daily Safety Inspection</h3>
           <span id="shiftTimerBadge" class="badge warn">10:00 Remaining</span>
         </div>
-        <p style="font-size:12px;color:#47607b;margin:4px 0 10px">Attendance, all stamped vehicle photos and the 16 equipment checks are mandatory. The check resets daily at 09:00 AM IST.</p>
-        <div id="shAssignedBox" class="box ok" style="margin:6px 0;font-size:15px"></div>
+        <p style="font-size:12px;color:#47607b;margin:4px 0 10px">Daily 09:00 AM IST Reset Cycle · All 7 stamped photos and 16 equipment checks are mandatory.</p>
         <div class="g">
           <div><label>Driver Name</label><select id="shDriver"></select></div>
-          <div><label>Vehicle *</label><select id="shVehicle" onchange="onShiftVehicleChange();applyAssignedVehicle()"></select></div>
+          <div><label>Assigned Vehicle *</label><select id="shVehicle" onchange="onShiftVehicleChange()"></select></div>
           <div><label>Starting Odometer (KM) *</label><input type="number" id="shStartOdo" min="0"></div>
+          <div><label>Driver Live Selfie *</label><input type="file" id="shSelfie" accept="image/*" capture="user"></div>
         </div>
-        <button class="b gbtn" type="button" id="shStartBtn" onclick="startDailyCheck()" style="margin-top:8px;width:100%">📸 Start Attendance &amp; Vehicle Photos</button>
-        <div id="shPhotoProgress" style="margin:10px 0"></div>
+
+        <h3 style="margin-top:12px">7-Point 360° Stamped Vehicle Photos</h3>
+        <div class="g" id="sevenPhotoGrid"></div>
 
         <h3 style="margin-top:12px">16-Item Medical &amp; Vehicle Readiness Checklist</h3>
         <p style="font-size:12px;color:#b91c1c;margin:0 0 8px">Critical Lock: Marking Transport Ventilator or Defibrillator/AED as "Not Working" automatically locks the vehicle from Ready status.</p>
@@ -502,7 +504,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
     <!-- FLEET READINESS, 9:00 AM STATUS & MECHANIC HOLD -->
     <section class="tab" id="tab-fleet">
       <div class="card">
-        <h3>Daily Vehicle Check — Live Fleet Readiness</h3>
+        <h3>Live Fleet Readiness &amp; 09:00 AM IST Reset Status</h3>
         <p style="font-size:12px;color:#47607b">Class Locks: <b>T/</b> Tempo Traveller → ACLS · <b>E/</b> Maruti Eeco → BLS, PTAS, MV, Mahaprasthanam · <b>O/</b> Maruti Omni → All categories except ACLS (Mahaprasthanam, BLS, PTAS, MV)</p>
         <div id="fleetManageBox"></div>
         <div class="wrap" id="fleetStatusTable"></div>
@@ -810,7 +812,6 @@ function crewRatesHtml() {
       <div><label>Band 3 up to KM</label><input type="number" id="frz_l2" value="${b[2][0]}"></div><div><label>Band 3 ₹/km</label><input type="number" step="0.5" id="frz_r2" value="${b[2][1]}"></div>
       <div><label>Above that ₹/km</label><input type="number" step="0.5" id="frz_last" value="${F.last}"></div></div>
     <h4 style="margin:12px 0 2px">Bill Numbering &amp; Logo</h4><div class="g">
-      <div style="grid-column:1/-1"><label>Photo folder link (Google Drive) — shift photos are saved here</label><input id="admDriveUrl" value="${esc(DRIVE_FOLDER_URL)}" placeholder="https://drive.google.com/drive/folders/..."></div>
       <div><label>Next bill number (runs on across months)</label><input type="number" id="admSerialStart" value="${SERIAL_START}"></div>
       <div><label>Print Logo ${LOGO_DATA_URL ? `<img src="${LOGO_DATA_URL}" style="height:28px;vertical-align:middle">` : "(none)"}</label><input type="file" accept="image/*" onchange="uploadLogo(this)"></div></div>
     ${LOGO_DATA_URL ? `<button class="b s r" type="button" onclick="LOGO_DATA_URL='';syncConfigToCloud();renderSettingsTab()">Remove Logo</button>` : ""}
@@ -1559,7 +1560,6 @@ function showTab(tabId) {
   if (target) target.classList.add("on");
   $("mainScroll").classList.toggle("noscroll", tabId === "home");
   renderAll();
-  if (tabId === "shift") applyAssignedVehicle();
 }
 
 function goHome() { showTab("home"); }
@@ -1586,19 +1586,20 @@ function getRoleTiles(role) {
       { id:"shift", ico:"🛡️", en:"Start Shift / Daily Check", te:"షిఫ్ట్ చెక్ ప్రారంభించండి", sub:"10-min 7-photo & 16-item lock" },
       { id:"active", ico:"🚑", en:"Active Trip & End Trip QR", te:"యాక్టివ్ ట్రిప్ & UPI QR", sub:"Auto QR, GPS & 12% check" },
       { id:"cash", ico:"💵", en:"Cash With Driver", te:"క్యాష్ జమ చేయండి", sub:"End-trip Cash/UPI handover" },
+      { id:"batta", ico:"🧮", en:"Driver Batta Calculator", te:"డ్రైవర్ బత్తా", sub:"Batta & post to expense" },
       { id:"accounts", ico:"⛽", en:"Add Fuel & KMPL", te:"డీజిల్ / పెట్రోల్ ఎంట్రీ", sub:"Odometer & receipt photo" },
       { id:"wash", ico:"🚿", en:"Water Wash / O2 Swap", te:"వాటర్ వాష్ / ఆక్సిజన్", sub:"Before/After & O2 PSI" },
       { id:"shift", ico:"🔄", en:"Change Vehicle / End Shift", te:"వాహనం మార్చండి / షిఫ్ట్ ముగించండి", sub:"Switch or close duty" }
     ],
     mechanic: [
-      { id:"fleet", ico:"🔧", en:"Daily Vehicle Check", te:"రోజువారీ వాహన తనిఖీ", sub:"Fleet readiness" },
+      { id:"fleet", ico:"🔧", en:"Daily 9:00 AM Inspection", te:"ఉదయం 9:00 తనిఖీ", sub:"Fleet readiness" },
       { id:"fleet", ico:"⛔", en:"Mechanic Hold List", te:"మెకానిక్ హోల్డ్ వాహనాలు", sub:"Lock / release vehicles" },
       { id:"wash", ico:"✅", en:"Completed Vehicles & Wash", te:"పూర్తయిన వాహనాలు", sub:"Inspection & wash logs" }
     ],
     supervisor: [
       { id:"book", ico:"📋", en:"New Booking", te:"కొత్త బుకింగ్", sub:"2-step patient & tariff" },
       { id:"trips", ico:"🧾", en:"Payment & GST Bill", te:"బిల్ / రసీదు", sub:"Pending & closed bills" },
-      { id:"fleet", ico:"🚑", en:"Live Fleet Readiness", te:"వాహనాల సిద్ధత", sub:"Daily check & locks" },
+      { id:"fleet", ico:"🚑", en:"Live Fleet Readiness", te:"వాహనాల సిద్ధత", sub:"9:00 AM reset & locks" },
       { id:"cash", ico:"💰", en:"Cash With Drivers", te:"డ్రైవర్ల వద్ద ఉన్న నగదు", sub:"24-hr handover alerts" },
       { id:"batta", ico:"🧮", en:"Driver Batta", te:"డ్రైవర్ బత్తా", sub:"Batta & post to expense" },
       { id:"verify", ico:"🖼️", en:"Photo Verification", te:"ఫోటో తనిఖీ", sub:"Drive proof review" },
@@ -1616,7 +1617,7 @@ function getRoleTiles(role) {
     { id:"cash", ico:"💰", en:"Cash With Drivers", te:"డ్రైవర్ల వద్ద నగదు", sub:"End-trip Cash/UPI & 24h alert" },
     { id:"batta", ico:"🧮", en:"Driver Batta", te:"డ్రైవర్ బత్తా", sub:"Batta & Add to Expense" },
     { id:"accounts", ico:"⛽", en:"Accounts & Fuel", te:"అకౌంట్స్ & ఫ్యూయల్", sub:"Vouchers, UPI & KMPL" },
-    { id:"fleet", ico:"🚑", en:"Fleet & Daily Vehicle Check", te:"ఫ్లీట్ & రోజువారీ వాహన తనిఖీ", sub:"Vehicles & safety locks" },
+    { id:"fleet", ico:"🚑", en:"Fleet & 9:00 AM Status", te:"ఫ్లీట్ & 9:00 AM స్థితి", sub:"Vehicles & safety locks" },
     { id:"verify", ico:"🖼️", en:"Photo Verification", te:"ఫోటో వెరిఫికేషన్", sub:"Google Drive proof queue" },
     { id:"hr", ico:"🪪", en:"HR & Driver Enrollment", te:"హెచ్‌ఆర్ & డ్రైవర్ నమోదు", sub:"Salaried/Acting, DL & FC" },
     { id:"tasks", ico:"📌", en:"Tasks & Audit Logs", te:"టాస్క్‌లు & ఆడిట్ లాగ్", sub:"Assignments & alerts" }
@@ -1879,7 +1880,7 @@ function collectFullEstimate() {
   updateLiveBookingTariff();
 }
 
-function renderBookingExtrasRaw() {
+function renderBookingExtras() {
   const km = Math.floor(n($("bkDistance").value));
   $("bkChargesList").innerHTML = bkState.charges.map((c, i) => {
     const lineTot = computeExtraChargeLine(c, km);
@@ -1909,14 +1910,19 @@ function renderBookingExtrasRaw() {
   }).join("");
 
   $("bkAdvList").innerHTML = bkState.advRows.map((r, i) =>
-    `<div class="pay"><select onchange="bkState.advRows[${i}].mode=this.value"><option ${r.mode==="UPI"?"selected":""}>UPI</option><option ${r.mode==="Cash"?"selected":""}>Cash</option><option ${r.mode==="Bank Transfer"?"selected":""}>Bank Transfer</option></select><input type="number" placeholder="Amount ₹" value="${esc(r.amt)}" oninput="bkState.advRows[${i}].amt=n(this.value);updateLiveBookingTariff(true)"><input placeholder="UPI / Ref" value="${esc(r.ref)}" oninput="bkState.advRows[${i}].ref=this.value"><button class="b s r" type="button" onclick="bkState.advRows.splice(${i},1);renderBookingExtras();updateLiveBookingTariff()">✕</button></div>`
+    `<div class="pay"><select onchange="bkState.advRows[${i}].mode=this.value"><option ${r.mode==="UPI"?"selected":""}>UPI</option><option ${r.mode==="Cash"?"selected":""}>Cash</option><option ${r.mode==="Bank Transfer"?"selected":""}>Bank Transfer</option></select><input type="number" placeholder="Amount ₹" value="${esc(r.amt)}" oninput="bkState.advRows[${i}].amt=n(this.value);updateLiveBookingTariff()"><input placeholder="UPI / Ref" value="${esc(r.ref)}" oninput="bkState.advRows[${i}].ref=this.value"><button class="b s r" type="button" onclick="bkState.advRows.splice(${i},1);renderBookingExtras();updateLiveBookingTariff()">✕</button></div>`
   ).join("");
 }
 
 function dispatchReady(t) {
-  return Boolean(t.dispatched);
+  if (t.dispatchBypass) return true;
+  const est = (t.estimate != null && t.estimate !== "") ? n(t.estimate) : n(t.total);
+  return n(t.received) >= est;
 }
-function stampDispatch(t) { /* dispatch is manual only (Dispatch button) */ }
+function stampDispatch(t) {
+  if (!t.dispatchedBy && !t.cancelled && dispatchReady(t)) t.dispatchedBy = USER ? USER.name : "";
+  if (!t.dispatchedBy || !t.dispatchTime) t.dispatchTime = t.dispatchTime || istHM();
+}
 
 function nextSerial(dateStr) {
   const mIdx = Math.max(0, Math.min(11, (parseInt(String(dateStr).slice(5, 7), 10) || 1) - 1));
@@ -1941,6 +1947,7 @@ function editTripAsAdmin(serial) {
   const t = trips.find(x => x.serial === serial);
   if (!t) return;
   ensurePaymentRows(t);
+  if ($("bkBypass")) $("bkBypass").checked = Boolean(t.dispatchBypass);
   bkState = {
     selectedService: t.service || "ACLS",
     charges: JSON.parse(JSON.stringify(t.charges || [])).map(c => ({ mode: c.mode || "lumpsum", label: c.label || c.cat || "Extra Charge", amt: n(c.amt) })),
@@ -2029,6 +2036,10 @@ function saveBookingAndDoc(mode) {
   });
 
   tripObj.estimate = fare.total;
+  const wantBypass = Boolean($("bkBypass") && $("bkBypass").checked);
+  const hadBypass = Boolean((trips.find(x => x.serial === serial) || {}).dispatchBypass);
+  if (wantBypass && !hadBypass && prompt("Enter Override PIN to dispatch without full payment:") !== OVERRIDE_PIN) return alert("Wrong PIN. Dispatch bypass not applied; nothing saved.");
+  tripObj.dispatchBypass = wantBypass;
   stampDispatch(tripObj);
   const idx = trips.findIndex(x => x.serial === serial);
   if (idx >= 0) trips[idx] = tripObj;
@@ -2060,10 +2071,10 @@ function buildSheetTripRow(t) {
   try {
     meta = "META:" + encodeURIComponent(JSON.stringify({
       c: t.charges || [], a: t.advRows || [], b: t.balRows || [],
-      d: n(t.discount), w: n(t.waitingHours), dt: t.driverType || "", e: t.estimate == null ? "" : n(t.estimate), dp: t.dispatchedBy || "", tm: t.dispatchTime || "", bp: t.dispatchBypass ? 1 : 0, dsp: t.dispatched ? 1 : 0
+      d: n(t.discount), w: n(t.waitingHours), dt: t.driverType || "", e: t.estimate == null ? "" : n(t.estimate), dp: t.dispatchedBy || "", tm: t.dispatchTime || "", bp: t.dispatchBypass ? 1 : 0
     }));
   } catch (e) {}
-  row.other = [extraSummary, t.editedBy ? "EDITED_BY:" + t.editedBy : "", t.cancelled ? "CANCELLED:" + (t.cancelReason || "") : "", t.dispatched ? "DISPATCHED:" + (t.dispatchTime || "") + " by " + (t.dispatchedBy || "") : "", meta].filter(Boolean).join(" | ");
+  row.other = [extraSummary, t.editedBy ? "EDITED_BY:" + t.editedBy : "", t.cancelled ? "CANCELLED:" + (t.cancelReason || "") : "", meta].filter(Boolean).join(" | ");
   return row;
 }
 
@@ -2077,6 +2088,7 @@ function resetBookingForm() {
   $("bkDistance").value = "0"; $("bkWait").value = "0";
   $("bkEditModeBadge").style.display = "none";
   if ($("bkAgreeTerms")) $("bkAgreeTerms").checked = false;
+  if ($("bkBypass")) $("bkBypass").checked = false;
   refreshBookingVehicleDropdown();
   renderBookingExtras();
   gotoBookPage1();
@@ -2126,7 +2138,7 @@ function renderTripsTab() {
   pend.sort(tripNewestFirst);
   archive.sort(tripNewestFirst);
 
-  $("pendTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Total</th><th>Due</th><th>Dispatch</th><th>Entered By</th><th>Dispatched By</th><th>Edited By</th><th>Actions</th></tr>` +
+  $("pendTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Total</th><th>Due</th><th>Entered By</th><th>Dispatched By</th><th>Edited By</th><th>Actions</th></tr>` +
     (pend.length ? pend.map(t => `<tr>
       <td><b>${esc(t.serial)}</b></td>
       <td>${esc(t.date)}</td>
@@ -2134,8 +2146,7 @@ function renderTripsTab() {
       <td>${esc(t.driver || "—")}${t.driver ? `<br><small>${esc(resolveDriverClassification(t.driver))}</small>` : ""}</td>
       <td>${esc(t.service)}<br><small>${esc(t.vehicle)}</small></td>
       <td>${inr(t.total)}</td>
-      <td><b>${inr(t.due)}</b></td>
-      <td>${dispatchCellHtml(t)}</td>
+      <td><b>${inr(t.due)}</b>${dispatchReady(t) ? "" : `<br><span class="badge bad">Not paid for dispatch</span>`}</td>
       <td>${esc(t.billEnteredBy || "—")}</td>
       <td>${esc(t.dispatchedBy || "—")}</td>
       <td>${esc(t.editedBy || "—")}</td>
@@ -2145,7 +2156,7 @@ function renderTripsTab() {
         <button class="b s" onclick="printBySerial('${esc(t.serial)}','req')">Req</button>
         ${canManage ? `<button class="b s wbtn" onclick="cancelBillTrip('${esc(t.serial)}')">Cancel</button>` : ""}
       </td>
-    </tr>`).join("") : `<tr><td colspan="12">No pending trips.</td></tr>`) + `</table>`;
+    </tr>`).join("") : `<tr><td colspan="11">No pending trips.</td></tr>`) + `</table>`;
 
   $("closedTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Service / Veh</th><th>Status</th><th>Net Total</th><th>Entered By</th><th>Dispatched By</th><th>Edited By</th><th>Closed By</th><th>Print</th></tr>` +
     (archive.slice(0, TRIPS_LIMIT).map(t => `<tr>
@@ -2318,7 +2329,9 @@ const SIXTEEN_ITEMS = [
 ];
 
 function initShiftUi() {
-  renderShiftProgress();
+  $("sevenPhotoGrid").innerHTML = SEVEN_PHOTOS.map((label, idx) =>
+    `<div><label>${idx + 1}. ${esc(label)} *</label><input type="file" id="shPhoto_${idx}" accept="image/*" capture="environment"></div>`
+  ).join("");
   $("sixteenCheckGrid").innerHTML = SIXTEEN_ITEMS.map((it, idx) =>
     `<div class="chkitem ${it.crit ? "crit" : ""}"><span>${idx + 1}. ${esc(it.name)}</span><select id="shChk_${idx}"><option value="OK">Working</option><option value="FAIL">Not Working</option></select></div>`
   ).join("");
@@ -2343,22 +2356,50 @@ function onShiftVehicleChange() {
 }
 
 async function submitShiftStart() {
-  const rec = openCheckShift();
-  if (!rec) return alert("Start attendance and capture the vehicle photos first.");
-  const need = checkPhotoCount(rec.vehicle);
-  if ((rec.photos || []).length < need) return alert("Photos incomplete (" + (rec.photos || []).length + "/" + need + "). Press Resume Vehicle Photos.");
-  let lock = "";
-  rec.checklist = SIXTEEN_ITEMS.map((it, idx) => {
+  const veh = $("shVehicle").value;
+  const drv = $("shDriver").value || (USER ? USER.name : "");
+  const odo = n($("shStartOdo").value);
+  const selfieFile = $("shSelfie").files && $("shSelfie").files[0];
+  if (!drv) return alert("Select a driver.");
+  if (!odo) return alert("Enter starting odometer reading.");
+  if (!selfieFile) return alert("Capture live driver selfie.");
+
+  for (let i = 0; i < SEVEN_PHOTOS.length; i++) {
+    if (!($("shPhoto_" + i).files && $("shPhoto_" + i).files[0])) {
+      return alert("Capture all 7 360° vehicle photos (" + SEVEN_PHOTOS[i] + " missing).");
+    }
+  }
+
+  let criticalLockReason = "";
+  const checklist = SIXTEEN_ITEMS.map((it, idx) => {
     const val = $("shChk_" + idx).value;
-    if (it.crit && val === "FAIL") lock = it.name + " NOT WORKING";
+    if (it.crit && val === "FAIL") criticalLockReason = it.name + " NOT WORKING";
     return { item: it.name, status: val };
   });
-  if (lock) mechanicHolds[rec.vehicle] = "SAFETY LOCK: " + lock;
-  rec.status = lock ? "LOCKED_SAFETY" : "ACTIVE";
-  rec.checkedAt = istNow();
-  saveLocalAll(); enqueuePost({ __shift: rec }); renderAll();
-  if (lock) alert("VEHICLE LOCKED: " + lock + ". Vehicle blocked from Ready status.");
-  else { startShiftCountdown(); alert("Daily Vehicle Check complete. Shift started for " + rec.vehicle); }
+
+  const selfieUrl = await captureAndStampPhoto(selfieFile, "Driver_Selfie", "Driver Selfie", veh);
+  const photos = [];
+  for (let i = 0; i < SEVEN_PHOTOS.length; i++) {
+    const url = await captureAndStampPhoto($("shPhoto_" + i).files[0], "Shift_360", SEVEN_PHOTOS[i], veh);
+    photos.push({ label: SEVEN_PHOTOS[i], url });
+  }
+
+  if (criticalLockReason) {
+    mechanicHolds[veh] = "SAFETY LOCK: " + criticalLockReason;
+  }
+
+  const shiftRec = {
+    id: "SHF_" + Date.now(), cycle: getIstCycleKey(), date: today(),
+    driver: drv, vehicle: veh, startOdo: odo,
+    startedAt: istNow(), selfieUrl, photos, checklist,
+    status: criticalLockReason ? "LOCKED_SAFETY" : "ACTIVE"
+  };
+  shifts.unshift(shiftRec);
+  saveLocalAll();
+  enqueuePost({ __shift: shiftRec });
+  renderAll();
+  if (criticalLockReason) alert("VEHICLE LOCKED: " + criticalLockReason + ". Vehicle blocked from Ready status.");
+  else { startShiftCountdown(); alert("Shift started and 360° inspection synced for " + veh); }
 }
 
 function endCurrentShift() {
@@ -2410,7 +2451,7 @@ function renderActiveTripPanel() {
 
   const t = openTrips.find(x => x.serial === $("actTripSel").value) || openTrips[0];
   if (!t) {
-    $("activeTripBox").innerHTML = "No active trip assigned to your account." + (blockedCnt ? " <b>" + blockedCnt + " trip(s) waiting for Dispatch approval from your supervisor.</b>" : "");
+    $("activeTripBox").innerHTML = "No active trip assigned to your account." + (blockedCnt ? " <b>" + blockedCnt + " trip(s) waiting for 100% estimate payment — no payment, no vehicle.</b>" : "");
     $("endTripQrPanel").style.display = "none";
     return;
   }
@@ -3142,12 +3183,12 @@ function renderFleetTab() {
     </div>` : "";
   }
   const cycle = getIstCycleKey();
-  $("fleetStatusTable").innerHTML = `<table><tr><th>Vehicle</th><th>Class & Allowed Categories</th><th>Daily Vehicle Check</th><th>Status</th><th>Action</th></tr>` +
+  $("fleetStatusTable").innerHTML = `<table><tr><th>Vehicle</th><th>Class & Allowed Categories</th><th>09:00 AM Shift Check</th><th>Status</th><th>Action</th></tr>` +
     VEH.map(v => {
       const info = getVehicleClassInfo(v);
       const sh = shifts.find(s => s.vehicle === v && s.cycle === cycle);
       const hold = mechanicHolds[v];
-      let badge = `<span class="badge warn">Pending Daily Vehicle Check</span>`;
+      let badge = `<span class="badge warn">Pending 9:00 AM Check</span>`;
       if (hold) badge = `<span class="badge bad">HIDDEN / LOCKED: ${esc(hold)}</span>`;
       else if (sh && sh.status === "ACTIVE") badge = `<span class="badge ok">READY (${esc(sh.driver)})</span>`;
       return `<tr><td><b>${esc(v)}</b></td><td>${esc(info.label)}</td><td>${sh ? esc(sh.startedAt) : "Not completed"}</td><td>${badge}</td><td><button class="b s ${hold ? "gbtn" : "r"}" onclick="toggleMechanicHold('${esc(v)}')">${hold ? "Release Hold" : "Mechanic Hold"}</button>${isAdminOrSuper() ? ` <button class="b s r" onclick="removeVehicle('${esc(v)}')">Remove</button>` : ""}</td></tr>`;
@@ -3163,12 +3204,10 @@ function verifyPhotoItem(id, decision) {
 }
 
 function renderVerifyTab() {
-  const items = [], seen = new Set();
-  photoLog.slice().reverse().forEach(p => { if (p && p.key && p.url) { seen.add(p.key); items.push({ id: p.key, title: p.label, veh: p.vehicle, by: p.staff, url: p.url }); } });
+  const items = [];
   shifts.forEach(s => {
-    const sid = s.id + "_selfie", su = PHOTO_CACHE[sid] || s.selfieUrl;
-    if (su && !seen.has(sid)) items.push({ id: sid, title: "Driver Selfie", veh: s.vehicle, by: s.driver, url: su });
-    (s.photos || []).forEach((p, idx) => { const pid = s.id + "_p" + idx, pu = PHOTO_CACHE[pid] || p.url; if (pu && !seen.has(pid)) items.push({ id: pid, title: p.label, veh: s.vehicle, by: s.driver, url: pu }); });
+    if (s.selfieUrl) items.push({ id: s.id + "_selfie", title: "Driver Selfie", veh: s.vehicle, by: s.driver, url: s.selfieUrl });
+    (s.photos || []).forEach((p, idx) => items.push({ id: s.id + "_p" + idx, title: p.label, veh: s.vehicle, by: s.driver, url: p.url }));
   });
   washes.forEach(w => {
     if (w.beforePhoto) items.push({ id: w.id + "_b", title: "Before Wash", veh: w.vehicle, by: w.by, url: w.beforePhoto });
@@ -3176,11 +3215,10 @@ function renderVerifyTab() {
   });
   expenses.forEach(e => { if (e.photoUrl) items.push({ id: e.voucher, title: e.category, veh: e.vehicle, by: e.by, url: e.photoUrl }); });
 
-  $("pvList").innerHTML = items.length ? items.slice(0, 60).map(it => {
+  $("pvList").innerHTML = items.length ? items.slice(0, 30).map(it => {
     const v = verifications.find(x => x.targetId === it.id);
     return `<div class="card"><img src="${esc(it.url)}" style="width:100%;height:140px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="window.open('${esc(it.url)}','_blank')"><b>${esc(it.title)}</b> · ${esc(it.veh)}<br><small>By: ${esc(it.by)} · ${v ? "<b>" + esc(v.decision) + "</b>" : "Pending"}</small><div style="margin-top:6px"><button class="b s gbtn" onclick="verifyPhotoItem('${esc(it.id)}','CONFIRMED')">Confirm OK</button><button class="b s r" onclick="verifyPhotoItem('${esc(it.id)}','FLAGGED')">Flag</button></div></div>`;
-  }).join("") : "<p>No photos in verification queue yet. If drivers have uploaded, the Google Apps Script must return the photo list (see Diagnose).</p>";
-  $("pvList").insertAdjacentHTML("afterbegin", DRIVE_FOLDER_URL ? `<p><a href="${esc(DRIVE_FOLDER_URL)}" target="_blank" rel="noopener">📁 Open Google Drive photo folder</a></p>` : `<p class="bad">⚠ Google Drive folder link is not set — Admin Settings → Photo folder link.</p>`);
+  }).join("") : "<p>No photos in verification queue yet.</p>";
 }
 
 /* HR PORTAL & DRIVER ENROLLMENT (SALARIED VS ACTING SET HERE ONLY) */
@@ -3668,7 +3706,7 @@ function syncConfigToCloud() {
     __config: {
       users: USERS, rates: RATES, mp: MP, frz: FRZ, bat: BAT, meal: MEAL,
       upiId: UPI_ID, upiName: UPI_NAME, staticQr: STATIC_QR_URL, overridePin: OVERRIDE_PIN,
-      vehicles: VEH, drv: DRV, para: PARA, serialStart: SERIAL_START, logo: LOGO_DATA_URL, driveUrl: DRIVE_FOLDER_URL
+      vehicles: VEH, drv: DRV, para: PARA, serialStart: SERIAL_START, logo: LOGO_DATA_URL
     }
   });
 }
@@ -3711,7 +3749,6 @@ function saveAdminSettings() {
     FRZ.base = n($("frz_base").value); FRZ.upto = n($("frz_upto").value); FRZ.last = n($("frz_last").value);
     FRZ.b = [0, 1, 2].map(i => [n($("frz_l" + i).value), n($("frz_r" + i).value)]);
   }
-  if ($("admDriveUrl")) DRIVE_FOLDER_URL = $("admDriveUrl").value.trim();
   if ($("admSerialStart")) SERIAL_START = Math.max(1, Math.floor(n($("admSerialStart").value)));
   syncConfigToCloud();
   renderAll();
@@ -3819,7 +3856,6 @@ function pull(manual) {
           if (d.config.para && d.config.para.r) PARA = d.config.para;
           if (d.config.serialStart) SERIAL_START = n(d.config.serialStart);
           if (typeof d.config.logo === "string") LOGO_DATA_URL = d.config.logo;
-          if (typeof d.config.driveUrl === "string") DRIVE_FOLDER_URL = d.config.driveUrl;
         }
         if (Array.isArray(d.trips)) {
           const localMap = Object.fromEntries(trips.map(x => [x.serial, x]));
@@ -3839,8 +3875,7 @@ function pull(manual) {
               estimate: (metaObj.e === "" || metaObj.e == null) ? (prev.estimate != null ? prev.estimate : null) : n(metaObj.e),
               dispatchedBy: metaObj.dp || prev.dispatchedBy || "",
               dispatchTime: metaObj.tm || prev.dispatchTime || "",
-              dispatchBypass: metaObj.bp ? true : Boolean(prev.dispatchBypass),
-              dispatched: (metaObj.dsp || metaObj.dp) ? true : Boolean(prev.dispatched)
+              dispatchBypass: metaObj.bp ? true : Boolean(prev.dispatchBypass)
             } : {};
             return Object.assign({}, prev, x, metaFields, {
               closed: String(x.status) === "Paid",
@@ -3851,8 +3886,6 @@ function pull(manual) {
           });
         }
         if (Array.isArray(d.expenses)) expenses = d.expenses;
-        if (Array.isArray(d.photos)) photoLog = d.photos;
-        setTimeout(autoOpenDriverCheck, 600);
         if (d.v2Data) {
           if (Array.isArray(d.v2Data.shifts)) shifts = d.v2Data.shifts;
           if (Array.isArray(d.v2Data.washes)) washes = d.v2Data.washes;
@@ -4054,8 +4087,6 @@ async function runDiagnosis() {
     const hrs = v2.hrRecords || [];
     const noHash = hrs.filter(h => h.defaultPass === "CUSTOM" && !(h.passwordHash && String(h.passwordHash).length === 64));
     dg("Server", "Custom passwords stored", noHash.length ? "bad" : "ok", noHash.length ? noHash.length + " staff have no saved password hash (" + noHash.slice(0, 3).map(h => h.name).join(", ") + ")" : "All saved", "Apps Script is not storing HR passwordHash — new passwords only work on the device where they were set");
-    dg("Photos", "Drive folder link", DRIVE_FOLDER_URL ? "ok" : "bad", DRIVE_FOLDER_URL ? "Set" : "Not set", "Admin Settings → Photo folder link");
-    dg("Photos", "Server returns photo list", Array.isArray(d.photos) ? "ok" : "bad", Array.isArray(d.photos) ? d.photos.length + " photos" : "Missing", "Paste apps-script-photos.gs into Apps Script so uploads are saved to Drive and listed for verification");
     const sample = (d.trips || [])[0];
     if (sample) {
       const miss = COLS.filter(c => !(c in sample));
@@ -4106,7 +4137,7 @@ async function quickConnTest() {
 /* BACKUP & RESTORE */
 function buildBackupObject() {
   return { app: "SVIMS-V8.3", at: istNow(), by: USER ? USER.name : "", trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, mechanicHolds,
-    config: { users: USERS.map(u => ({ name: u.name, role: u.role, h: u.h })), rates: RATES, mp: MP, frz: FRZ, bat: BAT, meal: MEAL, upiId: UPI_ID, upiName: UPI_NAME, overridePin: OVERRIDE_PIN, vehicles: VEH, drv: DRV, para: PARA, serialStart: SERIAL_START, logo: LOGO_DATA_URL, driveUrl: DRIVE_FOLDER_URL } };
+    config: { users: USERS.map(u => ({ name: u.name, role: u.role, h: u.h })), rates: RATES, mp: MP, frz: FRZ, bat: BAT, meal: MEAL, upiId: UPI_ID, upiName: UPI_NAME, overridePin: OVERRIDE_PIN, vehicles: VEH, drv: DRV, para: PARA, serialStart: SERIAL_START, logo: LOGO_DATA_URL } };
 }
 function downloadBackup() {
   if (!isAdminOrSuper()) return alert("Only Admin or Super Admin.");
@@ -4149,7 +4180,6 @@ async function restoreBackup(input) {
   if (c.para && c.para.r) PARA = c.para;
   if (c.serialStart) SERIAL_START = n(c.serialStart);
   if (typeof c.logo === "string") LOGO_DATA_URL = c.logo;
-  if (typeof c.driveUrl === "string") DRIVE_FOLDER_URL = c.driveUrl;
   syncConfigToCloud();
   for (const t of b.trips) { enqueuePost(buildSheetTripRow(t)); await sleep(400); }
   for (const e of (b.expenses || [])) { enqueuePost({ __expense: e }); await sleep(400); }
@@ -4164,200 +4194,6 @@ async function restoreBackup(input) {
     return orig.apply(this, arguments);
   };
 })();
-
-/* ===== V8.5: DAILY VEHICLE CHECK — GUIDED CAMERA FLOW ===== */
-let DRIVE_FOLDER_URL = "";
-let photoLog = [];
-const PHOTO_CACHE = {};
-let AUTO_OPENED_FOR = "";
-const CHECK_PHOTOS = ["Front View", "Left Side", "Right Side", "Rear Step", "Stretcher", "Oxygen Cylinder", "Oxygen Gauge"];
-function isAclsVehicle(v) { return String(v || "").trim().startsWith("T/"); }
-function checkPhotoCount(veh) { return CHECK_PHOTOS.length + (isAclsVehicle(veh) ? 1 : 0); }
-
-function keepFocus(ids, fn) {
-  const a = document.activeElement;
-  let ci = -1, idx = -1, ss = null, se = null;
-  ids.forEach((id, k) => {
-    const c = $(id);
-    if (c && a && c.contains(a)) {
-      ci = k; idx = Array.from(c.querySelectorAll("input,select,textarea")).indexOf(a);
-      try { ss = a.selectionStart; se = a.selectionEnd; } catch (e) {}
-    }
-  });
-  fn();
-  if (ci >= 0 && idx >= 0) {
-    const c = $(ids[ci]), el = c && c.querySelectorAll("input,select,textarea")[idx];
-    if (el) { el.focus(); try { if (ss != null) el.setSelectionRange(ss, se); } catch (e) {} }
-  }
-}
-function renderBookingExtras() { keepFocus(["bkChargesList", "bkAdvList"], renderBookingExtrasRaw); }
-
-function ensureCamOverlay() {
-  if ($("camOv")) return;
-  document.body.insertAdjacentHTML("beforeend", `<div id="camOv" style="display:none;position:fixed;inset:0;z-index:9999;background:#000;flex-direction:column">
-    <div id="camTitle" style="position:absolute;top:0;left:0;right:0;padding:14px;background:rgba(0,0,0,.55);color:#fff;font:700 18px sans-serif;text-align:center;z-index:2"></div>
-    <video id="camVid" playsinline autoplay muted style="flex:1;width:100%;object-fit:cover"></video>
-    <div id="camStamp" style="position:absolute;bottom:96px;left:0;right:0;text-align:center;color:#fff;font:12px sans-serif;text-shadow:0 0 4px #000"></div>
-    <div style="position:absolute;bottom:0;left:0;right:0;padding:14px;display:flex;justify-content:center;gap:18px;align-items:center;background:rgba(0,0,0,.45)">
-      <button type="button" id="camCancel" class="b r">Cancel</button>
-      <button type="button" id="camShot" aria-label="Capture" style="width:68px;height:68px;border-radius:50%;background:#fff;border:5px solid #0a8a5a;font-size:26px">📸</button></div>
-    <input type="file" id="camFile" accept="image/*" capture="environment" style="display:none"></div>`);
-}
-function stampImage(src, w, h, label, o) {
-  const sc = w > 960 ? 960 / w : 1, c = document.createElement("canvas");
-  c.width = Math.round(w * sc); c.height = Math.round(h * sc);
-  const ctx = c.getContext("2d");
-  ctx.drawImage(src, 0, 0, c.width, c.height);
-  const bh = Math.max(54, Math.round(c.height * 0.1));
-  ctx.fillStyle = "rgba(0,0,0,0.8)"; ctx.fillRect(0, c.height - bh, c.width, bh);
-  ctx.fillStyle = "#fff";
-  ctx.font = "bold " + Math.max(12, Math.round(bh * 0.28)) + "px sans-serif";
-  ctx.fillText(istNow() + " | " + (o.veh || "SVIMS") + " | " + label, 10, c.height - bh + Math.round(bh * 0.36));
-  ctx.font = Math.max(11, Math.round(bh * 0.24)) + "px sans-serif";
-  ctx.fillText("Staff: " + (USER ? USER.name : "") + " | GPS: " + (o.gps || "NA"), 10, c.height - bh + Math.round(bh * 0.75));
-  return c.toDataURL("image/jpeg", 0.7);
-}
-function camTakePhoto(label, o) {
-  o = o || {};
-  ensureCamOverlay();
-  const ov = $("camOv"), vid = $("camVid");
-  ov.style.display = "flex";
-  $("camTitle").textContent = (o.total ? o.step + "/" + o.total + " · " : "") + label;
-  const tick = setInterval(() => { $("camStamp").textContent = istNow() + " · " + (o.veh || "") + " · " + label; }, 1000);
-  let stream = null;
-  const cleanup = () => { clearInterval(tick); if (stream) stream.getTracks().forEach(t => t.stop()); vid.srcObject = null; ov.style.display = "none"; };
-  return new Promise(resolve => {
-    const finish = (src, w, h) => { const u = stampImage(src, w, h, label, o); cleanup(); resolve(u); };
-    $("camCancel").onclick = () => { cleanup(); resolve(null); };
-    const useFile = () => {
-      const inp = $("camFile");
-      inp.value = ""; inp.setAttribute("capture", o.facing === "user" ? "user" : "environment");
-      inp.onchange = () => {
-        const f = inp.files && inp.files[0];
-        if (!f) return;
-        const im = new Image();
-        im.onload = () => finish(im, im.width, im.height);
-        im.src = URL.createObjectURL(f);
-      };
-      $("camShot").onclick = () => inp.click();
-    };
-    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return useFile();
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: o.facing === "user" ? "user" : { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
-      .then(s => { stream = s; vid.srcObject = s; vid.play().catch(() => {}); $("camShot").onclick = () => finish(vid, vid.videoWidth, vid.videoHeight); })
-      .catch(e => { logErr("Camera", e.message || e); useFile(); });
-  });
-}
-function uploadPhotoBg(dataUrl, category, label, veh, key, shiftId, gpsText) {
-  const m = String(DRIVE_FOLDER_URL).match(/folders\/([A-Za-z0-9_-]+)/);
-  const vSafe = String(veh || "NA").replace(/[^A-Za-z0-9]+/g, "_");
-  enqueuePost({ __photoUpload: {
-    key, shiftId, category, label, vehicle: veh || "", staff: USER ? USER.name : "", capturedAt: istNow(), date: today(), gps: gpsText || "",
-    folderId: m ? m[1] : "", folderPath: "SVIMS_Ambulance_Photos/" + today() + "/" + vSafe + "/" + category,
-    fileName: today() + "_" + istHM().replace(":", "") + "_" + String(label).replace(/[^A-Za-z0-9]+/g, "_") + ".jpg", dataUrl
-  } });
-}
-function pickEquipment() {
-  return new Promise(res => {
-    const d = document.createElement("div");
-    d.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center";
-    d.innerHTML = `<div style="background:#fff;border-radius:12px;padding:16px;width:min(360px,92%)"><h3 style="margin:0 0 8px">ACLS equipment on board</h3>` +
-      SIXTEEN_ITEMS.slice(0, 4).map((it, i) => `<label style="display:flex;gap:8px;margin:6px 0"><input type="checkbox" checked data-i="${i}" style="width:auto"> ${esc(it.name)}</label>`).join("") +
-      `<button class="b gbtn" type="button" id="eqOk" style="margin-top:8px">Continue to photo</button></div>`;
-    document.body.appendChild(d);
-    d.querySelector("#eqOk").onclick = () => { const sel = Array.from(d.querySelectorAll("input:checked")).map(x => SIXTEEN_ITEMS[+x.dataset.i].name); d.remove(); res(sel); };
-  });
-}
-function openCheckShift() {
-  const drv = String(($("shDriver") && $("shDriver").value) || (USER ? USER.name : "")).toLowerCase();
-  return shifts.find(s => s.status === "CHECKING" && s.cycle === getIstCycleKey() && String(s.driver).toLowerCase() === drv) || null;
-}
-function renderShiftProgress() {
-  const el = $("shPhotoProgress");
-  if (!el) return;
-  const rec = openCheckShift(), need = rec ? checkPhotoCount(rec.vehicle) : 0;
-  el.innerHTML = rec ? `<div class="box ok">✔ Attendance saved ${esc(rec.startedAt)} · ${esc(rec.vehicle)} · Photos ${(rec.photos || []).length}/${need}${(rec.photos || []).length >= need ? " — now complete the checklist below" : ""}</div>` : "";
-  const b = $("shStartBtn");
-  if (b) b.textContent = rec ? "📸 Resume Vehicle Photos" : "📸 Start Attendance & Vehicle Photos";
-}
-function applyAssignedVehicle() {
-  const sel = $("shVehicle");
-  if (!sel || !USER) return;
-  const names = [String(USER.name).toLowerCase(), String(driverDisplayName(USER.name)).toLowerCase()];
-  const mine = shifts.filter(s => names.includes(String(s.driver).toLowerCase()));
-  const cur = mine.find(s => (s.status === "CHECKING" || s.status === "ACTIVE") && s.cycle === getIstCycleKey()) || mine[0];
-  let v = cur ? cur.vehicle : "";
-  if (!v) { try { v = sessionStorage.getItem("svims_drv_veh_" + USER.name) || ""; } catch (e) {} }
-  if (v && Array.from(sel.options).some(o => o.value === v)) sel.value = v;
-  const box = $("shAssignedBox");
-  if (box) box.innerHTML = sel.value ? `🚑 Your vehicle: <b>${esc(sel.value)}</b> <small>(change below if needed)</small>` : "";
-  renderShiftProgress();
-}
-async function startDailyCheck() {
-  const veh = $("shVehicle").value, drv = $("shDriver").value || (USER ? USER.name : "");
-  if (!veh) return alert("Select your vehicle.");
-  let rec = openCheckShift();
-  if (!rec) {
-    const odo = n($("shStartOdo").value);
-    if (!odo) return alert("Enter the starting odometer first.");
-    const gps = await getGps().catch(() => ({ text: "NA" }));
-    const selfie = await camTakePhoto("Attendance Selfie", { facing: "user", veh, gps: gps.text });
-    if (!selfie) return;
-    const id = "SHF_" + Date.now();
-    rec = { id, cycle: getIstCycleKey(), date: today(), driver: drv, vehicle: veh, startOdo: odo, startedAt: istNow(), selfieKey: id + "_selfie", photos: [], checklist: [], status: "CHECKING", gps: gps.text };
-    PHOTO_CACHE[id + "_selfie"] = selfie;
-    uploadPhotoBg(selfie, "Attendance", "Driver Selfie", veh, id + "_selfie", id, gps.text);
-    shifts.unshift(rec); saveLocalAll(); enqueuePost({ __shift: rec });
-    renderShiftProgress();
-  }
-  const total = checkPhotoCount(rec.vehicle), gps2 = await getGps().catch(() => ({ text: "NA" }));
-  while (rec.photos.length < total) {
-    const i = rec.photos.length, isEq = i >= CHECK_PHOTOS.length, label = isEq ? "ACLS Equipment" : CHECK_PHOTOS[i];
-    if (isEq && !rec.equipment) { rec.equipment = await pickEquipment(); }
-    const ph = await camTakePhoto(label, { facing: "environment", step: i + 1, total, veh: rec.vehicle, gps: gps2.text });
-    if (!ph) { saveLocalAll(); enqueuePost({ __shift: rec }); renderShiftProgress(); return alert("Photos paused at " + i + "/" + total + ". Press Resume to continue."); }
-    const key = rec.id + "_p" + i;
-    PHOTO_CACHE[key] = ph;
-    uploadPhotoBg(ph, "Shift_360", label, rec.vehicle, key, rec.id, gps2.text);
-    rec.photos.push({ label, key });
-    renderShiftProgress();
-  }
-  saveLocalAll(); enqueuePost({ __shift: rec }); renderAll();
-  alert("All " + total + " photos captured and uploading. Now fill the checklist and press Complete.");
-  const g = $("sixteenCheckGrid"); if (g) g.scrollIntoView({ behavior: "smooth" });
-}
-
-/* ===== V8.5: MANUAL DISPATCH ===== */
-function canDispatchRole() { const r = USER ? detectRole(USER) : ""; return r === "admin" || r === "superadmin" || r === "supervisor"; }
-function tripPaidForEstimate(t) { return n(t.received) >= ((t.estimate != null && t.estimate !== "") ? n(t.estimate) : n(t.total)); }
-function dispatchCellHtml(t) {
-  if (t.dispatched) return `<span class="badge ok">Dispatched ${esc(t.dispatchTime || "")}</span><br><small>${esc(t.dispatchedBy || "")}${t.dispatchBypass ? " · part-paid" : ""}</small>`;
-  const paid = tripPaidForEstimate(t);
-  if (!canDispatchRole()) return `<span class="badge ${paid ? "ok" : "bad"}">${paid ? "Paid · awaiting dispatch" : "Awaiting payment"}</span>`;
-  return `<button class="b s gbtn" type="button" onclick="dispatchTrip('${esc(t.serial)}')">🚑 Dispatch</button>${paid ? "" : "<br><small>Part-paid: PIN needed</small>"}`;
-}
-function dispatchTrip(serial) {
-  if (!canDispatchRole()) return alert("Only Supervisor, Admin or Super Admin can dispatch.");
-  const t = trips.find(x => x.serial === serial);
-  if (!t || t.cancelled || t.closed || t.dispatched) return;
-  if (tripPaidForEstimate(t)) {
-    if (!confirm("Dispatch " + t.serial + " (" + t.vehicle + ")?")) return;
-  } else {
-    const est = (t.estimate != null && t.estimate !== "") ? n(t.estimate) : n(t.total);
-    const pin = prompt("Payment pending " + inr(Math.max(0, est - n(t.received))) + ". Enter Override PIN to dispatch on part payment:");
-    if (pin === null) return;
-    if (pin !== OVERRIDE_PIN) return alert("Wrong PIN. Trip not dispatched.");
-    t.dispatchBypass = true;
-  }
-  t.dispatched = true; t.dispatchedBy = USER ? USER.name : ""; t.dispatchTime = istHM();
-  saveLocalAll(); enqueuePost(buildSheetTripRow(t)); renderAll();
-}
-function autoOpenDriverCheck() {
-  if (!USER || detectRole(USER) !== "driver" || AUTO_OPENED_FOR === USER.name) return;
-  AUTO_OPENED_FOR = USER.name;
-  const names = [String(USER.name).toLowerCase(), String(driverDisplayName(USER.name)).toLowerCase()];
-  const has = shifts.some(s => names.includes(String(s.driver).toLowerCase()) && s.cycle === getIstCycleKey() && (s.status === "ACTIVE" || s.status === "CHECKING" || s.status === "LOCKED_SAFETY"));
-  if (!has) showTab("shift");
-}
 
 if (document.readyState === "loading") {
   window.addEventListener("DOMContentLoaded", bootV8App, { once: true });
