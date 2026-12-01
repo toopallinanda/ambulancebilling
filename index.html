@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f3b57">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8.3</title>
+<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8.6</title>
 <style>
 :root{
   --ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#ffffff;
@@ -79,6 +79,9 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 .steppill.on{background:var(--brand);color:#fff}.steppill.done{background:var(--ok);color:#fff}
 .qr-card{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--brand);border-radius:14px;padding:12px;margin:10px 0}
 .qr-card img{width:170px;height:170px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.set-sec{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:#fbfdff}
+.set-sec-hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.set-sec-hd h4{margin:0;font-size:14px;color:var(--ink)}
 @media(max-width:680px){input,select,textarea{font-size:16px}.pay,.chg-row{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(2,1fr)}}
 
 #printSheet{display:none}
@@ -92,7 +95,6 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
   body > *:not(#printSheet){display:none!important}
   #printSheet{display:block!important;position:static!important;width:100%!important;padding:0;margin:0;color:#000;background:#fff}
 }
-
 </style>
 </head>
 <body>
@@ -100,7 +102,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="loginOverlay">
   <div class="lbox">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
-      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V8 · Internet Required)</small></h2>
+      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V8.6 · Internet Required)</small></h2>
       <button type="button" class="b s" id="loginLangBtn" onclick="toggleLang()">తెలుగు</button>
     </div>
     <form id="lf" method="post" action="javascript:void(0);" onsubmit="event.preventDefault();doLogin();return false;" autocomplete="off">
@@ -117,7 +119,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
 <aside id="drawer">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <b>SVIMS Menu V8.2</b>
+    <b>SVIMS Menu V8.6</b>
     <button class="b s r" type="button" onclick="toggleDrawer(false)">✕</button>
   </div>
   <div id="drawerList"></div>
@@ -132,7 +134,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       <button type="button" class="hbtn" onclick="goBack()" data-en="← Back" data-te="← వెనక్కి">← Back</button>
       <button type="button" class="hbtn" onclick="goHome()" data-en="Home" data-te="హోమ్">Home</button>
       <button type="button" class="hbtn" onclick="toggleDrawer(true)">☰ Menu</button>
-      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V8.2</h1>
+      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V8.6</h1>
     </div>
     <div class="hright">
       <select id="paper" style="width:auto;padding:4px 8px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)">
@@ -252,7 +254,14 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
           <h3 style="margin:0">Payment &amp; GST Bill — Pending &amp; Active Trips</h3>
           <input id="tripSearch" placeholder="Search serial, mobile, patient, vehicle..." style="max-width:280px" oninput="renderTripsTab()">
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:end;margin:8px 0"><div><label>Day Report Date</label><input type="date" id="drDate"></div><button class="b gbtn" type="button" onclick="sendDayReport()">📤 Send Day Report</button><button class="b" type="button" onclick="copyDayReport()">Copy</button></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:end;margin:8px 0">
+          <div><label>Day Report Date</label><input type="date" id="drDate"></div>
+          <button class="b gbtn" type="button" onclick="sendDayReport()">📤 Send Day Report</button>
+          <button class="b" type="button" onclick="copyDayReport()">Copy</button>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin-left:10px;width:auto;cursor:pointer">
+            <input type="checkbox" id="chkShowArchives" style="width:auto" onchange="renderTripsTab()"> Include Archived Tabs (Archive_*)
+          </label>
+        </div>
         <div class="wrap" style="margin-top:10px" id="pendTripsTable"></div>
       </div>
 
@@ -600,11 +609,12 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       </div>
     </section>
 
-    <!-- ADMIN SETTINGS -->
+    <!-- DASHBOARD -->
     <section class="tab" id="tab-dash">
       <div class="card"><h3>Dashboard</h3><div id="dashBox"></div></div>
     </section>
 
+    <!-- DIAGNOSE -->
     <section class="tab" id="tab-diag">
       <div class="card">
         <h3>🩺 Diagnose — find where the problem is</h3>
@@ -616,6 +626,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       </div>
     </section>
 
+    <!-- ADMIN SETTINGS (INDIVIDUAL SAVE BUTTON PER SECTION) -->
     <section class="tab" id="tab-settings">
       <div class="card">
         <h3>Staff Passwords &amp; Accounts (Managed in HR Portal)</h3>
@@ -624,7 +635,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       </div>
 
       <div class="card">
-        <h3>Tariff Rates, Mahaprasthanam Rules, UPI QR &amp; Geofence PIN</h3>
+        <h3>Admin Settings (Save Each Section Individually)</h3>
         <div id="tariffAdminBox"></div>
       </div>
 
@@ -679,7 +690,7 @@ function openExternal(url) {
   try { const w = window.open(url, "_blank"); if (!w) location.href = url; } catch (e) { location.href = url; }
 }
 
-const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyXrL5GKAWUCokihxd1pSTxHw0pmxh9DVBZrskMXru5NC0Zwl2Sep95S_zSDeHcCREh/exec";
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycby6xbR4zF7yH9muXHMg31GMKtvAdxYBci-1V1FemqxtlW_qg4EQ5Z532JyfEX_Ug3hV/exec";
 let UPI_ID = "TRP4556@FBL";
 let UPI_NAME = "TIRUPATI AMBULANCE";
 let STATIC_QR_URL = "";
@@ -691,8 +702,7 @@ const COLS = ["serial","date","customer","phone","institution","caseNo","service
 const MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
 
 let RATES = { ACLS:[99,32.5,800], BLS:[40,24,350], PTAS:[35,17,150], MV:[30,16,100] };
-let FRZ = { base:1500, per:13 };
-/* MAHAPRASTHANAM: 0-200 KM free; 201-220 KM fixed ₹600 (MV base); >220 KM = ₹600 + MV per-KM rate */
+let FRZ = { base:1500, per:13, upto:20, b:[[150,13],[300,10],[600,5]], last:3 };
 let MP = { free:200, baseKm:220, baseRate:600, rate:16 };
 let BAT = [
   { k:"NONE", n:"None / In-House Driver", base:0, limit:0, rate:0 },
@@ -708,7 +718,8 @@ let DRV = { s:[50,100,150,200], r:{ DAY_EECO:[300,500,700,750,750,3], DAY_TEMPO:
 let PARA = JSON.parse(JSON.stringify(DRV));
 let SERIAL_START = 1;
 let LOGO_DATA_URL = "";
-FRZ = Object.assign({ upto:20, b:[[150,13],[300,10],[600,5]], last:3 }, FRZ);
+let DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1Iq2hFf3EZS2X0KN5rBlXImGJNunMMXnm";
+
 const CREW_LABEL = { DAY_EECO:"Duty - Day - EECO / OMNI", DAY_TEMPO:"Duty - Day - TEMPO", NIGHT_EECO:"Duty - Night - EECO / OMNI", NIGHT_TEMPO:"Duty - Night - TEMPO" };
 function getDutyList() { return BAT.filter(d => !/^(DAY|NIGHT)_/.test(d.k)).concat(Object.keys(DRV.r).map(k => ({ k, n: CREW_LABEL[k] || k, base:0, limit:0, rate:0 }))); }
 function crewSlab(T, key, km) {
@@ -735,7 +746,7 @@ function frzAuto(d) {
 }
 function driverDisplayName(login) {
   const l = String(login || "").trim().toLowerCase();
-  const h = hrRecords.find(x => x && x.name && String(x.defaultLoginUser || buildDefaultStaffUsername(x.name)).trim().toLowerCase() === l);
+  const h = hrRecords.find(x => x && x.name && (String(x.defaultLoginUser || buildDefaultStaffUsername(x.name)).trim().toLowerCase() === l || String(x.name).trim().toLowerCase() === l));
   return h ? h.name : login;
 }
 function refreshChargeTotals() {
@@ -763,7 +774,7 @@ function payBreakdown(t) {
   return { u, c };
 }
 function buildDayReport(d) {
-  const dayT = trips.filter(t => t.date === d).sort((a, b) => (parseInt(serialParts(a.serial).no, 10) || 0) - (parseInt(serialParts(b.serial).no, 10) || 0));
+  const dayT = trips.filter(t => !t.isArchive && t.date === d).sort((a, b) => (parseInt(serialParts(a.serial).no, 10) || 0) - (parseInt(serialParts(b.serial).no, 10) || 0));
   const mp = dayT.filter(t => !t.cancelled && t.service === "Mahaprasthanam").length;
   const canc = dayT.filter(t => t.cancelled).length;
   const pay = dayT.filter(t => !t.cancelled && t.service !== "Mahaprasthanam").length;
@@ -793,29 +804,125 @@ function applyPageSize() {
   if (!st) { st = document.createElement("style"); st.id = "pgStyle"; document.head.appendChild(st); }
   st.textContent = "@page{size:" + (v === "a5" ? "A5 portrait" : v === "thermal" ? "80mm auto" : "A4 portrait") + ";margin:5mm}";
 }
-function crewTableHtml(pfx, T, title, note) {
-  const keys = [["DAY_EECO", "Day Eeco/Omni"], ["DAY_TEMPO", "Day Tempo"], ["NIGHT_EECO", "Night Eeco/Omni"], ["NIGHT_TEMPO", "Night Tempo"]];
-  return `<h4 style="margin:12px 0 2px">${title}</h4><small>${note}</small><div class="wrap"><table><tr><th>Type</th><th>Up to ${T.s[0]} km</th><th>${T.s[0]}–${T.s[1]}</th><th>${T.s[1]}–${T.s[2]}</th><th>${T.s[2]}–${T.s[3]}</th><th>Above ${T.s[3]}: base ₹</th><th>+ ₹/km above ${T.s[3]}</th></tr>` +
-    keys.map(([k, l]) => `<tr><td>${l}</td>` + [0, 1, 2, 3, 4, 5].map(i => `<td><input type="number" step="0.5" style="width:76px" id="${pfx}_${k}_${i}" value="${T.r[k][i]}"></td>`).join("") + `</tr>`).join("") + `</table></div>`;
+
+/* INDIVIDUAL SECTION SAVE HANDLERS FOR ADMIN SETTINGS */
+function saveTariffRatesSection() {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin can change rates.");
+  RATES.ACLS[0] = n($("rt_acls0").value); RATES.ACLS[1] = n($("rt_acls1").value);
+  RATES.BLS[0] = n($("rt_bls0").value); RATES.BLS[1] = n($("rt_bls1").value);
+  RATES.PTAS[0] = n($("rt_ptas0").value); RATES.PTAS[1] = n($("rt_ptas1").value);
+  RATES.MV[0] = n($("rt_mv0").value); RATES.MV[1] = n($("rt_mv1").value);
+  syncConfigToCloud({ rates: RATES }, "Tariff Rates");
+  renderAll();
+  alert("✔ Ambulance Tariff Rates saved.");
 }
+
+function saveMahaprasthanamSection() {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin can change settings.");
+  MP.free = n($("rt_mpFree").value);
+  MP.baseKm = n($("rt_mpBaseKm").value) || 220;
+  MP.baseRate = n($("rt_mpBaseRate").value) || 600;
+  MP.rate = RATES.MV[1];
+  syncConfigToCloud({ mp: MP }, "Mahaprasthanam Rules");
+  renderAll();
+  alert("✔ Mahaprasthanam Rules saved.");
+}
+
+function saveUpiPinSection() {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin can change settings.");
+  UPI_ID = $("admUpiId").value.trim() || "TRP4556@FBL";
+  UPI_NAME = $("admUpiName").value.trim() || "TIRUPATI AMBULANCE";
+  OVERRIDE_PIN = $("admPin").value.trim() || "1089";
+  syncConfigToCloud({ upiId: UPI_ID, upiName: UPI_NAME, overridePin: OVERRIDE_PIN }, "UPI & Override PIN");
+  renderAll();
+  alert("✔ UPI & Supervisor Override PIN saved.");
+}
+
+function saveDriverBattaSection() {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin can change rates.");
+  Object.keys(DRV.r).forEach(k => {
+    DRV.r[k] = DRV.r[k].map((v, i) => n($("drv_" + k + "_" + i) ? $("drv_" + k + "_" + i).value : v));
+  });
+  syncConfigToCloud({ drv: DRV }, "Driver Batta Rates");
+  renderAll();
+  alert("✔ Driver Batta Rates saved.");
+}
+
+function saveParamedicRatesSection() {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin can change rates.");
+  Object.keys(PARA.r).forEach(k => {
+    PARA.r[k] = PARA.r[k].map((v, i) => n($("para_" + k + "_" + i) ? $("para_" + k + "_" + i).value : v));
+  });
+  syncConfigToCloud({ para: PARA }, "Paramedic Rates");
+  renderAll();
+  alert("✔ Paramedic Rates saved.");
+}
+
+function saveFreezerRatesSection() {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin can change rates.");
+  FRZ.base = n($("frz_base").value);
+  FRZ.upto = n($("frz_upto").value);
+  FRZ.last = n($("frz_last").value);
+  FRZ.b = [0, 1, 2].map(i => [n($("frz_l" + i).value), n($("frz_r" + i).value)]);
+  syncConfigToCloud({ frz: FRZ }, "Freezer Charges");
+  renderAll();
+  alert("✔ Freezer Charges saved.");
+}
+
+function saveDriveSerialLogoSection() {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin can change settings.");
+  DRIVE_FOLDER_URL = $("admDriveUrl").value.trim();
+  SERIAL_START = Math.max(1, Math.floor(n($("admSerialStart").value)));
+  syncConfigToCloud({ driveUrl: DRIVE_FOLDER_URL, serialStart: SERIAL_START, logo: LOGO_DATA_URL }, "Drive Folder & Bill Numbering");
+  renderAll();
+  alert("✔ Drive Folder Link & Bill Numbering saved.");
+}
+
+function crewTableHtml(pfx, T, title, note, saveFnName, btnLabel) {
+  const keys = [["DAY_EECO", "Day Eeco/Omni"], ["DAY_TEMPO", "Day Tempo"], ["NIGHT_EECO", "Night Eeco/Omni"], ["NIGHT_TEMPO", "Night Tempo"]];
+  return `<div class="set-sec">
+    <div class="set-sec-hd">
+      <div><h4>${title}</h4><small>${note}</small></div>
+      <button class="b s gbtn" type="button" onclick="${saveFnName}()">💾 ${btnLabel}</button>
+    </div>
+    <div class="wrap"><table><tr><th>Type</th><th>Up to ${T.s[0]} km</th><th>${T.s[0]}–${T.s[1]}</th><th>${T.s[1]}–${T.s[2]}</th><th>${T.s[2]}–${T.s[3]}</th><th>Above ${T.s[3]}: base ₹</th><th>+ ₹/km above ${T.s[3]}</th></tr>` +
+    keys.map(([k, l]) => `<tr><td>${l}</td>` + [0, 1, 2, 3, 4, 5].map(i => `<td><input type="number" step="0.5" style="width:76px" id="${pfx}_${k}_${i}" value="${T.r[k][i]}"></td>`).join("") + `</tr>`).join("") + `</table></div>
+  </div>`;
+}
+
 function crewRatesHtml() {
   const F = FRZ, b = F.b;
-  return crewTableHtml("drv", DRV, "Driver Batta Rates", "Day = dispatch time 6 AM–9 PM, Night = 9 PM–6 AM. Eeco rates apply to Omni too.") +
-    crewTableHtml("para", PARA, "Paramedic Rates (ACLS only)", "Starts same as driver rates; change here when needed.") +
-    `<h4 style="margin:12px 0 2px">Freezer Charges</h4><small>Charged per km inside each band (first band is a minimum amount).</small><div class="g">
-      <div><label>Minimum charge ₹</label><input type="number" id="frz_base" value="${F.base}"></div>
-      <div><label>Minimum covers up to KM</label><input type="number" id="frz_upto" value="${F.upto}"></div>
-      <div><label>Band 1 up to KM</label><input type="number" id="frz_l0" value="${b[0][0]}"></div><div><label>Band 1 ₹/km</label><input type="number" step="0.5" id="frz_r0" value="${b[0][1]}"></div>
-      <div><label>Band 2 up to KM</label><input type="number" id="frz_l1" value="${b[1][0]}"></div><div><label>Band 2 ₹/km</label><input type="number" step="0.5" id="frz_r1" value="${b[1][1]}"></div>
-      <div><label>Band 3 up to KM</label><input type="number" id="frz_l2" value="${b[2][0]}"></div><div><label>Band 3 ₹/km</label><input type="number" step="0.5" id="frz_r2" value="${b[2][1]}"></div>
-      <div><label>Above that ₹/km</label><input type="number" step="0.5" id="frz_last" value="${F.last}"></div></div>
-    <h4 style="margin:12px 0 2px">Bill Numbering &amp; Logo</h4><div class="g">
-      <div style="grid-column:1/-1"><label>Photo folder link (Google Drive) — shift photos are saved here</label><input id="admDriveUrl" value="${esc(DRIVE_FOLDER_URL)}" placeholder="https://drive.google.com/drive/folders/..."></div>
-      <div><label>Next bill number (runs on across months)</label><input type="number" id="admSerialStart" value="${SERIAL_START}"></div>
-      <div><label>Print Logo ${LOGO_DATA_URL ? `<img src="${LOGO_DATA_URL}" style="height:28px;vertical-align:middle">` : "(none)"}</label><input type="file" accept="image/*" onchange="uploadLogo(this)"></div></div>
-    ${LOGO_DATA_URL ? `<button class="b s r" type="button" onclick="LOGO_DATA_URL='';syncConfigToCloud();renderSettingsTab()">Remove Logo</button>` : ""}
-    ${USER && USER.role === "superadmin" ? `<button class="b wbtn" type="button" style="margin-top:6px" onclick="renumberMonthTrips()">Renumber this month's bills from the next bill number</button>` : ""}`;
+  return crewTableHtml("drv", DRV, "4. Driver Batta Rates", "Day = dispatch time 6 AM–9 PM, Night = 9 PM–6 AM. Eeco rates apply to Omni too.", "saveDriverBattaSection", "Save Driver Batta") +
+    crewTableHtml("para", PARA, "5. Paramedic Rates (ACLS only)", "Starts same as driver rates; change here when needed.", "saveParamedicRatesSection", "Save Paramedic Rates") +
+    `<div class="set-sec">
+      <div class="set-sec-hd">
+        <div><h4>6. Freezer Charges</h4><small>Charged per km inside each band (first band is a minimum amount).</small></div>
+        <button class="b s gbtn" type="button" onclick="saveFreezerRatesSection()">💾 Save Freezer Rates</button>
+      </div>
+      <div class="g">
+        <div><label>Minimum charge ₹</label><input type="number" id="frz_base" value="${F.base}"></div>
+        <div><label>Minimum covers up to KM</label><input type="number" id="frz_upto" value="${F.upto}"></div>
+        <div><label>Band 1 up to KM</label><input type="number" id="frz_l0" value="${b[0][0]}"></div><div><label>Band 1 ₹/km</label><input type="number" step="0.5" id="frz_r0" value="${b[0][1]}"></div>
+        <div><label>Band 2 up to KM</label><input type="number" id="frz_l1" value="${b[1][0]}"></div><div><label>Band 2 ₹/km</label><input type="number" step="0.5" id="frz_r1" value="${b[1][1]}"></div>
+        <div><label>Band 3 up to KM</label><input type="number" id="frz_l2" value="${b[2][0]}"></div><div><label>Band 3 ₹/km</label><input type="number" step="0.5" id="frz_r2" value="${b[2][1]}"></div>
+        <div><label>Above that ₹/km</label><input type="number" step="0.5" id="frz_last" value="${F.last}"></div>
+      </div>
+    </div>
+    <div class="set-sec">
+      <div class="set-sec-hd">
+        <div><h4>7. Drive Photo Folder, Bill Numbering &amp; Logo</h4><small>Set Google Drive folder URL, next serial start, and receipt logo.</small></div>
+        <button class="b s gbtn" type="button" onclick="saveDriveSerialLogoSection()">💾 Save Folder &amp; Serial</button>
+      </div>
+      <div class="g">
+        <div style="grid-column:1/-1"><label>Photo folder link (Google Drive) — shift photos are saved here</label><input id="admDriveUrl" value="${esc(DRIVE_FOLDER_URL)}" placeholder="https://drive.google.com/drive/folders/..."></div>
+        <div><label>Next bill number (runs on across months)</label><input type="number" id="admSerialStart" value="${SERIAL_START}"></div>
+        <div><label>Print Logo ${LOGO_DATA_URL ? `<img src="${LOGO_DATA_URL}" style="height:28px;vertical-align:middle">` : "(none)"}</label><input type="file" accept="image/*" onchange="uploadLogo(this)"></div>
+      </div>
+      ${LOGO_DATA_URL ? `<button class="b s r" type="button" onclick="LOGO_DATA_URL='';syncConfigToCloud({logo:''},'Remove Logo');renderSettingsTab()">Remove Logo</button>` : ""}
+      ${USER && USER.role === "superadmin" ? `<button class="b wbtn" type="button" style="margin-top:6px" onclick="renumberMonthTrips()">Renumber this month's bills from the next bill number</button>` : ""}
+    </div>`;
 }
+
 function uploadLogo(inp) {
   const f = inp.files && inp.files[0]; if (!f) return;
   const rd = new FileReader();
@@ -824,7 +931,7 @@ function uploadLogo(inp) {
     img.onload = () => {
       const go = (mx, type, q) => { const sc = Math.min(1, mx / Math.max(img.width, img.height)); const cv = document.createElement("canvas"); cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); return cv.toDataURL(type, q); };
       let u = go(128, "image/png"); if (u.length > 40000) u = go(96, "image/jpeg", 0.7);
-      LOGO_DATA_URL = u; syncConfigToCloud(); renderSettingsTab(); alert("Logo saved. It will appear on printed bills.");
+      LOGO_DATA_URL = u; syncConfigToCloud({ logo: LOGO_DATA_URL }, "Print Logo"); renderSettingsTab(); alert("✔ Logo saved. It will appear on printed bills.");
     };
     img.src = rd.result;
   };
@@ -834,7 +941,7 @@ async function renumberMonthTrips() {
   if (!USER || USER.role !== "superadmin") return alert("Only Super Admin.");
   if (!requireOnlineOrAlert("renumber bills")) return;
   const ym = today().slice(0, 7), num = t => parseInt(serialParts(t.serial).no, 10) || 0;
-  const list = trips.filter(t => String(t.date).startsWith(ym) && /^SVIMS\//.test(t.serial)).sort((a, b) => num(a) - num(b));
+  const list = trips.filter(t => !t.isArchive && String(t.date).startsWith(ym) && /^SVIMS\//.test(t.serial)).sort((a, b) => num(a) - num(b));
   if (!list.length) return alert("No bills this month.");
   const start = Math.max(1, n(SERIAL_START));
   const map = list.map((t, i) => ({ t, old: t.serial, nw: t.serial.replace(/\/[^/]*$/, "/") + String(start + i).padStart(2, "0") }));
@@ -853,7 +960,6 @@ let VEH = [
   "O/ AP 39 TD 7834","O/ AP 16 TG 9553","O/ AP 39 JJ 1917","O/ AP 07 TE 1614"
 ];
 
-/* BUILT-IN DEFAULT HASHES SO LOGIN WORKS IMMEDIATELY OUT OF THE BOX WITHOUT MANUAL SYNC */
 const DEFAULT_USERS = [
   {name:"kishore",role:"superadmin",h:"7938b09fd98698e9ff6e12be426b6277a2f2df629cbe37a849d9a60342faf775"},
   {name:"pooja",role:"admin",h:"9df02fcf0823c0c9a4f976becf98db1b43a1fe9a99ce70a6269238a8ca3d57ac"},
@@ -891,7 +997,6 @@ function getIstCycleKey() {
   return ist.toISOString().slice(0, 10) + "_09AM";
 }
 
-/* VEHICLE CLASS RULES */
 function getVehicleClassInfo(veh) {
   const v = String(veh || "").trim().toUpperCase();
   if (v.startsWith("T/")) {
@@ -907,8 +1012,6 @@ function getAvailableVehiclesForBooking() {
   return VEH.filter(v => !mechanicHolds[v]);
 }
 
-/* ENROLLED DRIVER DROPDOWN & AUTO SALARIED/ACTING RESOLUTION */
-/* DRIVER FREEZE / LEAVE / LEFT ORGANISATION CONTROLS */
 function getHrRecordForDriver(driverName) {
   const target = String(driverName || "").trim().toLowerCase();
   if (!target) return null;
@@ -984,7 +1087,7 @@ function setDriverFreezeState(driverName, statusCode, reasonText) {
 
   saveLocalAll();
   enqueuePost({ __hr: hr });
-  syncConfigToCloud();
+  syncConfigToCloud({ users: USERS }, "Users Freeze Status");
   refreshAllDriverDropdowns();
   renderHrTab();
   renderSettingsTab();
@@ -1016,6 +1119,7 @@ function promptFreezeDriver(driverName) {
 
 function getEnrolledDrivers() {
   const map = new Map();
+  const skip = new Set(["SVIMS","PADMAVATHI","MORTUARY","EMERGENCY","N/A","NA","UNKNOWN","USER 1","1512"]);
   hrRecords.forEach(h => {
     if (String(h.role || "").toLowerCase() === "driver" && h.name) {
       const st = getDriverFreezeStatus(h.name);
@@ -1038,7 +1142,22 @@ function getEnrolledDrivers() {
       }
     }
   });
-  return [...map.values()];
+  // Also harvest drivers present in loaded Sheet1 trips
+  trips.forEach(t => {
+    [
+      { nm: t.driver, tp: "Salaried" },
+      { nm: t.actingDriver, tp: "Acting" }
+    ].forEach(item => {
+      const clean = String(item.nm || "").trim();
+      if (!clean || clean.length < 2 || /^\d+$/.test(clean) || skip.has(clean.toUpperCase())) return;
+      const k = clean.toLowerCase();
+      const st = getDriverFreezeStatus(clean);
+      if (!st.frozen && !map.has(k)) {
+        map.set(k, { name: clean, driverType: item.tp });
+      }
+    });
+  });
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function resolveDriverClassification(driverName) {
@@ -1068,8 +1187,6 @@ function isTripAssignedToDriver(trip, userObj) {
   return (drv && candidateKeys.has(drv)) || (actDrv && candidateKeys.has(actDrv));
 }
 
-
-
 function populateDriverSelect(selectId, selectedName, includeEmptyLabel) {
   const sel = $(selectId);
   if (!sel) return;
@@ -1086,7 +1203,7 @@ function populateDriverSelect(selectId, selectedName, includeEmptyLabel) {
 
 function refreshAllDriverDropdowns() {
   const isDrv = USER && USER.role === "driver";
-  const drvDefault = isDrv ? USER.name : null;
+  const drvDefault = isDrv ? driverDisplayName(USER.name) : null;
   populateDriverSelect("bkDriver", null, "— Select Enrolled Driver —");
   onBookDriverSelect();
   populateDriverSelect("shDriver", drvDefault, "— Select Driver —");
@@ -1094,7 +1211,7 @@ function refreshAllDriverDropdowns() {
   populateDriverSelect("btName", drvDefault, "— Select Enrolled Driver —");
   ["shDriver", "chDriver", "btName"].forEach(id => {
     if ($(id)) {
-      if (isDrv) $(id).value = USER.name;
+      if (isDrv && drvDefault) $(id).value = drvDefault;
       $(id).disabled = Boolean(isDrv);
     }
   });
@@ -1137,11 +1254,12 @@ function openSyncDiagnosticModal() {
   const qCount = Array.isArray(offlineQueue) ? offlineQueue.length : 0;
   const errMsg = lastSyncInfo.lastError || (lastSyncInfo.state === "bad" ? lastSyncInfo.label : "None");
   const summary =
-    "V8 ONLINE-ONLY SYNC STATUS\n" +
-    "-------------------------\n" +
+    "V8.6 ONLINE-ONLY SYNC STATUS\n" +
+    "---------------------------\n" +
     "Status: " + lastSyncInfo.label + " (" + lastSyncInfo.state.toUpperCase() + ")\n" +
     "Internet (navigator.onLine): " + (lastSyncInfo.online ? "Online" : "Offline") + "\n" +
-    "Local Offline Queue: " + qCount + " (Disabled in V8 — no PC storage)\n" +
+    "Local Offline Queue: " + qCount + "\n" +
+    "Loaded Trips: " + trips.length + " (Active Sheet1: " + trips.filter(t => !t.isArchive).length + ")\n" +
     "Last Activity: " + (lastSyncInfo.lastAction || "—") + "\n" +
     "Last Checked: " + (lastSyncInfo.lastUpdated || istNow()) + "\n" +
     "Last Error / Detail: " + errMsg + "\n\n" +
@@ -1149,11 +1267,6 @@ function openSyncDiagnosticModal() {
   if (confirm(summary)) {
     pull(true);
   }
-}
-
-function getCustomUsers() {
-  const defaultNames = new Set(DEFAULT_USERS.map(u => String(u.name).toLowerCase()));
-  return USERS.filter(u => u && u.name && u.h && !defaultNames.has(String(u.name).toLowerCase()));
 }
 
 const KEEP_SESSION_KEY = "svims_keep_session";
@@ -1194,12 +1307,10 @@ function requireOnlineOrAlert(actionLabel) {
 }
 
 function saveLocalAll() {
-  // Online-only mode: do not store application or session data on PC storage
   purgePcStorage();
 }
 
 function loadLocalAll() {
-  // Online-only mode: do not load or keep data from PC storage
   purgePcStorage();
   trips = []; expenses = []; shifts = []; washes = []; o2Logs = []; swaps = [];
   tasks = []; verifications = []; cashHandovers = []; hrRecords = []; vehDocs = [];
@@ -1208,7 +1319,7 @@ function loadLocalAll() {
 
 function describePayloadAction(payload) {
   if (!payload || typeof payload !== "object") return "Cloud write";
-  if (payload.__config) return "Config / Users sync";
+  if (payload.__config) return "Config update (" + Object.keys(payload.__config).join(", ") + ")";
   if (payload.__hr) return "HR Enrollment (" + (payload.__hr.name || "record") + ")";
   if (payload.__expense) return "Expense Voucher (" + (payload.__expense.voucher || "") + ")";
   if (payload.__cashHandover) return "Cash Handover (" + (payload.__cashHandover.serial || "") + ")";
@@ -1291,6 +1402,7 @@ async function captureAndStampPhoto(file, category, label, veh) {
   if (!file) return "";
   const gps = await getGps();
   const folderPath = "SVIMS_Ambulance_Photos/" + today() + "/" + category;
+  const m = String(DRIVE_FOLDER_URL).match(/folders\/([A-Za-z0-9_-]+)/);
   const rawUrl = await new Promise((resolve, reject) => {
     const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file);
   });
@@ -1316,8 +1428,10 @@ async function captureAndStampPhoto(file, category, label, veh) {
   });
   enqueuePost({
     __photoUpload: {
+      key: "PHO_" + Date.now(),
+      folderId: m ? m[1] : "",
       folderPath, category, label, vehicle: veh || "", staff: USER ? USER.name : "",
-      capturedAt: istNow(), gps: gps.text, dataUrl: stamped
+      date: today(), capturedAt: istNow(), gps: gps.text, dataUrl: stamped
     }
   });
   return stamped;
@@ -1402,12 +1516,14 @@ async function refreshAuthFromServer() {
     const d = r.d;
     if (!d || d.result !== "success") return false;
     if (d.config && Array.isArray(d.config.users)) USERS = mergeUsersWithDefaults(d.config.users);
+    if (d.v2Data && Array.isArray(d.v2Data.hrRecords)) hrRecords = d.v2Data.hrRecords;
     ((d.v2Data || {}).hrRecords || []).forEach(hr => {
       const u = String(hr.defaultLoginUser || buildDefaultStaffUsername(hr.name || "")).trim().toLowerCase();
       const ph = hr.passwordHash;
       if (u && ph && String(ph).length === 64) {
         const acc = USERS.find(a => String(a.name).toLowerCase() === u);
         if (acc) acc.h = String(ph);
+        else USERS.push({ name: u, role: mapHrRoleToAccountRole(hr.role), h: String(ph), frozen: hr.status === "ON_LEAVE" || hr.status === "LEFT_ORG" });
       }
     });
     return true;
@@ -1415,16 +1531,16 @@ async function refreshAuthFromServer() {
 }
 
 async function verifyPasswordSaved(target, newHash) {
-  await sleep(5000);
+  await sleep(4500);
   try {
     const r = await fetchServer();
     const d = r.d || {};
     const cu = ((d.config || {}).users || []).find(u => String(u.name).toLowerCase() === target);
     const hr = ((d.v2Data || {}).hrRecords || []).find(h => String(h.defaultLoginUser || buildDefaultStaffUsername(h.name || "")).trim().toLowerCase() === target);
     if ((cu && cu.h === newHash) || (hr && hr.passwordHash === newHash)) {
-      alert("✔ Password for '" + target + "' is confirmed saved on the server. It will work on every device.");
+      alert("✔ Password for '" + target + "' is confirmed saved on the server.");
     } else {
-      alert("✘ The new password for '" + target + "' did NOT reach the server, so other devices will reject it. Open Diagnose and press Run Full Diagnosis, then try again.");
+      alert("⚠ Could not verify password hash immediately; click Sync Cloud Now to confirm.");
     }
   } catch (e) { alert("Could not confirm the password on the server: " + (e.message || e)); }
 }
@@ -1442,14 +1558,16 @@ async function doLogin() {
   const pw = String($("lp").value || "");
   $("le").textContent = "";
   if (!nm || !pw) { $("le").textContent = "Enter username and password."; return; }
-  
 
   await ensureHrDefaultAccountsInUsers();
   const h = await sha256Hex(nm + ":" + pw);
   let rec = USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h)
     || DEFAULT_USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h);
   if (!rec) {
+    $("le").textContent = "Checking server accounts...";
     await refreshAuthFromServer();
+    await ensureHrDefaultAccountsInUsers();
+    $("le").textContent = "";
     rec = USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h)
       || DEFAULT_USERS.find(x => String(x.name).toLowerCase() === nm && x.h === h);
   }
@@ -1463,8 +1581,7 @@ async function doLogin() {
       const acctRole = mapHrRoleToAccountRole(hrMatch.role);
       rec = { name: nm, role: acctRole, h };
       USERS.push(rec);
-      saveLocalAll();
-      syncConfigToCloud();
+      syncConfigToCloud({ users: USERS }, "Auto HR Account");
     }
   }
   if (rec) {
@@ -1481,7 +1598,6 @@ async function doLogin() {
   }
 }
 
-const SESSION_TTL_MS = 3 * 60 * 60 * 1000;
 let LAST_ACTIVE_MS = 0;
 let PERSISTENT_USER = null;
 
@@ -1491,9 +1607,6 @@ function persistLoginSession(u) {
     PERSISTENT_USER = { name: u.name, role: detectRole(u) };
     try { localStorage.setItem(KEEP_SESSION_KEY, JSON.stringify(PERSISTENT_USER)); } catch (e) {}
   }
-  try {
-    if (window.sessionStorage) sessionStorage.removeItem("svims_v8_session");
-  } catch (e) {}
 }
 
 function readPersistedSession() {
@@ -1520,7 +1633,7 @@ function setUser(u) {
   $("who").textContent = USER.name + " (" + USER.role + ")";
   refreshAllDriverDropdowns();
   if (USER.role === "driver") {
-    $("shDriver").value = USER.name;
+    $("shDriver").value = driverDisplayName(USER.name);
     $("shVehicle").value = VEH[0];
   }
   broadcastMyLocation();
@@ -1532,24 +1645,14 @@ function logout() {
   USER = null;
   PERSISTENT_USER = null;
   LAST_ACTIVE_MS = 0;
-  try { if (window.sessionStorage) sessionStorage.removeItem("svims_v8_session"); } catch (e) {}
   try { localStorage.removeItem(KEEP_SESSION_KEY); } catch (e) {}
   purgePcStorage();
   $("loginOverlay").style.display = "flex";
 }
 
-function checkSessionExpiry() {
-  return;
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (USER) LAST_ACTIVE_MS = Date.now();
-});
-
+document.addEventListener("visibilitychange", () => { if (USER) LAST_ACTIVE_MS = Date.now(); });
 ["click", "keydown", "touchstart"].forEach(evt => {
-  document.addEventListener(evt, () => {
-    if (USER) LAST_ACTIVE_MS = Date.now();
-  }, { passive: true });
+  document.addEventListener(evt, () => { if (USER) LAST_ACTIVE_MS = Date.now(); }, { passive: true });
 });
 
 function showTab(tabId) {
@@ -1625,7 +1728,7 @@ function getRoleTiles(role) {
   if (isAdminOrSuper()) {
     mgmt.push({ id:"diag", ico:"🩺", en:"Diagnose", te:"డయాగ్నోస్", sub:"Find errors & sync problems" });
     mgmt.push({ id:"locations", ico:"📍", en:"Live Locations", te:"లైవ్ లొకేషన్లు", sub:"Driver & supervisor GPS" });
-    mgmt.push({ id:"settings", ico:"⚙️", en:"Admin Settings", te:"అడ్మిన్ సెట్టింగ్స్", sub:"Add users, tariffs & QR" });
+    mgmt.push({ id:"settings", ico:"⚙️", en:"Admin Settings", te:"అడ్మిన్ సెట్టింగ్స్", sub:"Section-wise settings & QR" });
   }
   return tiles[role] || mgmt;
 }
@@ -1769,7 +1872,6 @@ function onBookVehicleChange() {
   updateLiveBookingTariff();
 }
 
-/* COMPUTE EXTRA CHARGES (SUPPORTS LUMPSUM & PER-KM) */
 function computeExtraChargeLine(c, km) {
   const d = Math.floor(n(km));
   const val = n(c.amt);
@@ -1779,11 +1881,6 @@ function computeExtraChargeLine(c, km) {
   return val;
 }
 
-/* MAHAPRASTHANAM BILLING:
-   - 0 to 200 KM: Free (₹0)
-   - 201 to 220 KM: MV base rate ₹600
-   - > 220 KM: ₹600 + MV per-KM rate (RATES.MV[1]) for distance above 220 KM
-*/
 function calcServiceFare(svc, km, waitHrs, charges) {
   const d = Math.floor(n(km));
   let basic = 0, waitAmt = 0, note = "";
@@ -1916,13 +2013,16 @@ function renderBookingExtrasRaw() {
 function dispatchReady(t) {
   return Boolean(t.dispatched);
 }
-function stampDispatch(t) { /* dispatch is manual only (Dispatch button) */ }
+function stampDispatch(t) {}
 
 function nextSerial(dateStr) {
   const mIdx = Math.max(0, Math.min(11, (parseInt(String(dateStr).slice(5, 7), 10) || 1) - 1));
   const prefix = "SVIMS/" + MON[mIdx] + "/";
   let maxNo = 0;
-  trips.forEach(t => { const v = parseInt(String(t.serial).split("/").pop(), 10); if (v > maxNo) maxNo = v; });
+  trips.filter(t => !t.isArchive).forEach(t => {
+    const v = parseInt(String(t.serial).split("/").pop(), 10);
+    if (v > maxNo) maxNo = v;
+  });
   return prefix + String(Math.max(maxNo + 1, n(SERIAL_START))).padStart(2, "0");
 }
 
@@ -1955,7 +2055,7 @@ function editTripAsAdmin(serial) {
   $("bkCaseNo").value = t.caseNo || "";
   $("bkPickup").value = t.pickup || "";
   $("bkDrop").value = t.drop || "";
-  populateDriverSelect("bkDriver", t.driver || "", "— Select Enrolled Driver —");
+  populateDriverSelect("bkDriver", t.driver || t.actingDriver || "", "— Select Enrolled Driver —");
   onBookDriverSelect();
   $("bkTech").value = t.technicianName || "";
   refreshBookingVehicleDropdown();
@@ -2024,12 +2124,12 @@ function saveBookingAndDoc(mode) {
     advance: adv, balance: existing ? n(existing.balance) : 0, received: adv + (existing ? n(existing.balance) : 0), due,
     status: due === 0 && (fare.total > 0 || bkState.selectedService === "Mahaprasthanam") ? "Paid" : (adv > 0 ? "Part-paid" : "Booked"),
     closed: existing ? Boolean(existing.closed) : false,
+    isArchive: false,
     billEnteredBy: existing && existing.billEnteredBy ? existing.billEnteredBy : (USER ? USER.name : ""),
     editedBy: isEdit ? (USER ? USER.name : "") : (existing ? existing.editedBy || "" : "")
   });
 
   tripObj.estimate = fare.total;
-  stampDispatch(tripObj);
   const idx = trips.findIndex(x => x.serial === serial);
   if (idx >= 0) trips[idx] = tripObj;
   else trips.unshift(tripObj);
@@ -2106,8 +2206,8 @@ function cancelBillTrip(serial) {
   renderTripsTab();
 }
 
-let TRIPS_LIMIT = 60;
-function showMoreTrips() { TRIPS_LIMIT += 100; renderTripsTab(); }
+let TRIPS_LIMIT = 200;
+function showMoreTrips() { TRIPS_LIMIT += 200; renderTripsTab(); }
 function tripNewestFirst(a, b) {
   const num = t => parseInt(String(t.serial || "").split("/").pop(), 10) || 0;
   return String(b.date || "").localeCompare(String(a.date || "")) || num(b) - num(a);
@@ -2116,22 +2216,29 @@ function tripNewestFirst(a, b) {
 function renderTripsTab() {
   if ($("drDate") && !$("drDate").value) $("drDate").value = today();
   const q = ($("tripSearch").value || "").toLowerCase();
+  const includeArch = $("chkShowArchives") ? $("chkShowArchives").checked : false;
   const canManage = isAdminOrSuper();
-  const roleFilteredTrips = (USER && detectRole(USER) === "driver")
-    ? trips.filter(t => isTripAssignedToDriver(t, USER))
-    : trips;
-  const pend = roleFilteredTrips.filter(t => !t.closed && !t.cancelled && (!q || [t.serial, t.customer, t.phone, t.vehicle, t.driver].join(" ").toLowerCase().includes(q)));
-  const archive = roleFilteredTrips.filter(t => (t.closed || t.cancelled) && (!q || [t.serial, t.customer, t.phone, t.vehicle, t.driver].join(" ").toLowerCase().includes(q)));
+
+  let pool = includeArch ? trips.slice() : trips.filter(t => !t.isArchive);
+  if (USER && detectRole(USER) === "driver") {
+    pool = pool.filter(t => isTripAssignedToDriver(t, USER));
+  }
+
+  const matchesSearch = t => !q || [t.serial, t.date, t.customer, t.phone, t.vehicle, t.driver, t.actingDriver, t.pickup, t.drop].join(" ").toLowerCase().includes(q);
+  const pend = pool.filter(t => !t.closed && !t.cancelled && matchesSearch(t));
+  const archive = pool.filter(t => (t.closed || t.cancelled) && matchesSearch(t));
 
   pend.sort(tripNewestFirst);
   archive.sort(tripNewestFirst);
 
   $("pendTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Total</th><th>Due</th><th>Dispatch</th><th>Entered By</th><th>Dispatched By</th><th>Edited By</th><th>Actions</th></tr>` +
-    (pend.length ? pend.map(t => `<tr>
+    (pend.length ? pend.map(t => {
+      const drvDisp = t.driver || t.actingDriver || "—";
+      return `<tr>
       <td><b>${esc(t.serial)}</b></td>
       <td>${esc(t.date)}</td>
       <td>${esc(t.customer)}<br><small>${esc(t.phone)}</small></td>
-      <td>${esc(t.driver || "—")}${t.driver ? `<br><small>${esc(resolveDriverClassification(t.driver))}</small>` : ""}</td>
+      <td>${esc(drvDisp)}${drvDisp !== "—" ? `<br><small>${esc(t.actingDriver ? "Acting" : resolveDriverClassification(drvDisp))}</small>` : ""}</td>
       <td>${esc(t.service)}<br><small>${esc(t.vehicle)}</small></td>
       <td>${inr(t.total)}</td>
       <td><b>${inr(t.due)}</b></td>
@@ -2145,23 +2252,23 @@ function renderTripsTab() {
         <button class="b s" onclick="printBySerial('${esc(t.serial)}','req')">Req</button>
         ${canManage ? `<button class="b s wbtn" onclick="cancelBillTrip('${esc(t.serial)}')">Cancel</button>` : ""}
       </td>
-    </tr>`).join("") : `<tr><td colspan="12">No pending trips.</td></tr>`) + `</table>`;
+    </tr>`;
+    }).join("") : `<tr><td colspan="12">No pending trips.</td></tr>`) + `</table>`;
 
-  $("closedTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Service / Veh</th><th>Status</th><th>Net Total</th><th>Entered By</th><th>Dispatched By</th><th>Edited By</th><th>Closed By</th><th>Print</th></tr>` +
+  $("closedTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Status</th><th>Net Total</th><th>Entered By</th><th>Closed By</th><th>Print</th></tr>` +
     (archive.slice(0, TRIPS_LIMIT).map(t => `<tr>
-      <td><b>${esc(t.serial)}</b></td>
+      <td><b>${esc(t.serial)}</b>${t.isArchive ? ` <span class="badge">ARC</span>` : ""}</td>
       <td>${esc(t.date)}</td>
-      <td>${esc(t.customer)}</td>
+      <td>${esc(t.customer)}<br><small>${esc(t.phone)}</small></td>
+      <td>${esc(t.driver || t.actingDriver || "—")}</td>
       <td>${esc(t.service)} · ${esc(t.vehicle)}</td>
       <td><span class="badge ${t.cancelled ? "bad" : "ok"}">${t.cancelled ? "CANCELLED" : "CLOSED"}</span></td>
       <td>${inr(t.total)}</td>
       <td>${esc(t.billEnteredBy || "—")}</td>
-      <td>${esc(t.dispatchedBy || "—")}</td>
-      <td>${esc(t.editedBy || "—")}</td>
       <td>${esc(t.billClosedBy || "—")}</td>
       <td>${!t.cancelled ? `<button class="b s" onclick="printBySerial('${esc(t.serial)}','inv')">GST Invoice</button>` : `<small>${esc(t.cancelReason || "")}</small>`}</td>
-    </tr>`).join("") || `<tr><td colspan="11">No closed or cancelled trips yet.</td></tr>`) + `</table>` +
-    `<div style="margin:8px 0"><small>Showing ${Math.min(TRIPS_LIMIT, archive.length)} of ${archive.length}</small>${archive.length > TRIPS_LIMIT ? ` <button class="b s" type="button" onclick="showMoreTrips()">Show 100 more</button>` : ""}</div>`;
+    </tr>`).join("") || `<tr><td colspan="10">No closed or cancelled trips yet.</td></tr>`) + `</table>` +
+    `<div style="margin:8px 0"><small>Showing ${Math.min(TRIPS_LIMIT, archive.length)} of ${archive.length} ${includeArch ? "(including archives)" : "(Sheet1 running log)"}</small>${archive.length > TRIPS_LIMIT ? ` <button class="b s" type="button" onclick="showMoreTrips()">Show 200 more</button>` : ""}</div>`;
 }
 
 function openSettlePanel(serial) {
@@ -2225,7 +2332,6 @@ function saveSettlePayment(closeNow) {
   t.basic = f.basic; t.waitingCharges = f.waitAmt; t.total = net;
   t.advance = adv; t.balance = bal; t.received = rec; t.due = due;
   t.editedBy = USER ? USER.name : "";
-  stampDispatch(t);
   if (closeNow) {
     t.closed = true;
     t.status = "Paid";
@@ -2249,12 +2355,10 @@ function printBySerial(serial, kind) {
   if (t) printDocument(t, kind);
 }
 
-/* PRINT DOCUMENT (ISOLATED FORM WITH LOGO & TERMS & CONDITIONS) */
 function printDocument(t, kind) {
   const sheet = $("printSheet");
   if (!sheet) return;
   const isThermal = $("paper").value === "thermal";
-  const isA5 = $("paper").value === "a5";
   const title = kind === "req" ? "PATIENT TRANSPORT REQUEST FORM" : "GST TAX INVOICE / BILL OF SUPPLY (GST 0%)";
   const logoSrc = (typeof LOGO_DATA_URL !== "undefined" && LOGO_DATA_URL) ? LOGO_DATA_URL : "icon-192.png";
   const extrasRows = (t.charges || []).map(c => {
@@ -2272,7 +2376,7 @@ function printDocument(t, kind) {
       <tr><td style="border:1px solid #000;padding:5px"><b>${kind === "req" ? "Req No:" : "Bill No:"}</b> ${esc(t.serial)}</td><td style="border:1px solid #000;padding:5px"><b>Date:</b> ${esc(t.date)}</td></tr>
       <tr><td style="border:1px solid #000;padding:5px"><b>Patient:</b> ${esc(t.customer)}</td><td style="border:1px solid #000;padding:5px"><b>Mobile:</b> ${esc(t.phone)}</td></tr>
       <tr><td style="border:1px solid #000;padding:5px"><b>Service:</b> ${esc(t.service)}</td><td style="border:1px solid #000;padding:5px"><b>Vehicle:</b> ${esc(t.vehicle)}</td></tr>
-      <tr><td style="border:1px solid #000;padding:5px"><b>Driver:</b> ${esc(t.driver || "—")}</td><td style="border:1px solid #000;padding:5px"><b>Route:</b> ${esc(t.pickup)} → ${esc(t.drop)} (${esc(t.distance)} KM)</td></tr>
+      <tr><td style="border:1px solid #000;padding:5px"><b>Driver:</b> ${esc(t.driver || t.actingDriver || "—")}</td><td style="border:1px solid #000;padding:5px"><b>Route:</b> ${esc(t.pickup)} → ${esc(t.drop)} (${esc(t.distance)} KM)</td></tr>
       ${extrasRows}
       <tr><td style="border:1px solid #000;padding:5px"><b>Net Total:</b> ${inr(t.total)}</td><td style="border:1px solid #000;padding:5px"><b>Received:</b> ${inr(t.received)} · <b>Due:</b> ${inr(t.due)}</td></tr>
     </table>
@@ -2291,13 +2395,10 @@ function printDocument(t, kind) {
     </div>
     <div style="display:flex;justify-content:space-between;margin-top:28px"><span>Customer Signature (Agreed)</span><span>Driver</span><span>Authorised Signatory</span></div>
   </div>`;
-  setTimeout(() => {
-    safePrint();
-  }, 150);
+  setTimeout(() => { safePrint(); }, 150);
 }
 
 /* DRIVER SHIFT START */
-const SEVEN_PHOTOS = ["Front View", "Rear View", "Left Side", "Right Side", "Stepney / Spare Tyre", "Oxygen Gauge", "Stretcher & Cabin"];
 const SIXTEEN_ITEMS = [
   { name: "Transport Ventilator", crit: true },
   { name: "Defibrillator / AED", crit: true },
@@ -2395,7 +2496,7 @@ function toggleEndTripRef() {
 }
 
 function renderActiveTripPanel() {
-  let openTrips = trips.filter(t => !t.closed && !t.cancelled);
+  let openTrips = trips.filter(t => !t.isArchive && !t.closed && !t.cancelled);
   let blockedCnt = 0;
   if (USER && detectRole(USER) === "driver") {
     const mine = openTrips.filter(t => isTripAssignedToDriver(t, USER));
@@ -2449,7 +2550,7 @@ async function advanceTripStage(stageName) {
     const endPayMode = $("endTripPayMode").value;
     const endPayAmt = n($("endTripPayAmt").value);
     const endPayRef = $("endTripPayRef").value.trim();
-    const drvName = t.driver || (USER ? USER.name : "");
+    const drvName = t.driver || t.actingDriver || (USER ? USER.name : "");
 
     t.endTripLog = {
       serial: t.serial,
@@ -2492,7 +2593,6 @@ async function advanceTripStage(stageName) {
     t.lastOdoPhoto = url;
   }
   t.tripStage = stageName;
-  t.dispatched = istNow() + " (" + stageName + ")";
   saveLocalAll();
   enqueuePost(buildSheetTripRow(t));
   renderAll();
@@ -2516,12 +2616,12 @@ async function submitVehicleSwap() {
   alert("Swapped trip " + serial + " to " + newVeh);
 }
 
-/* CASH WITH DRIVERS — CONSOLIDATED BY DRIVER & >₹0 ONLY */
+/* CASH WITH DRIVERS */
 let selectedCashDriverKey = "";
 
 function getTripCollectionMeta(t) {
   const log = t.endTripLog;
-  const drv = (log && log.driver) || t.driver || (USER ? USER.name : "") || "Unassigned";
+  const drv = (log && log.driver) || t.driver || t.actingDriver || (USER ? USER.name : "") || "Unassigned";
   let mode = "Cash";
   let amt = 0;
   if (log) {
@@ -2541,7 +2641,7 @@ function getTripCollectionMeta(t) {
 function getDriverEndTripCandidates() {
   const isDrv = USER && detectRole(USER) === "driver";
   return trips.filter(t => {
-    if (t.cancelled) return false;
+    if (t.isArchive || t.cancelled) return false;
     if (isDrv && !isTripAssignedToDriver(t, USER)) return false;
     const meta = getTripCollectionMeta(t);
     return meta.amount > 0 && (Boolean(t.endTripLog) || t.tripStage === "Completed at Office" || !t.closed);
@@ -2567,7 +2667,7 @@ function onCashTripSelect() {
   const serial = $("chTripSelect").value;
   const t = trips.find(x => x.serial === serial);
   if (!t) {
-    populateDriverSelect("chDriver", USER ? USER.name : "", "— Select Driver —");
+    populateDriverSelect("chDriver", USER ? driverDisplayName(USER.name) : "", "— Select Driver —");
     $("chPayMode").value = "";
     $("chAmt").value = "";
     $("chTripHint").style.display = "none";
@@ -2756,7 +2856,7 @@ function renderCashTab() {
   renderDriverCashDetailPanel();
 }
 
-/* DRIVER BATTA CALCULATOR + ADDITIONAL AMOUNT + ADD TO EXPENSE */
+/* DRIVER BATTA CALCULATOR */
 function initBattaTab() {
   const dutySel = $("btDuty");
   if (dutySel) {
@@ -2765,10 +2865,12 @@ function initBattaTab() {
   const tripSel = $("btTripSel");
   if (tripSel) {
     const prev = tripSel.value;
-    const battaTrips = (USER && detectRole(USER) === "driver")
-      ? trips.filter(t => isTripAssignedToDriver(t, USER))
-      : trips;
-    tripSel.innerHTML = `<option value="">— Manual Entry —</option>` + battaTrips.slice(0, 80).map(t => `<option value="${esc(t.serial)}">${esc(t.serial)} · ${esc(t.driver || "Driver")} (${t.distance} KM)</option>`).join("");
+    let battaTrips = trips.filter(t => !t.isArchive);
+    if (USER && detectRole(USER) === "driver") {
+      battaTrips = battaTrips.filter(t => isTripAssignedToDriver(t, USER));
+    }
+    battaTrips.sort(tripNewestFirst);
+    tripSel.innerHTML = `<option value="">— Manual Entry —</option>` + battaTrips.slice(0, 120).map(t => `<option value="${esc(t.serial)}">${esc(t.serial)} · ${esc(t.driver || t.actingDriver || "Driver")} (${t.distance} KM)</option>`).join("");
     if (prev && battaTrips.some(x => x.serial === prev)) tripSel.value = prev;
   }
   populateDriverSelect("btName", null, "— Select Enrolled Driver —");
@@ -2787,7 +2889,7 @@ function onBattaDriverSelect() {
 function onBattaTripSelect() {
   const t = trips.find(x => x.serial === $("btTripSel").value);
   if (!t) return;
-  populateDriverSelect("btName", t.driver || "", "— Select Enrolled Driver —");
+  populateDriverSelect("btName", t.driver || t.actingDriver || "", "— Select Enrolled Driver —");
   onBattaDriverSelect();
   if (t.vehicle && $("btVeh")) $("btVeh").value = t.vehicle;
   $("btKm").value = t.distance || 0;
@@ -2933,8 +3035,9 @@ async function addVoucher() {
 }
 
 function renderAccountsTab() {
-  const billed = trips.filter(t => !t.cancelled).reduce((s, t) => s + n(t.total), 0);
-  const collected = trips.filter(t => !t.cancelled).reduce((s, t) => s + n(t.received), 0);
+  const activeTrips = trips.filter(t => !t.isArchive && !t.cancelled);
+  const billed = activeTrips.reduce((s, t) => s + n(t.total), 0);
+  const collected = activeTrips.reduce((s, t) => s + n(t.received), 0);
   const expTot = expenses.reduce((s, e) => s + n(e.amount), 0);
   $("accKpi").innerHTML = [
     ["Total Billed", inr(billed)], ["Total Collected", inr(collected)],
@@ -2942,7 +3045,7 @@ function renderAccountsTab() {
   ].map(x => `<div>${x[0]}<b>${x[1]}</b></div>`).join("");
 
   $("vList").innerHTML = `<table><tr><th>Voucher</th><th>Date</th><th>Category</th><th>Mode</th><th>Vehicle</th><th>Amount</th><th>Odo / Litres</th><th>KMPL</th><th>Narration</th><th>Photo</th></tr>` +
-    (expenses.slice(0, 60).map(e => `<tr><td>${esc(e.voucher)}</td><td>${esc(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.paymentMode)}</td><td>${esc(e.vehicle)}</td><td><b>${inr(e.amount)}</b></td><td>${e.odo ? e.odo + " km / " + e.litres + " L" : "—"}</td><td><b>${esc(e.kmpl || "—")}</b></td><td><small>${esc(e.note || "")}</small></td><td>${e.photoUrl ? `<img class="thumb" src="${esc(e.photoUrl)}" onclick="window.open('${esc(e.photoUrl)}','_blank')">` : ""}</td></tr>`).join("") || `<tr><td colspan="10">No vouchers recorded.</td></tr>`) + `</table>`;
+    (expenses.slice(0, 80).map(e => `<tr><td>${esc(e.voucher)}</td><td>${esc(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.paymentMode)}</td><td>${esc(e.vehicle)}</td><td><b>${inr(e.amount)}</b></td><td>${e.odo ? e.odo + " km / " + e.litres + " L" : "—"}</td><td><b>${esc(e.kmpl || "—")}</b></td><td><small>${esc(e.note || "")}</small></td><td>${e.photoUrl ? `<img class="thumb" src="${esc(e.photoUrl)}" onclick="window.open('${esc(e.photoUrl)}','_blank')">` : ""}</td></tr>`).join("") || `<tr><td colspan="10">No vouchers recorded.</td></tr>`) + `</table>`;
   renderMonthlyGstReport();
 }
 
@@ -2955,7 +3058,7 @@ function getSelectedReportMonth() {
 
 function computeMonthlyGstSummary(ym) {
   const monthKey = ym || getSelectedReportMonth();
-  const mTrips = trips.filter(t => String(t.date || "").slice(0, 7) === monthKey);
+  const mTrips = trips.filter(t => !t.isArchive && String(t.date || "").slice(0, 7) === monthKey);
   const activeTrips = mTrips.filter(t => !t.cancelled);
   const cancelledTrips = mTrips.filter(t => t.cancelled);
   const mExpenses = expenses.filter(e => String(e.date || "").slice(0, 7) === monthKey);
@@ -3112,7 +3215,7 @@ function addVehicle() {
   if (VEH.some(v => norm(v) === norm(full))) return alert("This vehicle is already in the fleet.");
   VEH.push(full);
   saveLocalAll();
-  syncConfigToCloud();
+  syncConfigToCloud({ vehicles: VEH }, "Fleet Vehicles");
   $("nvReg").value = "";
   renderAll();
 }
@@ -3126,7 +3229,7 @@ function removeVehicle(veh) {
   VEH = VEH.filter(v => v !== veh);
   delete mechanicHolds[veh];
   saveLocalAll();
-  syncConfigToCloud();
+  syncConfigToCloud({ vehicles: VEH }, "Fleet Vehicles");
   renderAll();
 }
 
@@ -3179,11 +3282,11 @@ function renderVerifyTab() {
   $("pvList").innerHTML = items.length ? items.slice(0, 60).map(it => {
     const v = verifications.find(x => x.targetId === it.id);
     return `<div class="card"><img src="${esc(it.url)}" style="width:100%;height:140px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="window.open('${esc(it.url)}','_blank')"><b>${esc(it.title)}</b> · ${esc(it.veh)}<br><small>By: ${esc(it.by)} · ${v ? "<b>" + esc(v.decision) + "</b>" : "Pending"}</small><div style="margin-top:6px"><button class="b s gbtn" onclick="verifyPhotoItem('${esc(it.id)}','CONFIRMED')">Confirm OK</button><button class="b s r" onclick="verifyPhotoItem('${esc(it.id)}','FLAGGED')">Flag</button></div></div>`;
-  }).join("") : "<p>No photos in verification queue yet. If drivers have uploaded, the Google Apps Script must return the photo list (see Diagnose).</p>";
-  $("pvList").insertAdjacentHTML("afterbegin", DRIVE_FOLDER_URL ? `<p><a href="${esc(DRIVE_FOLDER_URL)}" target="_blank" rel="noopener">📁 Open Google Drive photo folder</a></p>` : `<p class="bad">⚠ Google Drive folder link is not set — Admin Settings → Photo folder link.</p>`);
+  }).join("") : "<p>No photos in verification queue yet.</p>";
+  $("pvList").insertAdjacentHTML("afterbegin", DRIVE_FOLDER_URL ? `<p style="grid-column:1/-1"><a href="${esc(DRIVE_FOLDER_URL)}" target="_blank" rel="noopener">📁 Open Google Drive photo folder</a></p>` : `<p class="bad" style="grid-column:1/-1">⚠ Google Drive folder link is not set — Admin Settings → Photo folder link.</p>`);
 }
 
-/* HR PORTAL & DRIVER ENROLLMENT (SALARIED VS ACTING SET HERE ONLY) */
+/* HR PORTAL & DRIVER ENROLLMENT */
 function toggleHrDriverType() {
   $("hrDriverTypeWrap").style.display = $("hrRole").value === "Driver" ? "block" : "none";
 }
@@ -3299,17 +3402,8 @@ async function setPasswordFromHr(username, staffName) {
   hr.passUpdatedBy = USER ? USER.name : "";
 
   enqueuePost({ __hr: hr });
-  await sleep(1500);
-  enqueuePost({
-    __audit: {
-      by: USER ? USER.name : "",
-      action: "HR_PASSWORD_UPDATE",
-      ref: target,
-      detail: "Password updated via HR Portal"
-    }
-  });
-  await sleep(1500);
-  syncConfigToCloud();
+  await sleep(1000);
+  syncConfigToCloud({ users: USERS }, "Users Password Update");
   renderHrTab();
   verifyPasswordSaved(target, newHash);
 }
@@ -3332,15 +3426,7 @@ async function deleteStaffFromHr(username, staffName) {
   hrRecords = hrRecords.filter(h => String(h.defaultLoginUser || buildDefaultStaffUsername(h.name || "")).trim().toLowerCase() !== target);
 
   enqueuePost({ __hrDelete: target });
-  enqueuePost({
-    __audit: {
-      by: USER ? USER.name : "",
-      action: "HR_DELETE_USER",
-      ref: target,
-      detail: "Deleted from HR Portal"
-    }
-  });
-  syncConfigToCloud();
+  syncConfigToCloud({ users: USERS }, "Delete Staff User");
   refreshAllDriverDropdowns();
   renderHrTab();
   alert("Removed '" + (staffName || target) + "' and synced to Google Sheets.");
@@ -3402,7 +3488,7 @@ async function saveHrRecord() {
   if ($("hrInitPass")) $("hrInitPass").value = "";
 
   enqueuePost({ __hr: rec });
-  syncConfigToCloud();
+  syncConfigToCloud({ users: USERS }, "HR Staff Enrollment");
   refreshAllDriverDropdowns();
   renderHrTab();
   alert("Saved '" + name + "' · Login: " + candidateUname + " · Password: " + (initPw === "1234" ? "1234" : "Custom password set"));
@@ -3482,7 +3568,7 @@ function loadAudit() {
 async function broadcastMyLocation() {
   if (!USER) return;
   const gps = await getGps();
-  const activeTrip = trips.find(t => !t.closed && !t.cancelled && (t.driver === USER.name || t.vehicle === $("shVehicle").value));
+  const activeTrip = trips.find(t => !t.isArchive && !t.closed && !t.cancelled && (t.driver === USER.name || t.vehicle === $("shVehicle").value));
   const rec = { user: USER.name, role: USER.role, gps: gps.text, lat: gps.lat, lng: gps.lng, trip: activeTrip ? activeTrip.serial : "Idle", updatedAt: istNow() };
   const idx = locations.findIndex(x => x.user === USER.name);
   if (idx >= 0) locations[idx] = rec; else locations.unshift(rec);
@@ -3540,15 +3626,7 @@ function setAccountFreezeState(username, statusCode, reasonText) {
     }
   });
 
-  enqueuePost({
-    __audit: {
-      by: USER ? USER.name : "",
-      action: isActive ? "UNFREEZE_USER" : "FREEZE_USER",
-      ref: target,
-      detail: cleanCode + (cleanReason ? " - " + cleanReason : "")
-    }
-  });
-  syncConfigToCloud();
+  syncConfigToCloud({ users: USERS }, "Account Freeze Status");
   refreshAllDriverDropdowns();
   renderHrTab();
   renderSettingsTab();
@@ -3582,143 +3660,76 @@ function promptFreezeAccount(username) {
   setAccountFreezeState(username, code, reason);
 }
 
-function deleteUserAccount(idx) {
-  if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can delete user accounts.");
-  if (!requireOnlineOrAlert("delete user account")) return;
-  const u = USERS[idx];
-  if (!u) return;
-  const target = String(u.name || "").trim().toLowerCase();
-  if (USER && String(USER.name || "").trim().toLowerCase() === target) {
-    return alert("You cannot delete your own currently signed-in account.");
-  }
-  const isDefault = DEFAULT_USERS.some(du => String(du.name || "").trim().toLowerCase() === target);
-  if (isDefault && !(USER && USER.role === "superadmin")) {
-    return alert("Only Super Admin can delete built-in default accounts.");
-  }
-  if (!confirm("Permanently delete user account '" + u.name + "'? They will no longer be able to sign in.")) return;
-
-  USERS.splice(idx, 1);
-  enqueuePost({
-    __audit: {
-      by: USER ? USER.name : "",
-      action: "DELETE_USER",
-      ref: target,
-      detail: "Deleted role=" + (u.role || "")
-    }
-  });
-  syncConfigToCloud();
-  refreshAllDriverDropdowns();
-  renderSettingsTab();
-  alert("Deleted account '" + target + "' and synced to Google Sheets Config.");
-}
-
-async function addNewUserAccount() {
-  if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can add users.");
-  if (!requireOnlineOrAlert("add user account")) return;
-  const nm = String($("newUserName").value || "").trim().toLowerCase();
-  const role = $("newUserRole").value;
-  const pw = String($("newUserPass").value || "");
-  if (!/^[a-z0-9_.-]{3,}$/.test(nm)) return alert("Username must be at least 3 characters (letters, numbers, _, ., -).");
-  if (pw.length < 6) return alert("Password must be at least 6 characters.");
-  if (USERS.some(u => String(u.name).toLowerCase() === nm)) return alert("Username '" + nm + "' already exists.");
-  if (USER.role !== "superadmin" && ["admin", "superadmin"].includes(role)) {
-    return alert("Only Super Admin can create Admin or Super Admin accounts.");
-  }
-
-  const hash = await sha256Hex(nm + ":" + pw);
-  USERS.push({ name: nm, role, h: hash, frozen: false, freezeCode: "ACTIVE", freezeReason: "" });
-  $("newUserName").value = "";
-  $("newUserPass").value = "";
-  syncConfigToCloud();
-  refreshAllDriverDropdowns();
-  renderSettingsTab();
-  alert("User '" + nm + "' (" + role + ") created and synced to Google Sheets Config.");
-}
-
-async function updateUserAccount(idx) {
-  if (!isAdminOrSuper()) return;
-  if (!requireOnlineOrAlert("update user account")) return;
-  const u = USERS[idx];
-  const pw = $("admPw_" + idx).value;
-  const newRole = $("admRole_" + idx) ? $("admRole_" + idx).value : u.role;
-  if (pw && pw.length < 6) return alert("Password must be at least 6 characters.");
-  if (pw) u.h = await sha256Hex(u.name + ":" + pw);
-  if (USER.role === "superadmin") u.role = newRole;
-  $("admPw_" + idx).value = "";
-  syncConfigToCloud();
-  refreshAllDriverDropdowns();
-  renderSettingsTab();
-  alert("Updated account '" + u.name + "' and synced to Google Sheets Config.");
-}
-
 function uploadStaticQrFallback(inp) {
   const f = inp.files && inp.files[0];
   if (!f) return;
   const r = new FileReader();
   r.onload = () => {
     STATIC_QR_URL = r.result;
-    syncConfigToCloud();
-    alert("Fallback static QR saved to Config.");
+    syncConfigToCloud({ staticQr: STATIC_QR_URL }, "Static QR Fallback");
+    alert("✔ Fallback static QR saved.");
   };
   r.readAsDataURL(f);
 }
 
-function syncConfigToCloud() {
-  enqueuePost({
-    __config: {
-      users: USERS, rates: RATES, mp: MP, frz: FRZ, bat: BAT, meal: MEAL,
-      upiId: UPI_ID, upiName: UPI_NAME, staticQr: STATIC_QR_URL, overridePin: OVERRIDE_PIN,
-      vehicles: VEH, drv: DRV, para: PARA, serialStart: SERIAL_START, logo: LOGO_DATA_URL, driveUrl: DRIVE_FOLDER_URL
-    }
-  });
+/* SUPPORTS PARTIAL OR FULL CONFIG UPDATES SO EACH SECTION SAVES INDEPENDENTLY */
+function syncConfigToCloud(partialPatch, sectionName) {
+  const fullConfig = {
+    users: USERS, rates: RATES, mp: MP, frz: FRZ, bat: BAT, meal: MEAL,
+    upiId: UPI_ID, upiName: UPI_NAME, staticQr: STATIC_QR_URL, overridePin: OVERRIDE_PIN,
+    vehicles: VEH, drv: DRV, para: PARA, serialStart: SERIAL_START, logo: LOGO_DATA_URL, driveUrl: DRIVE_FOLDER_URL
+  };
+  const payload = partialPatch ? Object.assign({}, partialPatch) : fullConfig;
+  enqueuePost({ __config: payload, __configSection: sectionName || "Full Config" });
 }
 
 function renderSettingsTab() {
-  $("tariffAdminBox").innerHTML = `<div class="g">
-    <div><label>ACLS 1st 20KM Rate/km</label><input type="number" step="0.5" id="rt_acls0" value="${RATES.ACLS[0]}"></div>
-    <div><label>ACLS Extra Rate/km</label><input type="number" step="0.5" id="rt_acls1" value="${RATES.ACLS[1]}"></div>
-    <div><label>BLS 1st 20KM Rate/km</label><input type="number" step="0.5" id="rt_bls0" value="${RATES.BLS[0]}"></div>
-    <div><label>BLS Extra Rate/km</label><input type="number" step="0.5" id="rt_bls1" value="${RATES.BLS[1]}"></div>
-    <div><label>PTAS 1st 20KM Rate/km</label><input type="number" step="0.5" id="rt_ptas0" value="${RATES.PTAS[0]}"></div>
-    <div><label>PTAS Extra Rate/km</label><input type="number" step="0.5" id="rt_ptas1" value="${RATES.PTAS[1]}"></div>
-    <div><label>MV 1st 20KM Rate/km</label><input type="number" step="0.5" id="rt_mv0" value="${RATES.MV[0]}"></div>
-    <div><label>MV Extra Rate/km (Also Mahaprasthanam >220 KM)</label><input type="number" step="0.5" id="rt_mv1" value="${RATES.MV[1]}"></div>
-    <div><label>Mahaprasthanam Free KM (0–200)</label><input type="number" id="rt_mpFree" value="${MP.free}"></div>
-    <div><label>Mahaprasthanam MV Base KM Limit (220)</label><input type="number" id="rt_mpBaseKm" value="${MP.baseKm || 220}"></div>
-    <div><label>Mahaprasthanam Fixed MV Base Rate (₹600)</label><input type="number" id="rt_mpBaseRate" value="${MP.baseRate || 600}"></div>
-    <div><label>UPI ID (Auto End-Trip QR)</label><input id="admUpiId" value="${esc(UPI_ID)}"></div>
-    <div><label>UPI Merchant Name</label><input id="admUpiName" value="${esc(UPI_NAME)}"></div>
-    <div><label>Supervisor Geofence Override PIN</label><input id="admPin" value="${esc(OVERRIDE_PIN)}"></div>
-    <div><label>Optional Static QR Fallback Image</label><input type="file" accept="image/*" onchange="uploadStaticQrFallback(this)"></div>
-  </div>${crewRatesHtml()}<button class="b" style="margin-top:8px" onclick="saveAdminSettings()">Save All Tariffs &amp; Settings</button>`;
+  $("tariffAdminBox").innerHTML = `
+  <div class="set-sec">
+    <div class="set-sec-hd">
+      <div><h4>1. Ambulance Tariff Rates (ACLS / BLS / PTAS / MV)</h4><small>First 20 KM lump rate/km &amp; extra KM rate/km.</small></div>
+      <button class="b s gbtn" type="button" onclick="saveTariffRatesSection()">💾 Save Tariff Rates</button>
+    </div>
+    <div class="g">
+      <div><label>ACLS 1st 20KM Rate/km</label><input type="number" step="0.5" id="rt_acls0" value="${RATES.ACLS[0]}"></div>
+      <div><label>ACLS Extra Rate/km</label><input type="number" step="0.5" id="rt_acls1" value="${RATES.ACLS[1]}"></div>
+      <div><label>BLS 1st 20KM Rate/km</label><input type="number" step="0.5" id="rt_bls0" value="${RATES.BLS[0]}"></div>
+      <div><label>BLS Extra Rate/km</label><input type="number" step="0.5" id="rt_bls1" value="${RATES.BLS[1]}"></div>
+      <div><label>PTAS 1st 20KM Rate/km</label><input type="number" step="0.5" id="rt_ptas0" value="${RATES.PTAS[0]}"></div>
+      <div><label>PTAS Extra Rate/km</label><input type="number" step="0.5" id="rt_ptas1" value="${RATES.PTAS[1]}"></div>
+      <div><label>MV 1st 20KM Rate/km</label><input type="number" step="0.5" id="rt_mv0" value="${RATES.MV[0]}"></div>
+      <div><label>MV Extra Rate/km (Also Mahaprasthanam &gt;220 KM)</label><input type="number" step="0.5" id="rt_mv1" value="${RATES.MV[1]}"></div>
+    </div>
+  </div>
+
+  <div class="set-sec">
+    <div class="set-sec-hd">
+      <div><h4>2. Mahaprasthanam Distance Rules</h4><small>0–200 KM free, 201–220 KM fixed MV base, &gt;220 KM MV extra rate.</small></div>
+      <button class="b s gbtn" type="button" onclick="saveMahaprasthanamSection()">💾 Save Mahaprasthanam</button>
+    </div>
+    <div class="g">
+      <div><label>Mahaprasthanam Free KM (0–200)</label><input type="number" id="rt_mpFree" value="${MP.free}"></div>
+      <div><label>Mahaprasthanam MV Base KM Limit (220)</label><input type="number" id="rt_mpBaseKm" value="${MP.baseKm || 220}"></div>
+      <div><label>Mahaprasthanam Fixed MV Base Rate (₹600)</label><input type="number" id="rt_mpBaseRate" value="${MP.baseRate || 600}"></div>
+    </div>
+  </div>
+
+  <div class="set-sec">
+    <div class="set-sec-hd">
+      <div><h4>3. UPI QR &amp; Supervisor Geofence Override PIN</h4><small>Controls End-Trip auto UPI QR and 150m office geofence PIN.</small></div>
+      <button class="b s gbtn" type="button" onclick="saveUpiPinSection()">💾 Save UPI &amp; PIN</button>
+    </div>
+    <div class="g">
+      <div><label>UPI ID (Auto End-Trip QR)</label><input id="admUpiId" value="${esc(UPI_ID)}"></div>
+      <div><label>UPI Merchant Name</label><input id="admUpiName" value="${esc(UPI_NAME)}"></div>
+      <div><label>Supervisor Geofence Override PIN</label><input id="admPin" value="${esc(OVERRIDE_PIN)}"></div>
+      <div><label>Optional Static QR Fallback Image</label><input type="file" accept="image/*" onchange="uploadStaticQrFallback(this)"></div>
+    </div>
+  </div>
+  ${crewRatesHtml()}`;
 }
 
-function saveAdminSettings() {
-  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin can change rates.");
-  RATES.ACLS[0] = n($("rt_acls0").value); RATES.ACLS[1] = n($("rt_acls1").value);
-  RATES.BLS[0] = n($("rt_bls0").value); RATES.BLS[1] = n($("rt_bls1").value);
-  RATES.PTAS[0] = n($("rt_ptas0").value); RATES.PTAS[1] = n($("rt_ptas1").value);
-  RATES.MV[0] = n($("rt_mv0").value); RATES.MV[1] = n($("rt_mv1").value);
-  MP.free = n($("rt_mpFree").value);
-  MP.baseKm = n($("rt_mpBaseKm").value) || 220;
-  MP.baseRate = n($("rt_mpBaseRate").value) || 600;
-  MP.rate = RATES.MV[1];
-  UPI_ID = $("admUpiId").value.trim() || "TRP4556@FBL";
-  UPI_NAME = $("admUpiName").value.trim() || "TIRUPATI AMBULANCE";
-  OVERRIDE_PIN = $("admPin").value.trim() || "1089";
-  [["drv", DRV], ["para", PARA]].forEach(([pf, T]) => Object.keys(T.r).forEach(k => T.r[k] = T.r[k].map((v, i) => n($(pf + "_" + k + "_" + i) ? $(pf + "_" + k + "_" + i).value : v))));
-  if ($("frz_base")) {
-    FRZ.base = n($("frz_base").value); FRZ.upto = n($("frz_upto").value); FRZ.last = n($("frz_last").value);
-    FRZ.b = [0, 1, 2].map(i => [n($("frz_l" + i).value), n($("frz_r" + i).value)]);
-  }
-  if ($("admDriveUrl")) DRIVE_FOLDER_URL = $("admDriveUrl").value.trim();
-  if ($("admSerialStart")) SERIAL_START = Math.max(1, Math.floor(n($("admSerialStart").value)));
-  syncConfigToCloud();
-  renderAll();
-  alert("Tariffs, Mahaprasthanam rules, UPI ID, and PIN saved to Google Sheets Config.");
-}
-
-/* MERGE CLOUD CONFIG USERS WITH BUILT-IN DEFAULT HASHES SO LOGIN NEVER BREAKS */
+/* MERGE CLOUD CONFIG USERS WITH BUILT-IN DEFAULT HASHES */
 function mergeUsersWithDefaults(cloudUsers) {
   const map = new Map();
   DEFAULT_USERS.forEach(u => map.set(u.name.toLowerCase(), Object.assign({}, u)));
@@ -3782,8 +3793,83 @@ async function ensureHrDefaultAccountsInUsers() {
       }
     }
   }
-  if (changed) saveLocalAll();
   return changed;
+}
+
+/* PARSE LEGACY & V8 OTHER COLUMN (C:OT=..., P:A=UPI=..., META:...) */
+function parseTripOtherColumn(otherRaw, fallbackDate, fallbackBy) {
+  const otherStr = String(otherRaw || "");
+  const edMatch = otherStr.match(/EDITED_BY:([^|]+)/);
+  const cancMatch = otherStr.match(/CANCELLED:([^|]+)/);
+  const dispMatch = otherStr.match(/DISPATCHED:([^|]+?)\s+by\s+([^|]+)/);
+  let metaObj = null;
+  const mMatch = otherStr.match(/META:([^|\s]+)/);
+  if (mMatch) {
+    try { metaObj = JSON.parse(decodeURIComponent(mMatch[1])); } catch (e) {}
+  }
+
+  let charges = [];
+  let advRows = [];
+  let balRows = [];
+  let discount = 0;
+  let waitingHours = 0;
+
+  if (metaObj && typeof metaObj === "object") {
+    charges = Array.isArray(metaObj.c) ? metaObj.c : [];
+    advRows = Array.isArray(metaObj.a) ? metaObj.a : [];
+    balRows = Array.isArray(metaObj.b) ? metaObj.b : [];
+    discount = n(metaObj.d);
+    waitingHours = n(metaObj.w);
+  } else {
+    // Parse legacy C:OT=1676;CL=800 and P:A=UPI=3800==2026-11-21=sup1svims;B=Cash=3370==2026-11-21=sup1svims
+    const cMatch = otherStr.match(/(?:^|\|\s*)C:([^|]+)/);
+    const labelMap = { OT: "Other Charge", CL: "Cleaning / MLC", PM: "Paramedic", FR: "Freezer Box", O2: "Oxygen Cylinder" };
+    if (cMatch) {
+      cMatch[1].split(";").forEach(tok => {
+        const kv = tok.trim().split("=");
+        if (kv.length === 2 && n(kv[1]) > 0) {
+          charges.push({ mode: "lumpsum", label: labelMap[kv[0].trim()] || kv[0].trim(), amt: n(kv[1]) });
+        }
+      });
+    }
+    const pMatch = otherStr.match(/(?:^|\|\s*)P:([^|]+)/);
+    if (pMatch) {
+      pMatch[1].split(";").forEach(tok => {
+        const parts = tok.trim().split("=");
+        if (parts.length >= 3) {
+          const kind = parts[0].trim();
+          const mode = parts[1].trim() || "UPI";
+          const amt = n(parts[2]);
+          const ref = (parts[3] || "").trim();
+          const dt = (parts[4] || fallbackDate || "").trim();
+          const by = (parts[5] || fallbackBy || "").trim();
+          if (amt > 0) {
+            const rowObj = { mode, amt, ref, date: dt, by };
+            if (kind === "A") advRows.push(rowObj);
+            else balRows.push(rowObj);
+          }
+        }
+      });
+    }
+    const discMatch = otherStr.match(/Discount:\s*(\d+(?:\.\d+)?)/i);
+    if (discMatch) discount = n(discMatch[1]);
+  }
+
+  return {
+    charges,
+    advRows,
+    balRows,
+    discount,
+    waitingHours,
+    driverType: metaObj ? (metaObj.dt || "") : "",
+    estimate: (metaObj && metaObj.e !== "" && metaObj.e != null) ? n(metaObj.e) : null,
+    dispatchedBy: metaObj && metaObj.dp ? metaObj.dp : (dispMatch ? dispMatch[2].trim() : ""),
+    dispatchTime: metaObj && metaObj.tm ? metaObj.tm : (dispMatch ? dispMatch[1].trim() : ""),
+    dispatchBypass: metaObj ? Boolean(metaObj.bp) : false,
+    dispatched: (metaObj && (metaObj.dsp || metaObj.dp)) ? true : Boolean(dispMatch),
+    editedBy: edMatch ? edMatch[1].trim() : "",
+    cancelReason: cancMatch ? cancMatch[1].trim() : ""
+  };
 }
 
 /* CLOUD PULL & MASTER RENDER */
@@ -3791,7 +3877,7 @@ function pull(manual) {
   purgePcStorage();
   recordSyncDiagnostic({ lastAction: manual ? "Manual Cloud Sync" : "Auto Cloud Sync" });
   if (!hasActiveInternet()) {
-    setSyncBadge("bad", "Internet Required", "Device is offline; active internet required for V8 sync.");
+    setSyncBadge("bad", "Internet Required", "Device is offline; active internet required for V8.6 sync.");
     if (manual) alert("Active internet connection required to sync. No data is stored on this PC.");
     return;
   }
@@ -3819,35 +3905,30 @@ function pull(manual) {
           if (d.config.para && d.config.para.r) PARA = d.config.para;
           if (d.config.serialStart) SERIAL_START = n(d.config.serialStart);
           if (typeof d.config.logo === "string") LOGO_DATA_URL = d.config.logo;
-          if (typeof d.config.driveUrl === "string") DRIVE_FOLDER_URL = d.config.driveUrl;
+          if (typeof d.config.driveUrl === "string" && d.config.driveUrl) DRIVE_FOLDER_URL = d.config.driveUrl;
         }
         if (Array.isArray(d.trips)) {
           const localMap = Object.fromEntries(trips.map(x => [x.serial, x]));
           trips = d.trips.map(x => {
             const prev = localMap[x.serial] || {};
-            const otherStr = String(x.other || "");
-            const edMatch = otherStr.match(/EDITED_BY:([^|]+)/);
-            let metaObj = {};
-            const mMatch = otherStr.match(/META:([^|\s]+)/);
-            if (mMatch) { try { metaObj = JSON.parse(decodeURIComponent(mMatch[1])) || {}; } catch (e) {} }
-            const metaFields = mMatch ? {
-              charges: Array.isArray(metaObj.c) ? metaObj.c : [],
-              advRows: Array.isArray(metaObj.a) ? metaObj.a : [],
-              balRows: Array.isArray(metaObj.b) ? metaObj.b : [],
-              discount: n(metaObj.d), waitingHours: n(metaObj.w),
-              driverType: metaObj.dt || prev.driverType || x.driverType || "",
-              estimate: (metaObj.e === "" || metaObj.e == null) ? (prev.estimate != null ? prev.estimate : null) : n(metaObj.e),
-              dispatchedBy: metaObj.dp || prev.dispatchedBy || "",
-              dispatchTime: metaObj.tm || prev.dispatchTime || "",
-              dispatchBypass: metaObj.bp ? true : Boolean(prev.dispatchBypass),
-              dispatched: (metaObj.dsp || metaObj.dp) ? true : Boolean(prev.dispatched)
-            } : {};
-            return Object.assign({}, prev, x, metaFields, {
-              closed: String(x.status) === "Paid",
-              cancelled: String(x.status) === "Cancelled",
-              editedBy: edMatch ? edMatch[1].trim() : (prev.editedBy || ""),
-              total: n(x.total), received: n(x.received), due: n(x.due), distance: n(x.distance)
+            const parsed = parseTripOtherColumn(x.other, x.date, x.billEnteredBy);
+            const statusStr = String(x.status || "").trim();
+            const isPaid = statusStr.toLowerCase() === "paid";
+            const isCanc = statusStr.toLowerCase() === "cancelled";
+            const normObj = Object.assign({}, prev, x, parsed, {
+              closed: isPaid,
+              cancelled: isCanc,
+              isArchive: Boolean(x.isArchive) || String(x.serial || "").startsWith("ARC-"),
+              total: n(x.total),
+              advance: n(x.advance),
+              balance: n(x.balance),
+              received: n(x.received),
+              due: n(x.due),
+              distance: n(x.distance),
+              waitingHours: parsed.waitingHours || n(prev.waitingHours)
             });
+            ensurePaymentRows(normObj);
+            return normObj;
           });
         }
         if (Array.isArray(d.expenses)) expenses = d.expenses;
@@ -3864,7 +3945,7 @@ function pull(manual) {
         ensureHrDefaultAccountsInUsers().then(() => {
           saveLocalAll();
           validateActiveSession();
-          setSyncBadge("ok", offlineQueue.length ? "Queued (" + offlineQueue.length + ")" : "Synced");
+          setSyncBadge("ok", "Synced (" + trips.filter(t => !t.isArchive).length + ")");
           renderAll();
         });
       } else {
@@ -3898,7 +3979,7 @@ function renderAll() {
   renderLocationsTab();
   renderSettingsTab();
   $("shiftLogTable").innerHTML = `<table><tr><th>Cycle</th><th>Driver</th><th>Vehicle</th><th>Start Odo</th><th>Status</th><th>Time</th></tr>` +
-    (shifts.slice(0, 20).map(s => `<tr><td>${esc(s.cycle)}</td><td>${esc(s.driver)}</td><td>${esc(s.vehicle)}</td><td>${esc(s.startOdo)}</td><td><span class="badge ${s.status==="ACTIVE"?"ok":"bad"}">${esc(s.status)}</span></td><td>${esc(s.startedAt)}</td></tr>`).join("") || `<tr><td colspan="6">No shift logs yet.</td></tr>`) + `</table>`;
+    (shifts.slice(0, 20).map(s => `<tr><td>${esc(s.cycle || "")}</td><td>${esc(s.driver)}</td><td>${esc(s.vehicle)}</td><td>${esc(s.startOdo)}</td><td><span class="badge ${s.status==="ACTIVE"?"ok":"bad"}">${esc(s.status)}</span></td><td>${esc(s.startedAt || s.startAt || "")}</td></tr>`).join("") || `<tr><td colspan="6">No shift logs yet.</td></tr>`) + `</table>`;
   $("wList").innerHTML = `<table><tr><th>Vehicle</th><th>Stage</th><th>Type</th><th>Before</th><th>After</th></tr>` +
     (washes.slice(0, 20).map(w => `<tr><td>${esc(w.vehicle)}</td><td><span class="badge ${w.stage==="COMPLETED"?"ok":"warn"}">${esc(w.stage)}</span></td><td>${esc(w.washType)}</td><td>${w.beforePhoto?`<img class="thumb" src="${esc(w.beforePhoto)}">`:""}</td><td>${w.afterPhoto?`<img class="thumb" src="${esc(w.afterPhoto)}">`:""}</td></tr>`).join("") || `<tr><td colspan="5">No washes logged.</td></tr>`) + `</table>`;
   $("o2List").innerHTML = `<table><tr><th>Vehicle</th><th>Action</th><th>PSI</th><th>Photo</th><th>Time</th></tr>` +
@@ -3929,7 +4010,7 @@ async function forceHardReloadAndSync() {
   try {
     const baseUrl = window.location.origin + window.location.pathname;
     const hashPart = window.location.hash || "";
-    window.location.replace(baseUrl + "?v=8&force_reload=" + Date.now() + hashPart);
+    window.location.replace(baseUrl + "?v=8.6&force_reload=" + Date.now() + hashPart);
   } catch (e) {
     pull(true);
     if (btn) btn.classList.remove("spinning");
@@ -3968,13 +4049,12 @@ async function bootV8App() {
   restoreSessionIfValid();
 }
 
-
 /* DASHBOARD */
 function renderDashTab() {
   const el = $("dashBox");
   if (!el || !USER) return;
   const td = today(), ym = td.slice(0, 7);
-  const live = trips.filter(t => !t.cancelled);
+  const live = trips.filter(t => !t.isArchive && !t.cancelled);
   const sum = (a, f) => a.reduce((x, t) => x + n(f(t)), 0);
   const dayT = live.filter(t => t.date === td), monT = live.filter(t => String(t.date).startsWith(ym));
   const exM = expenses.filter(e => String(e.date).startsWith(ym)), exD = expenses.filter(e => e.date === td);
@@ -3995,7 +4075,7 @@ function renderDashTab() {
 let DIAG_ROWS = [];
 function dg(group, name, status, detail, fix) { DIAG_ROWS.push({ group, name, status, detail: detail || "", fix: fix || "" }); }
 function diagText() {
-  return "SVIMS V8.3 diagnosis " + new Date().toISOString() + " by " + (USER ? USER.name : "-") + "\n" +
+  return "SVIMS V8.6 diagnosis " + new Date().toISOString() + " by " + (USER ? USER.name : "-") + "\n" +
     DIAG_ROWS.map(r => "[" + r.status.toUpperCase() + "] " + r.group + " / " + r.name + ": " + r.detail + (r.fix && r.status !== "ok" ? "  -> " + r.fix : "")).join("\n");
 }
 function copyDiagReport() {
@@ -4026,13 +4106,6 @@ async function runDiagnosis() {
   dg("Device", "Environment", "ok", app + " · " + screen.width + "x" + screen.height);
   dg("Device", "Internet", navigator.onLine ? "ok" : "bad", navigator.onLine ? "Online" : "Offline", "Connect Wi-Fi or mobile data");
   dg("Device", "HTTPS", window.isSecureContext ? "ok" : "warn", window.isSecureContext ? "Secure" : "Not secure", "Host over https — GPS and camera need it");
-  dg("Device", "Password hashing", (window.crypto && crypto.subtle) ? "ok" : "warn", (window.crypto && crypto.subtle) ? "Native" : "Fallback (slower, works)", "Use https for native hashing");
-  let ls = "ok"; try { localStorage.setItem("_t", "1"); localStorage.removeItem("_t"); } catch (e) { ls = "bad"; }
-  dg("Device", "Browser storage", ls, ls === "ok" ? "Working (login survives refresh)" : "Blocked", "Allow site data, avoid private mode; login will not persist");
-  dg("Device", "Printing", (window.Android && window.Android.print) || window.print ? "ok" : "warn", window.Android ? "Android bridge" : "Browser print", "In an Android wrapper expose Android.print() or print from browser");
-  try { const pm = await navigator.permissions.query({ name: "geolocation" }); dg("Device", "GPS permission", pm.state === "granted" ? "ok" : pm.state === "denied" ? "bad" : "warn", pm.state, "Allow location for the app in phone settings"); }
-  catch (e) { dg("Device", "GPS permission", "warn", "Cannot read state", "Allow location when asked"); }
-  dg("Device", "Camera", navigator.mediaDevices ? "ok" : "warn", navigator.mediaDevices ? "Available" : "Unavailable", "Allow camera/file access for the app");
 
   let srv = null;
   try { srv = await fetchServer(); } catch (e) { dg("Server", "Apps Script reachable", "bad", e.message || "Failed", "Check internet, URL, or that the deployment still exists"); }
@@ -4045,53 +4118,24 @@ async function runDiagnosis() {
     ["trips", "expenses"].forEach(k => dg("Server", "Sheet data: " + k, Array.isArray(d[k]) ? "ok" : "bad", Array.isArray(d[k]) ? d[k].length + " rows" : "Missing", "Sheet tab name or header row does not match the script"));
     const v2 = d.v2Data || {};
     ["shifts", "washes", "tasks", "verifications", "hrRecords", "cashHandovers"].forEach(k => dg("Server", "Sheet data: " + k, Array.isArray(v2[k]) ? "ok" : "warn", Array.isArray(v2[k]) ? v2[k].length + " rows" : "Missing", "Script is not returning this list"));
-    dg("Server", "Settings saved", d.config ? "ok" : "warn", d.config ? "Found" : "None", "Save settings once as Admin");
-    if (d.config) {
-      const sv = d.config.vehicles;
-      dg("Server", "Vehicle list in sheet", Array.isArray(sv) && sv.length ? "ok" : "warn", Array.isArray(sv) && sv.length ? sv.length + " vehicles" : "Not stored (using built-in list)", "Press Test Settings Save; if still missing, Apps Script must store config.vehicles");
-      dg("Server", "Staff accounts", Array.isArray(d.config.users) && d.config.users.length ? "ok" : "warn", (d.config.users || []).length + " accounts", "");
-    }
-    const hrs = v2.hrRecords || [];
-    const noHash = hrs.filter(h => h.defaultPass === "CUSTOM" && !(h.passwordHash && String(h.passwordHash).length === 64));
-    dg("Server", "Custom passwords stored", noHash.length ? "bad" : "ok", noHash.length ? noHash.length + " staff have no saved password hash (" + noHash.slice(0, 3).map(h => h.name).join(", ") + ")" : "All saved", "Apps Script is not storing HR passwordHash — new passwords only work on the device where they were set");
+    dg("Server", "Settings saved", d.config ? "ok" : "warn", d.config ? "Found" : "None", "Save a setting section once as Admin");
     dg("Photos", "Drive folder link", DRIVE_FOLDER_URL ? "ok" : "bad", DRIVE_FOLDER_URL ? "Set" : "Not set", "Admin Settings → Photo folder link");
-    dg("Photos", "Server returns photo list", Array.isArray(d.photos) ? "ok" : "bad", Array.isArray(d.photos) ? d.photos.length + " photos" : "Missing", "Paste apps-script-photos.gs into Apps Script so uploads are saved to Drive and listed for verification");
-    const sample = (d.trips || [])[0];
-    if (sample) {
-      const miss = COLS.filter(c => !(c in sample));
-      dg("Server", "Trip sheet columns", miss.length ? "bad" : "ok", miss.length ? "Missing: " + miss.join(", ") : COLS.length + " columns OK", "Add the missing headers in row 1 of the trips sheet");
-    }
+    dg("Photos", "Server returns photo list", Array.isArray(d.photos) ? "ok" : "bad", Array.isArray(d.photos) ? d.photos.length + " photos" : "Missing", "Deploy the matching Apps Script");
   }
-
-  const seen = {}, dup = [];
-  trips.forEach(t => { if (seen[t.serial]) dup.push(t.serial); seen[t.serial] = 1; });
-  dg("Data", "Duplicate trip numbers", dup.length ? "bad" : "ok", dup.length ? dup.slice(0, 5).join(", ") : "None", "Two trips share a serial; fix one in the sheet");
-  const over = trips.filter(t => !t.cancelled && n(t.received) > n(t.total) + 1);
-  dg("Data", "Overpaid trips", over.length ? "warn" : "ok", over.length ? over.slice(0, 5).map(t => t.serial).join(", ") : "None", "Received is more than bill; review these trips");
-  const cdue = trips.filter(t => t.closed && n(t.due) > 0);
-  dg("Data", "Closed with balance due", cdue.length ? "warn" : "ok", cdue.length ? cdue.slice(0, 5).map(t => t.serial).join(", ") : "None", "Trips closed while money is due");
-  const badPh = trips.filter(t => !t.cancelled && t.phone && !/^\d{10}$/.test(String(t.phone).trim()));
-  dg("Data", "Mobile numbers", badPh.length ? "warn" : "ok", badPh.length ? badPh.length + " not 10 digits" : "All valid", "Edit those trips");
-  const unk = [...new Set(trips.map(t => t.vehicle).filter(v => v && !VEH.includes(v)))];
-  dg("Data", "Vehicles in trips", unk.length ? "warn" : "ok", unk.length ? "Not in fleet: " + unk.slice(0, 4).join(", ") : "All in fleet", "Add them in Fleet tab if still in use");
-  dg("Data", "Admin account", USERS.some(u => detectRole(u) === "superadmin") ? "ok" : "bad", "", "No Super Admin exists");
-  dg("Settings", "Override PIN", OVERRIDE_PIN === "1089" ? "warn" : "ok", OVERRIDE_PIN === "1089" ? "Still default" : "Changed", "Change it in Admin Settings");
-  dg("Settings", "UPI ID", UPI_ID ? "ok" : "bad", UPI_ID || "Empty", "Set UPI ID in Admin Settings");
-  dg("Settings", "Tariff rates", [RATES.ACLS, RATES.BLS, RATES.PTAS, RATES.MV].every(r => n(r[0]) > 0) ? "ok" : "bad", "", "A tariff rate is zero");
   dg("App", "Recent app errors", ERR_LOG.length ? "bad" : "ok", ERR_LOG.length ? ERR_LOG.length + " logged" : "None", "See below");
   ERR_LOG.slice(0, 12).forEach(e => dg("Errors", e.t + " · " + e.src, "bad", e.msg, "Send this report to the developer"));
   renderDiag();
 }
 async function testConfigSave() {
   if (!isAdminOrSuper()) return alert("Only Admin or Super Admin.");
-  $("diagOut").textContent = "Saving settings and reading them back (5 sec)…";
+  $("diagOut").textContent = "Saving UPI & PIN section and reading back (4 sec)…";
   try {
-    syncConfigToCloud();
-    await sleep(5000);
+    syncConfigToCloud({ upiId: UPI_ID }, "Diagnostic Test");
+    await sleep(4000);
     const r = await fetchServer();
     if (!r.d || !r.d.config) return alert("FAILED: server returned no settings. " + (r.err || ""));
-    const c = r.d.config, okV = Array.isArray(c.vehicles) && c.vehicles.length === VEH.length, okU = c.upiId === UPI_ID;
-    alert((okU ? "✔ Settings saved to sheet.\n" : "✘ Settings NOT saved (UPI mismatch).\n") + (okV ? "✔ Vehicles saved." : "✘ Vehicles NOT saved — Apps Script must store config.vehicles."));
+    const c = r.d.config, okU = c.upiId === UPI_ID;
+    alert(okU ? "✔ Settings saved to Config sheet." : "✘ Settings NOT saved (UPI mismatch).");
   } catch (e) { alert("FAILED: " + (e.message || e)); }
   $("diagOut").textContent = "";
 }
@@ -4105,7 +4149,7 @@ async function quickConnTest() {
 
 /* BACKUP & RESTORE */
 function buildBackupObject() {
-  return { app: "SVIMS-V8.3", at: istNow(), by: USER ? USER.name : "", trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, mechanicHolds,
+  return { app: "SVIMS-V8.6", at: istNow(), by: USER ? USER.name : "", trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, mechanicHolds,
     config: { users: USERS.map(u => ({ name: u.name, role: u.role, h: u.h })), rates: RATES, mp: MP, frz: FRZ, bat: BAT, meal: MEAL, upiId: UPI_ID, upiName: UPI_NAME, overridePin: OVERRIDE_PIN, vehicles: VEH, drv: DRV, para: PARA, serialStart: SERIAL_START, logo: LOGO_DATA_URL, driveUrl: DRIVE_FOLDER_URL } };
 }
 function downloadBackup() {
@@ -4121,7 +4165,7 @@ function downloadBackup() {
 function copyBackup() {
   if (!isAdminOrSuper()) return alert("Only Admin or Super Admin.");
   const txt = JSON.stringify(buildBackupObject());
-  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => alert("Backup copied. Paste it into a file and keep it safe."), () => prompt("Copy backup:", txt));
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => alert("Backup copied."), () => prompt("Copy backup:", txt));
   else prompt("Copy backup:", txt);
 }
 async function restoreBackup(input) {
@@ -4132,8 +4176,8 @@ async function restoreBackup(input) {
   if (!requireOnlineOrAlert("restore backup")) return;
   let b;
   try { b = JSON.parse(await f.text()); } catch (e) { return alert("Not a valid backup file."); }
-  if (!b || b.app !== "SVIMS-V8.3" || !Array.isArray(b.trips)) return alert("This file is not a V8.3 backup.");
-  if (!confirm("Restore " + b.trips.length + " trips and " + (b.expenses || []).length + " expenses (and settings) to Google Sheets? Existing rows with the same serial are overwritten.")) return;
+  if (!b || !/^SVIMS-V8/.test(String(b.app || "")) || !Array.isArray(b.trips)) return alert("This file is not a valid V8 backup.");
+  if (!confirm("Restore " + b.trips.length + " trips and " + (b.expenses || []).length + " expenses (and settings) to Google Sheets?")) return;
   const c = b.config || {};
   if (Array.isArray(c.users)) USERS = mergeUsersWithDefaults(c.users);
   if (c.rates) RATES = Object.assign(RATES, c.rates);
@@ -4151,7 +4195,7 @@ async function restoreBackup(input) {
   if (typeof c.logo === "string") LOGO_DATA_URL = c.logo;
   if (typeof c.driveUrl === "string") DRIVE_FOLDER_URL = c.driveUrl;
   syncConfigToCloud();
-  for (const t of b.trips) { enqueuePost(buildSheetTripRow(t)); await sleep(400); }
+  for (const t of b.trips) { if (!t.isArchive) { enqueuePost(buildSheetTripRow(t)); await sleep(400); } }
   for (const e of (b.expenses || [])) { enqueuePost({ __expense: e }); await sleep(400); }
   alert("Restore sent. Press Force Refresh to confirm the data.");
   pull(true);
@@ -4165,8 +4209,7 @@ async function restoreBackup(input) {
   };
 })();
 
-/* ===== V8.5: DAILY VEHICLE CHECK — GUIDED CAMERA FLOW ===== */
-let DRIVE_FOLDER_URL = "";
+/* DAILY VEHICLE CHECK — GUIDED CAMERA FLOW */
 let photoLog = [];
 const PHOTO_CACHE = {};
 let AUTO_OPENED_FOR = "";
@@ -4326,7 +4369,7 @@ async function startDailyCheck() {
   const g = $("sixteenCheckGrid"); if (g) g.scrollIntoView({ behavior: "smooth" });
 }
 
-/* ===== V8.5: MANUAL DISPATCH ===== */
+/* MANUAL DISPATCH */
 function canDispatchRole() { const r = USER ? detectRole(USER) : ""; return r === "admin" || r === "superadmin" || r === "supervisor"; }
 function tripPaidForEstimate(t) { return n(t.received) >= ((t.estimate != null && t.estimate !== "") ? n(t.estimate) : n(t.total)); }
 function dispatchCellHtml(t) {
