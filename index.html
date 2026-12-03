@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f3b57">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8.6</title>
+<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8.7</title>
 <style>
 :root{
   --ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#ffffff;
@@ -102,7 +102,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="loginOverlay">
   <div class="lbox">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
-      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V8.6 · Internet Required)</small></h2>
+      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V8.7 · Internet Required)</small></h2>
       <button type="button" class="b s" id="loginLangBtn" onclick="toggleLang()">తెలుగు</button>
     </div>
     <form id="lf" method="post" action="javascript:void(0);" onsubmit="event.preventDefault();doLogin();return false;" autocomplete="off">
@@ -119,7 +119,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
 <aside id="drawer">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <b>SVIMS Menu V8.6</b>
+    <b>SVIMS Menu V8.7</b>
     <button class="b s r" type="button" onclick="toggleDrawer(false)">✕</button>
   </div>
   <div id="drawerList"></div>
@@ -134,7 +134,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       <button type="button" class="hbtn" onclick="goBack()" data-en="← Back" data-te="← వెనక్కి">← Back</button>
       <button type="button" class="hbtn" onclick="goHome()" data-en="Home" data-te="హోమ్">Home</button>
       <button type="button" class="hbtn" onclick="toggleDrawer(true)">☰ Menu</button>
-      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V8.6</h1>
+      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V8.7</h1>
     </div>
     <div class="hright">
       <select id="paper" style="width:auto;padding:4px 8px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)">
@@ -265,6 +265,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
         <div class="wrap" style="margin-top:10px" id="pendTripsTable"></div>
       </div>
 
+      <div id="odoCard" class="card" style="display:none"></div>
       <div id="settleCard" class="card" style="display:none">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <h3 style="margin:0">Settle Balance &amp; Close Trip (Admin / Super Admin)</h3>
@@ -365,7 +366,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
           <button class="b" type="button" onclick="advanceTripStage('Arrived Pickup')">2. Arrived Pickup</button>
           <button class="b" type="button" onclick="advanceTripStage('In Progress')">3. Patient Onboard / In Progress</button>
           <button class="b" type="button" onclick="advanceTripStage('Dropped')">4. Dropped at Destination</button>
-          <button class="b gbtn" type="button" onclick="advanceTripStage('Completed at Office')">5. End Trip at Office (150m Geofence)</button>
+          <button class="b gbtn" type="button" onclick="advanceTripStage('Completed at Office')">5. Reached Office – Record End KM (150m Geofence)</button>
         </div>
       </div>
 
@@ -698,7 +699,7 @@ const SVIMS_COORDS = { lat: 13.6373, lng: 79.4037 };
 const KHADI_COORDS = { lat: 13.6312, lng: 79.4196 };
 const GEOFENCE_RADIUS_M = 150;
 
-const COLS = ["serial","date","customer","phone","institution","caseNo","service","vehicle","driver","actingDriver","technicianName","technicianAmount","actDriverAmount","pickup","drop","distance","basic","waitingCharges","freezerOption","freezer","medicalSale","other","total","advance","balance","received","due","status","petrolExpense","otherExpense","referenceAmount","referenceName","referenceContact","billEnteredBy","billClosedBy"];
+const COLS = ["serial","date","customer","phone","institution","caseNo","service","vehicle","driver","actingDriver","technicianName","technicianAmount","actDriverAmount","pickup","drop","distance","basic","waitingCharges","freezerOption","freezer","medicalSale","other","total","advance","balance","received","due","status","petrolExpense","otherExpense","referenceAmount","referenceName","referenceContact","billEnteredBy","billClosedBy","startKm","dropKm","endKm","outwardKm","allowedKm","extraKm","extraKmCharge","extraKmStatus","startKmBy","startKmAt","dropKmBy","dropKmAt","endKmBy","endKmAt","tripEndedBy","tripEndedAt"];
 const MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
 
 let RATES = { ACLS:[99,32.5,800], BLS:[40,24,350], PTAS:[35,17,150], MV:[30,16,100] };
@@ -758,7 +759,7 @@ function refreshChargeTotals() {
 }
 function fmtDMY(d) { const p = String(d).split("-"); return p.length === 3 ? parseInt(p[2], 10) + "/" + parseInt(p[1], 10) + "/" + p[0] : String(d); }
 function serialParts(s) { const p = String(s).split("/"); const m = p[p.length - 2] || ""; return { m: m.charAt(0).toUpperCase() + m.slice(1).toLowerCase(), no: p[p.length - 1] }; }
-function buildTripWa(o) {
+function buildTripWaBase(o) {
   const sp = serialParts(o.serial);
   return [sp.m + "/" + sp.no + " - " + fmtDMY(o.date),
     "Patient name: " + (o.customer || ""), "Contact number: " + (o.phone || ""),
@@ -1254,7 +1255,7 @@ function openSyncDiagnosticModal() {
   const qCount = Array.isArray(offlineQueue) ? offlineQueue.length : 0;
   const errMsg = lastSyncInfo.lastError || (lastSyncInfo.state === "bad" ? lastSyncInfo.label : "None");
   const summary =
-    "V8.6 ONLINE-ONLY SYNC STATUS\n" +
+    "V8.7 ONLINE-ONLY SYNC STATUS\n" +
     "---------------------------\n" +
     "Status: " + lastSyncInfo.label + " (" + lastSyncInfo.state.toUpperCase() + ")\n" +
     "Internet (navigator.onLine): " + (lastSyncInfo.online ? "Online" : "Offline") + "\n" +
@@ -2043,7 +2044,7 @@ function editTripAsAdmin(serial) {
   ensurePaymentRows(t);
   bkState = {
     selectedService: t.service || "ACLS",
-    charges: JSON.parse(JSON.stringify(t.charges || [])).map(c => ({ mode: c.mode || "lumpsum", label: c.label || c.cat || "Extra Charge", amt: n(c.amt) })),
+    charges: JSON.parse(JSON.stringify(t.charges || [])).filter(c => !isAutoExtra(c)).map(c => ({ mode: c.mode || "lumpsum", label: c.label || c.cat || "Extra Charge", amt: n(c.amt) })),
     advRows: JSON.parse(JSON.stringify(t.advRows || [])),
     editingSerial: t.serial
   };
@@ -2100,7 +2101,8 @@ function saveBookingAndDoc(mode) {
   const serial = isEdit ? bkState.editingSerial : nextSerial(dt);
   const km = Math.floor(n($("bkDistance").value));
   const wait = n($("bkWait").value);
-  const fare = calcServiceFare(bkState.selectedService, km, wait, bkState.charges);
+  const chgFinal = withExtraKmCharge(bkState.charges, trips.find(x => x.serial === serial) || {}, bkState.selectedService, km);
+  const fare = calcServiceFare(bkState.selectedService, km, wait, chgFinal);
   const adv = bkState.advRows.reduce((s, r) => s + n(r.amt), 0);
   if (adv > fare.total) return alert("Advance " + inr(adv) + " is more than the total " + inr(fare.total) + ". Payments cannot exceed the bill amount.");
   const due = Math.max(0, fare.total - adv);
@@ -2118,7 +2120,7 @@ function saveBookingAndDoc(mode) {
     driverType: empClass + " Driver",
     technicianName: $("bkTech").value.trim(),
     pickup: $("bkPickup").value.trim(), drop: $("bkDrop").value.trim(),
-    distance: km, waitingHours: wait, charges: bkState.charges.slice(),
+    distance: km, waitingHours: wait, charges: chgFinal,
     advRows: bkState.advRows.slice(), balRows: existing ? (existing.balRows || []) : [],
     basic: fare.basic, waitingCharges: fare.waitAmt, total: fare.total,
     advance: adv, balance: existing ? n(existing.balance) : 0, received: adv + (existing ? n(existing.balance) : 0), due,
@@ -2155,6 +2157,13 @@ function saveBookingAndDoc(mode) {
 function buildSheetTripRow(t) {
   const row = {};
   COLS.forEach(c => row[c] = t[c] != null ? t[c] : "");
+  const oc = calcOdoExtra(t);
+  row.startKm = oc.start == null ? "" : oc.start; row.dropKm = oc.drop == null ? "" : oc.drop; row.endKm = oc.end == null ? "" : oc.end;
+  row.outwardKm = oc.outward == null ? "" : oc.outward;
+  row.allowedKm = (oc.outward == null || n(t.distance) <= 0) ? "" : oc.allowed;
+  row.extraKm = oc.outward == null ? "" : oc.extraKm;
+  row.extraKmCharge = oc.outward == null ? "" : n(t.extraKmCharge);
+  row.__actor = { n: USER ? USER.name : "", r: USER ? detectRole(USER) : "" };
   const extraSummary = (t.charges || []).map(c => `${c.label || c.cat || "Extra"}(${c.mode === "per_km" ? c.amt + "/km" : "₹" + c.amt})`).join(", ");
   let meta = "";
   try {
@@ -2239,7 +2248,7 @@ function renderTripsTab() {
       <td>${esc(t.date)}</td>
       <td>${esc(t.customer)}<br><small>${esc(t.phone)}</small></td>
       <td>${esc(drvDisp)}${drvDisp !== "—" ? `<br><small>${esc(t.actingDriver ? "Acting" : resolveDriverClassification(drvDisp))}</small>` : ""}</td>
-      <td>${esc(t.service)}<br><small>${esc(t.vehicle)}</small></td>
+      <td>${esc(t.service)}<br><small>${esc(t.vehicle)}</small>${odoSummaryHtml(t)}</td>
       <td>${inr(t.total)}</td>
       <td><b>${inr(t.due)}</b></td>
       <td>${dispatchCellHtml(t)}</td>
@@ -2249,13 +2258,14 @@ function renderTripsTab() {
       <td>
         ${canManage ? `<button class="b s" onclick="editTripAsAdmin('${esc(t.serial)}')">Edit</button>` : ""}
         ${canManage ? `<button class="b s r" onclick="openSettlePanel('${esc(t.serial)}')">Close / Bill</button>` : `<button class="b s" onclick="openSettlePanel('${esc(t.serial)}')">Add Pay</button>`}
+        ${canOpenOdoPanel() ? `<button class="b s" onclick="openOdoPanel('${esc(t.serial)}')">📟 Odo</button>` : ""}
         <button class="b s" onclick="printBySerial('${esc(t.serial)}','req')">Req</button>
         ${canManage ? `<button class="b s wbtn" onclick="cancelBillTrip('${esc(t.serial)}')">Cancel</button>` : ""}
       </td>
     </tr>`;
     }).join("") : `<tr><td colspan="12">No pending trips.</td></tr>`) + `</table>`;
 
-  $("closedTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Status</th><th>Net Total</th><th>Entered By</th><th>Closed By</th><th>Print</th></tr>` +
+  $("closedTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Status</th><th>Net Total</th><th>Entered By</th><th>Closed By</th><th>Odometer</th><th>Print</th></tr>` +
     (archive.slice(0, TRIPS_LIMIT).map(t => `<tr>
       <td><b>${esc(t.serial)}</b>${t.isArchive ? ` <span class="badge">ARC</span>` : ""}</td>
       <td>${esc(t.date)}</td>
@@ -2266,8 +2276,9 @@ function renderTripsTab() {
       <td>${inr(t.total)}</td>
       <td>${esc(t.billEnteredBy || "—")}</td>
       <td>${esc(t.billClosedBy || "—")}</td>
+      <td>${!t.cancelled && canOpenOdoPanel() ? `<button class="b s" onclick="openOdoPanel('${esc(t.serial)}')">📟 Odo</button>` : "—"}${odoSummaryHtml(t)}</td>
       <td>${!t.cancelled ? `<button class="b s" onclick="printBySerial('${esc(t.serial)}','inv')">GST Invoice</button>` : `<small>${esc(t.cancelReason || "")}</small>`}</td>
-    </tr>`).join("") || `<tr><td colspan="10">No closed or cancelled trips yet.</td></tr>`) + `</table>` +
+    </tr>`).join("") || `<tr><td colspan="11">No closed or cancelled trips yet.</td></tr>`) + `</table>` +
     `<div style="margin:8px 0"><small>Showing ${Math.min(TRIPS_LIMIT, archive.length)} of ${archive.length} ${includeArch ? "(including archives)" : "(Sheet1 running log)"}</small>${archive.length > TRIPS_LIMIT ? ` <button class="b s" type="button" onclick="showMoreTrips()">Show 200 more</button>` : ""}</div>`;
 }
 
@@ -2301,7 +2312,7 @@ function renderSettleRows() {
 function recalcSettle() {
   const t = trips.find(x => x.serial === settleSerial);
   if (!t) return;
-  const f = calcServiceFare(t.service, $("stFinalKm").value, $("stWait").value, t.charges);
+  const f = calcServiceFare(t.service, $("stFinalKm").value, $("stWait").value, withExtraKmCharge(t.charges, t, t.service, $("stFinalKm").value));
   const net = Math.max(0, f.total - n($("stDisc").value));
   const adv = (t.advRows || []).reduce((s, r) => s + n(r.amt), 0);
   const bal = settleBalRows.reduce((s, r) => s + n(r.amt), 0);
@@ -2317,7 +2328,8 @@ function saveSettlePayment(closeNow) {
   const km = Math.floor(n($("stFinalKm").value));
   const wait = n($("stWait").value);
   const disc = n($("stDisc").value);
-  const f = calcServiceFare(t.service, km, wait, t.charges);
+  const chg = withExtraKmCharge(t.charges, t, t.service, km);
+  const f = calcServiceFare(t.service, km, wait, chg);
   const net = Math.max(0, f.total - disc);
   const adv = (t.advRows || []).reduce((s, r) => s + n(r.amt), 0);
   const bal = settleBalRows.reduce((s, r) => s + n(r.amt), 0);
@@ -2327,10 +2339,11 @@ function saveSettlePayment(closeNow) {
   if (rec > net) return alert("Payments received " + inr(rec) + " exceed the net bill " + inr(net) + ". Payments cannot exceed the bill total.");
   if (closeNow && due > 0) return alert("Balance due is " + inr(due) + ". Collect full payment before closing and generating GST bill.");
 
-  t.distance = km; t.waitingHours = wait; t.discount = disc;
+  t.distance = km; t.waitingHours = wait; t.discount = disc; t.charges = chg;
   t.balRows = settleBalRows.slice();
   t.basic = f.basic; t.waitingCharges = f.waitAmt; t.total = net;
   t.advance = adv; t.balance = bal; t.received = rec; t.due = due;
+  stampExtraFields(t);
   t.editedBy = USER ? USER.name : "";
   if (closeNow) {
     t.closed = true;
@@ -2347,7 +2360,7 @@ function saveSettlePayment(closeNow) {
 function shareReceiptWhatsApp() {
   const t = trips.find(x => x.serial === settleSerial);
   if (!t) return;
-  openExternal("https://wa.me/?text=" + encodeURIComponent(buildTripWa({ serial: t.serial, date: t.date, customer: t.customer, phone: t.phone, pickup: t.pickup, drop: t.drop, distance: t.distance, vehicle: t.vehicle, driver: t.driver, tech: t.technicianName, wait: t.waitingHours, total: t.total, adv: t.advance, due: t.due, service: t.service })));
+  openExternal("https://wa.me/?text=" + encodeURIComponent(buildTripWa({ serial: t.serial, date: t.date, customer: t.customer, phone: t.phone, pickup: t.pickup, drop: t.drop, distance: t.distance, vehicle: t.vehicle, driver: t.driver, tech: t.technicianName, wait: t.waitingHours, total: t.total, adv: t.advance, due: t.due, service: t.service, extraKm: t.extraKm, extraKmCharge: t.extraKmCharge })));
 }
 
 function printBySerial(serial, kind) {
@@ -2538,13 +2551,16 @@ async function advanceTripStage(stageName) {
       const pin = prompt("Outside 150m SVIMS / Khadi Office geofence. Enter Supervisor Override PIN:");
       if (pin !== OVERRIDE_PIN) return alert("Invalid Supervisor Override PIN. Move within 150m of SVIMS or Khadi Office.");
     }
-    if (t.startOdo && odo > t.startOdo && t.distance > 0) {
-      const actualKm = odo - t.startOdo;
-      const variance = Math.abs(actualKm - t.distance) / t.distance;
+    if (!(odo > 0)) return alert("Enter the ambulance odometer reading (End KM) before ending at office.");
+    const eErr = setOdo(t, "end", odo);
+    if (eErr) return alert(eErr);
+    const oStart = odoGet(t).start;
+    if (oStart != null && odo > oStart && n(t.distance) > 0) {
+      const actualKm = odo - oStart;
+      const variance = Math.abs(actualKm - n(t.distance)) / n(t.distance);
       if (variance > 0.12) {
         alert("KM VARIANCE ALERT (>12%): Estimated " + t.distance + " KM vs Actual Odometer " + actualKm + " KM (" + Math.round(variance * 100) + "% variance). Logged for supervisor review.");
       }
-      t.distance = actualKm;
     }
 
     const endPayMode = $("endTripPayMode").value;
@@ -2587,7 +2603,17 @@ async function advanceTripStage(stageName) {
     }
   }
 
-  if (stageName === "Dispatched" && odo > 0) t.startOdo = odo;
+  if (stageName === "Dispatched" && odo > 0 && odoGet(t).start == null) {
+    const e = setOdo(t, "start", odo);
+    if (e) return alert(e);
+  }
+  if (stageName === "Dropped") {
+    if (!(odo > 0)) return alert("Enter the odometer reading (Drop KM) at the destination.");
+    const e = setOdo(t, "drop", odo);
+    if (e) return alert(e);
+    const c = calcOdoExtra(t);
+    if (c.charge > 0) alert("EXTRA KM: outward " + c.outward + " km vs allowed " + c.allowed + " km = " + c.extraKm + " extra km (" + inr(c.charge) + ") added to the trip balance. Collect it from the customer.");
+  }
   if (photoFile) {
     const url = await captureAndStampPhoto(photoFile, "Trip_Odometer", stageName + " (" + odo + " KM)", t.vehicle);
     t.lastOdoPhoto = url;
@@ -3877,7 +3903,7 @@ function pull(manual) {
   purgePcStorage();
   recordSyncDiagnostic({ lastAction: manual ? "Manual Cloud Sync" : "Auto Cloud Sync" });
   if (!hasActiveInternet()) {
-    setSyncBadge("bad", "Internet Required", "Device is offline; active internet required for V8.6 sync.");
+    setSyncBadge("bad", "Internet Required", "Device is offline; active internet required for V8.7 sync.");
     if (manual) alert("Active internet connection required to sync. No data is stored on this PC.");
     return;
   }
@@ -4075,7 +4101,7 @@ function renderDashTab() {
 let DIAG_ROWS = [];
 function dg(group, name, status, detail, fix) { DIAG_ROWS.push({ group, name, status, detail: detail || "", fix: fix || "" }); }
 function diagText() {
-  return "SVIMS V8.6 diagnosis " + new Date().toISOString() + " by " + (USER ? USER.name : "-") + "\n" +
+  return "SVIMS V8.7 diagnosis " + new Date().toISOString() + " by " + (USER ? USER.name : "-") + "\n" +
     DIAG_ROWS.map(r => "[" + r.status.toUpperCase() + "] " + r.group + " / " + r.name + ": " + r.detail + (r.fix && r.status !== "ok" ? "  -> " + r.fix : "")).join("\n");
 }
 function copyDiagReport() {
@@ -4149,7 +4175,7 @@ async function quickConnTest() {
 
 /* BACKUP & RESTORE */
 function buildBackupObject() {
-  return { app: "SVIMS-V8.6", at: istNow(), by: USER ? USER.name : "", trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, mechanicHolds,
+  return { app: "SVIMS-V8.7", at: istNow(), by: USER ? USER.name : "", trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, mechanicHolds,
     config: { users: USERS.map(u => ({ name: u.name, role: u.role, h: u.h })), rates: RATES, mp: MP, frz: FRZ, bat: BAT, meal: MEAL, upiId: UPI_ID, upiName: UPI_NAME, overridePin: OVERRIDE_PIN, vehicles: VEH, drv: DRV, para: PARA, serialStart: SERIAL_START, logo: LOGO_DATA_URL, driveUrl: DRIVE_FOLDER_URL } };
 }
 function downloadBackup() {
@@ -4382,6 +4408,13 @@ function dispatchTrip(serial) {
   if (!canDispatchRole()) return alert("Only Supervisor, Admin or Super Admin can dispatch.");
   const t = trips.find(x => x.serial === serial);
   if (!t || t.cancelled || t.closed || t.dispatched) return;
+  let startVal = odoGet(t).start;
+  if (startVal == null) {
+    const inp = prompt("Enter Start KM (ambulance odometer reading before dispatch) for " + t.serial + ":");
+    if (inp === null) return;
+    startVal = parseFloat(inp);
+    if (!(startVal > 0)) return alert("Start KM is mandatory and must be greater than 0. Trip not dispatched.");
+  }
   if (tripPaidForEstimate(t)) {
     if (!confirm("Dispatch " + t.serial + " (" + t.vehicle + ")?")) return;
   } else {
@@ -4391,6 +4424,7 @@ function dispatchTrip(serial) {
     if (pin !== OVERRIDE_PIN) return alert("Wrong PIN. Trip not dispatched.");
     t.dispatchBypass = true;
   }
+  if (odoGet(t).start == null) { const e = setOdo(t, "start", startVal, { viaDispatch: true }); if (e) return alert(e + " Trip not dispatched."); }
   t.dispatched = true; t.dispatchedBy = USER ? USER.name : ""; t.dispatchTime = istHM();
   saveLocalAll(); enqueuePost(buildSheetTripRow(t)); renderAll();
 }
@@ -4400,6 +4434,217 @@ function autoOpenDriverCheck() {
   const names = [String(USER.name).toLowerCase(), String(driverDisplayName(USER.name)).toLowerCase()];
   const has = shifts.some(s => names.includes(String(s.driver).toLowerCase()) && s.cycle === getIstCycleKey() && (s.status === "ACTIVE" || s.status === "CHECKING" || s.status === "LOCKED_SAFETY"));
   if (!has) showTab("shift");
+}
+
+/* ===== V8.7: THREE-READING ODOMETER WORKFLOW (Start KM / Drop KM / End KM) ===== */
+const okm = v => (v === "" || v == null || isNaN(parseFloat(v))) ? null : parseFloat(v);
+const isAutoExtra = c => Boolean(c) && (c.auto === "EXTRA_KM" || /^Extra KM \(odometer\)/.test(String(c.label || "")));
+function odoGet(t) { const s = okm(t.startKm); return { start: s != null ? s : okm(t.startOdo), drop: okm(t.dropKm), end: okm(t.endKm) }; }
+/** Per-km rate already configured for the service (same value calcServiceFare uses beyond the first 20 km). */
+function extraKmRate(svc) {
+  if (svc === "Mahaprasthanam") return n(RATES.MV[1]) || n(MP.rate);
+  return n((RATES[svc] || [])[1]);
+}
+/** Extra KM = MAX(0, (Drop KM − Start KM) − (Total Billed KM ÷ 2)).  End KM is NOT used. */
+function calcExtraKmFor(start, drop, billedKm, svc) {
+  const out = (start != null && drop != null) ? drop - start : null;
+  const allowed = n(billedKm) / 2;
+  const extraKm = (out == null || n(billedKm) <= 0) ? 0 : Math.round(Math.max(0, out - allowed) * 100) / 100;
+  const rate = extraKmRate(svc);
+  return { outward: out, allowed, extraKm, rate, charge: Math.round(extraKm * rate) };
+}
+function calcOdoExtra(t) {
+  const o = odoGet(t);
+  return Object.assign({ start: o.start, drop: o.drop, end: o.end }, calcExtraKmFor(o.start, o.drop, t.distance, t.service));
+}
+function withExtraKmCharge(charges, t, svc, billedKm) {
+  const base = (charges || []).filter(x => !isAutoExtra(x));
+  const o = odoGet(t), c = calcExtraKmFor(o.start, o.drop, billedKm, svc);
+  return c.charge > 0 ? base.concat([{ mode: "lumpsum", label: "Extra KM (odometer): " + c.extraKm + " km × ₹" + c.rate, amt: c.charge, auto: "EXTRA_KM" }]) : base;
+}
+function extraPending(t) {
+  const ex = n(t.extraKmCharge);
+  if (ex <= 0) return 0;
+  const tagged = (t.balRows || []).filter(r => r.purpose === "Extra KM").reduce((s, r) => s + n(r.amt), 0);
+  const base = Math.max(0, n(t.total) - ex);
+  const spill = Math.max(0, (n(t.received) - tagged) - base);   // ordinary payments beyond the base bill also cover extra KM
+  return Math.min(Math.max(0, ex - tagged - spill), n(t.due));
+}
+function stampExtraFields(t) {
+  const c = calcOdoExtra(t);
+  t.outwardKm = c.outward == null ? "" : c.outward;
+  t.allowedKm = (c.outward == null || n(t.distance) <= 0) ? "" : c.allowed;
+  t.extraKm = c.extraKm;
+  t.extraKmCharge = (t.charges || []).filter(isAutoExtra).reduce((s, x) => s + n(x.amt), 0);
+  const pend = extraPending(t);
+  t.extraKmStatus = t.extraKmCharge > 0 ? (pend > 0 ? "PENDING" : "PAID") : "";
+  return c;
+}
+/** Adds/updates/removes the extra-KM charge line and moves the trip total/balance by the difference only. */
+function applyExtraKm(t) {
+  const oldAuto = (t.charges || []).filter(isAutoExtra).reduce((s, x) => s + n(x.amt), 0);
+  t.charges = withExtraKmCharge(t.charges, t, t.service, t.distance);
+  const newAuto = t.charges.filter(isAutoExtra).reduce((s, x) => s + n(x.amt), 0);
+  if (newAuto !== oldAuto) {
+    t.total = Math.max(0, n(t.total) - oldAuto + newAuto);
+    t.due = Math.max(0, n(t.total) - n(t.received));
+  }
+  const c = stampExtraFields(t);
+  if (extraPending(t) > 0) { t.status = "Extra KM Charges Pending"; t.closed = false; }
+  else if (t.status === "Extra KM Charges Pending") {
+    t.status = t.due === 0 ? "Paid" : (n(t.received) > 0 ? "Part-paid" : "Booked");
+    if (t.status === "Paid") t.closed = true;
+  }
+  return c;
+}
+function odoRole() { const r = USER ? detectRole(USER) : ""; return { r, admin: r === "admin" || r === "superadmin", sup: r === "supervisor", drv: r === "driver" }; }
+const ODO_LABEL = { start: "Start KM", drop: "Drop KM", end: "End KM" };
+function odoCanEdit(kind, t) {
+  const x = odoRole();
+  if (!USER || t.cancelled) return false;
+  if (x.admin) return true;
+  if (t.closed || t.tripEndedAt) return false;
+  return kind !== "start" && (x.sup || x.drv);
+}
+/** Validates permission + ordering, records value/by/at. Returns "" on success or an error message. */
+function setOdo(t, kind, val, ctx) {
+  ctx = ctx || {};
+  const x = odoRole(), v = parseFloat(val);
+  if (!USER) return "Sign in first.";
+  if (!(v > 0)) return ODO_LABEL[kind] + " must be a number greater than 0.";
+  const o = odoGet(t);
+  const allowed = x.admin || (kind !== "start" && (x.sup || x.drv)) ||
+    (kind === "start" && ((x.sup && ctx.viaDispatch) || (x.drv && o.start == null)));
+  if (!allowed) return "You do not have permission to enter " + ODO_LABEL[kind] + ".";
+  if (!x.admin && (t.closed || t.tripEndedAt)) return "This trip is closed. Only Admin can change odometer readings.";
+  if (kind === "start" && o.drop != null && v > o.drop) return "Start KM cannot be more than Drop KM (" + o.drop + ").";
+  if (kind === "drop") {
+    if (o.start != null && v < o.start) return "Drop KM cannot be less than Start KM (" + o.start + ").";
+    if (o.end != null && v > o.end) return "Drop KM cannot be more than End KM (" + o.end + ").";
+  }
+  if (kind === "end") {
+    if (o.drop == null) return "Drop KM is missing. Enter Drop KM first.";
+    if (v < o.drop) return "End KM cannot be less than Drop KM (" + o.drop + ").";
+  }
+  t[kind + "Km"] = v;
+  t[kind + "KmBy"] = USER.name;
+  t[kind + "KmAt"] = istNow();
+  if (kind === "start") t.startOdo = v;
+  if (t.tripEndedAt) { t.tripEndedAt = ""; t.tripEndedBy = ""; }   // admin changed a reading: End Trip must be repeated
+  if (kind !== "end") applyExtraKm(t); else stampExtraFields(t);
+  return "";
+}
+function odoSummaryHtml(t) {
+  const o = odoGet(t), f = v => v == null ? "—" : v;
+  if (o.start == null && o.drop == null && o.end == null) return "";
+  return `<br><small>Odo S ${f(o.start)} · D ${f(o.drop)} · E ${f(o.end)}</small>` +
+    (extraPending(t) > 0 ? `<br><span class="badge bad">Extra KM Charges Pending</span>` : "") + (t.tripEndedAt ? `<br><span class="badge ok">Trip Ended</span>` : "");
+}
+
+let odoSerial = "";
+function canOpenOdoPanel() { const x = odoRole(); return x.admin || x.sup; }
+function openOdoPanel(serial) {
+  if (!canOpenOdoPanel()) return alert("Odometer details are for Admin and Supervisor. Drivers enter readings in Active Trip.");
+  odoSerial = serial;
+  $("odoCard").style.display = "block";
+  renderOdoPanel();
+  $("odoCard").scrollIntoView({ behavior: "smooth" });
+}
+function renderOdoPanel() {
+  const el = $("odoCard"), t = trips.find(x => x.serial === odoSerial);
+  if (!t) { el.style.display = "none"; return; }
+  const x = odoRole(), c = calcOdoExtra(t), pend = extraPending(t);
+  const rd = (kind, val, by, at) => `<div><label>${ODO_LABEL[kind]}</label><input type="number" min="0" id="odo_${kind}" value="${val == null ? "" : val}" ${odoCanEdit(kind, t) ? "" : "disabled"}><small>${by ? esc(by) + " · " + esc(at) : (val != null ? "Recorded before this update" : "Not recorded")}</small></div>`;
+  const canSave = ["start", "drop", "end"].some(k => odoCanEdit(k, t));
+  const row = (l, v) => `<tr><td>${l}</td><td><b>${v}</b></td></tr>`;
+  const canCollect = pend > 0 && (x.admin || (x.sup && !t.closed));
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Odometer Details — ${esc(t.serial)}${t.closed ? " (closed)" : ""}</h3><button class="b s" type="button" onclick="$('odoCard').style.display='none'">Close Panel</button></div>
+    <p style="font-size:12px;color:#47607b;margin:4px 0 8px">${esc(t.customer)} · ${esc(t.service)} · ${esc(t.vehicle)} · Billed ${n(t.distance)} KM${x.sup ? " · Supervisor: Drop/End KM only" : ""}</p>
+    <div class="g">${rd("start", c.start, t.startKmBy, t.startKmAt)}${rd("drop", c.drop, t.dropKmBy, t.dropKmAt)}${rd("end", c.end, t.endKmBy, t.endKmAt)}</div>
+    ${canSave ? `<button class="b gbtn" type="button" onclick="saveOdoPanel()">Save Odometer</button>` : `<small>View only</small>`}
+    <div class="wrap" style="margin-top:8px"><table>
+      ${row("Actual Outward KM (Drop − Start)", c.outward == null ? "—" : c.outward)}
+      ${row("Allowed KM (Billed ÷ 2)", n(t.distance) > 0 ? c.allowed : "—")}
+      ${row("Extra KM", c.outward == null ? "—" : c.extraKm)}
+      ${row("Extra KM Charges (₹" + c.rate + "/km)", inr(n(t.extraKmCharge)))}
+      ${row("Status", pend > 0 ? "Extra KM Charges Pending (" + inr(pend) + ")" : (n(t.extraKmCharge) > 0 ? "Extra KM charges paid" : "No extra KM"))}
+      ${row("Trip balance due", inr(t.due))}
+      ${t.tripEndedAt ? row("Trip ended", esc(t.tripEndedBy) + " · " + esc(t.tripEndedAt)) : ""}
+    </table></div>
+    ${canCollect ? `<div class="g" style="margin-top:8px"><div><label>Extra KM payment mode</label><select id="odoPayMode"><option>UPI</option><option>Cash</option></select></div><div><label>Reference (UPI txn / receipt)</label><input id="odoPayRef" placeholder="optional"></div></div><button class="b wbtn" type="button" onclick="collectExtraKm()">Collect ${inr(pend)} Extra KM</button>` : ""}
+    ${x.admin && !t.tripEndedAt && !t.cancelled ? `<button class="b r" type="button" style="margin-top:6px" onclick="endTripByAdmin()">Complete End Trip (Admin)</button>` : ""}`;
+}
+function saveOdoPanel() {
+  const t = trips.find(x => x.serial === odoSerial);
+  if (!t) return;
+  const before = Object.assign({}, odoGet(t));
+  let changed = false;
+  for (const k of ["start", "drop", "end"]) {
+    const el = $("odo_" + k);
+    if (!el || el.disabled) continue;
+    const raw = el.value.trim(), cur = odoGet(t)[k];
+    if (raw === "" || (cur != null && parseFloat(raw) === cur)) continue;
+    const err = setOdo(t, k, raw);
+    if (err) { renderOdoPanel(); return alert(err); }
+    changed = true;
+  }
+  if (!changed) return alert("No change to save.");
+  saveLocalAll(); enqueuePost(buildSheetTripRow(t)); renderAll(); renderOdoPanel();
+  const c = calcOdoExtra(t);
+  if (c.charge > 0) alert("Extra KM: " + c.extraKm + " km (outward " + c.outward + " vs allowed " + c.allowed + ").\n" + inr(c.charge) + " added to the trip balance. Status: Extra KM Charges Pending.");
+  else alert("Odometer saved.");
+}
+function buildExtraKmWa(t, paid) {
+  return "✅ Extra KM payment received: " + inr(paid) + "\n" + buildTripWa({ serial: t.serial, date: t.date, customer: t.customer, phone: t.phone, pickup: t.pickup, drop: t.drop, distance: t.distance, vehicle: t.vehicle, driver: t.driver, tech: t.technicianName, wait: t.waitingHours, total: t.total, adv: t.advance, due: t.due, service: t.service, extraKm: t.extraKm, extraKmCharge: t.extraKmCharge }) + "\nTotal received: " + inr(t.received);
+}
+function collectExtraKm() {
+  const x = odoRole(), t = trips.find(v => v.serial === odoSerial);
+  if (!t) return;
+  if (!(x.admin || (x.sup && !t.closed))) return alert("Only Admin (or Supervisor on pending trips) can collect payments here.");
+  const pend = extraPending(t);
+  if (pend <= 0) return alert("No extra KM charges pending.");
+  const mode = $("odoPayMode").value, ref = ($("odoPayRef").value || "").trim() || (mode === "UPI" ? UPI_ID : "Cash");
+  if (!confirm("Record " + inr(pend) + " (" + mode + ") as Extra KM payment for " + t.serial + "?")) return;
+  t.balRows = (t.balRows || []).concat([{ mode, amt: pend, ref, date: today(), by: USER.name, purpose: "Extra KM", id: "XKM_" + Date.now(), wa: true }]);
+  t.balance = n(t.balance) + pend;
+  t.received = n(t.received) + pend;
+  t.due = Math.max(0, n(t.total) - n(t.received));
+  t.editedBy = USER.name;
+  stampExtraFields(t);
+  if (extraPending(t) <= 0 && t.status === "Extra KM Charges Pending") {
+    t.status = t.due === 0 ? "Paid" : (n(t.received) > 0 ? "Part-paid" : "Booked");
+    if (t.status === "Paid") t.closed = true;
+  }
+  if (mode === "Cash" && t.driver) {
+    const rec = { id: "CASH_" + Date.now() + "_x", serial: t.serial, driver: t.driver, paymentMode: "Cash", amount: pend, handedTo: "Pending Handover", collectedAt: istNow(), collectedAtMs: Date.now(), status: "WITH_DRIVER" };
+    cashHandovers.unshift(rec); enqueuePost({ __cashHandover: rec });
+  }
+  saveLocalAll(); enqueuePost(buildSheetTripRow(t)); renderAll(); renderOdoPanel();
+  openExternal("https://wa.me/?text=" + encodeURIComponent(buildExtraKmWa(t, pend)));
+}
+function endTripByAdmin() {
+  if (!isAdminOrSuper()) return alert("Only Admin can complete End Trip.");
+  const t = trips.find(v => v.serial === odoSerial);
+  if (!t || t.cancelled) return;
+  const o = odoGet(t);
+  if (o.start == null) return alert("End Trip blocked: Start KM is missing.");
+  if (o.drop == null) return alert("End Trip blocked: Drop KM is missing.");
+  if (o.end == null) return alert("End Trip blocked: End KM is missing.");
+  if (o.drop < o.start || o.end < o.drop) return alert("End Trip blocked: odometer readings are out of order (Start ≤ Drop ≤ End).");
+  stampExtraFields(t);
+  const pend = extraPending(t);
+  if (pend > 0) return alert("End Trip blocked: Extra KM charges of " + inr(pend) + " are not collected yet.");
+  if (!confirm("Complete End Trip for " + t.serial + "? (This does not close or mark the bill as paid.)")) return;
+  t.tripEndedAt = istNow(); t.tripEndedBy = USER.name; t.editedBy = USER.name;
+  saveLocalAll(); enqueuePost(buildSheetTripRow(t)); renderAll(); renderOdoPanel();
+}
+function buildTripWa(o) {
+  const lines = buildTripWaBase(o).split("\n");
+  if (n(o.extraKmCharge) > 0) {
+    const i = lines.findIndex(l => l.indexOf("Total amount") === 0);
+    lines.splice(i + 1, 0, "Extra KM: " + n(o.extraKm) + " km — " + inr(o.extraKmCharge) + " (included in total)");
+  }
+  return lines.join("\n");
 }
 
 if (document.readyState === "loading") {
