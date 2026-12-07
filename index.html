@@ -113,6 +113,8 @@ table tr:hover td{background:rgba(31,111,235,.07)}
 td .acts{display:flex;flex-wrap:wrap;gap:4px;min-width:170px}
 .badge{border-radius:999px;padding:2px 9px;font-weight:700}
 .box{border-radius:10px;padding:10px 12px}
+#printSheet table tr:nth-child(even) td,#printSheet table tr:hover td{background:#fff}
+#printSheet table th{position:static}
 @media (max-width:640px){ h3{font-size:17px} .b{width:auto} td .acts .b{flex:1 1 44%} }
 </style>
 </head>
@@ -2395,6 +2397,16 @@ function printBySerial(serial, kind) {
   if (t) printDocument(t, kind);
 }
 
+function printWithName(name) {
+  // "Save as PDF" proposes the page title as the file name, so the bill number becomes the file name
+  const old = document.title;
+  document.title = String(name || "Bill").replace(/[\/\\:*?"<>|]+/g, "-");
+  const restore = () => { document.title = old; window.removeEventListener("afterprint", restore); };
+  window.addEventListener("afterprint", restore);
+  setTimeout(restore, 120000);
+  safePrint();
+}
+
 function printDocument(t, kind) {
   const sheet = $("printSheet");
   if (!sheet) return;
@@ -2408,7 +2420,7 @@ function printDocument(t, kind) {
   }).join("");
   if (kind !== "req") {            // final GST bill: only bill no/date, patient, From → To, extra charges and total
     sheet.innerHTML = buildInvoiceHtml(t, isThermal, logoSrc);
-    setTimeout(() => { safePrint(); }, 150);
+    setTimeout(() => printWithName((kind === "req" ? "RF-" : "B-") + t.serial), 150);
     return;
   }
   sheet.innerHTML = `<div style="font:12px/1.4 Arial,sans-serif;width:${isThermal?"74mm":($("paper")&&$("paper").value==="a5")?"136mm":"190mm"};max-width:100%;margin:4mm auto;color:#000;background:#fff">
@@ -2440,7 +2452,7 @@ function printDocument(t, kind) {
     </div>
     <div style="display:flex;justify-content:space-between;margin-top:28px"><span>Customer Signature (Agreed)</span><span>Driver</span><span>Authorised Signatory</span></div>
   </div>`;
-  setTimeout(() => { safePrint(); }, 150);
+  setTimeout(() => printWithName((kind === "req" ? "RF-" : "B-") + t.serial), 150);
 }
 
 /* DRIVER SHIFT START */
@@ -4822,13 +4834,7 @@ function canEditTripRole() { return isAdminOrSuper() || odoRole().sup; }
 /* ===== V8.8: FINAL GST BILL — extra charges, total, From & To only ===== */
 function buildInvoiceHtml(t, isThermal, logoSrc) {
   const wide = isThermal ? "74mm" : (($("paper") && $("paper").value === "a5") ? "136mm" : "190mm");
-  const cell = "border:1px solid #000;padding:6px 8px";
-  const extras = (t.charges || []).map(c => ({
-    label: String(c.label || c.cat || "Extra Charge").replace(/^Extra KM \(odometer\):/, "Extra KM:"),
-    amt: computeExtraChargeLine(c, t.distance)
-  })).filter(x => n(x.amt) > 0);
-  const extrasSum = extras.reduce((sum, x) => sum + n(x.amt), 0);
-  const transport = Math.max(0, n(t.total) - extrasSum);
+  const cell = "border:1px solid #000;padding:8px 10px;background:#fff";
   return `<div style="font:13px/1.45 Arial,sans-serif;width:${wide};max-width:100%;margin:4mm auto;color:#000;background:#fff">
     <div style="display:flex;align-items:center;justify-content:center;gap:10px;text-align:center">
       <img src="${esc(logoSrc)}" onerror="this.style.display='none'" alt="Logo" style="width:44px;height:44px;object-fit:contain;border-radius:6px">
@@ -4839,12 +4845,7 @@ function buildInvoiceHtml(t, isThermal, logoSrc) {
       <tr><td style="${cell}"><b>Bill No:</b> ${esc(t.serial)}</td><td style="${cell}"><b>Date:</b> ${esc(t.date)}</td></tr>
       <tr><td style="${cell}" colspan="2"><b>Patient:</b> ${esc(t.customer)}</td></tr>
       <tr><td style="${cell}" colspan="2"><b>From:</b> ${esc(t.pickup)} &nbsp;→&nbsp; <b>To:</b> ${esc(t.drop)}</td></tr>
-    </table>
-    <table style="width:100%;border-collapse:collapse;margin:8px 0">
-      <tr style="background:#f1f5f9"><th style="${cell};text-align:left">Particulars</th><th style="${cell};text-align:right;width:32%">Amount</th></tr>
-      <tr><td style="${cell}">Ambulance transport charges</td><td style="${cell};text-align:right">${inr(transport)}</td></tr>
-      ${extras.map(x => `<tr><td style="${cell}">${esc(x.label)}</td><td style="${cell};text-align:right">${inr(x.amt)}</td></tr>`).join("")}
-      <tr style="background:#f1f5f9"><td style="${cell};font-size:15px"><b>TOTAL AMOUNT</b></td><td style="${cell};text-align:right;font-size:15px"><b>${inr(t.total)}</b></td></tr>
+      <tr><td style="${cell};font-size:16px"><b>TOTAL AMOUNT</b></td><td style="${cell};text-align:right;font-size:16px"><b>${inr(t.total)}</b></td></tr>
     </table>
     <div style="display:flex;justify-content:flex-end;margin-top:34px"><span>Authorised Signatory</span></div>
   </div>`;
