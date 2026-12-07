@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f3b57">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8.7</title>
+<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8.8</title>
 <style>
 :root{
   --ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#ffffff;
@@ -96,13 +96,32 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
   #printSheet{display:block!important;position:static!important;width:100%!important;padding:0;margin:0;color:#000;background:#fff}
 }
 </style>
+<style id="uxStyle">
+/* V8.8 — friendlier, larger touch targets, clearer tables */
+body{font-size:15px;-webkit-text-size-adjust:100%}
+.card{border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 6px rgba(20,50,90,.10)}
+.b{min-height:42px;border-radius:10px;font-weight:700}
+.b.s{min-height:34px;padding:6px 10px;font-size:13px}
+.b.wa{background:#25D366;color:#fff;border-color:#1da851}
+input,select,textarea{min-height:42px;font-size:16px;border-radius:10px}
+label{font-weight:700;font-size:13px}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(31,111,235,.35);outline-offset:1px}
+.wrap{border-radius:10px;overflow:auto;-webkit-overflow-scrolling:touch;max-height:75vh}
+.wrap table th{position:sticky;top:0;z-index:2}
+table tr:nth-child(even) td{background:rgba(0,40,90,.03)}
+table tr:hover td{background:rgba(31,111,235,.07)}
+td .acts{display:flex;flex-wrap:wrap;gap:4px;min-width:170px}
+.badge{border-radius:999px;padding:2px 9px;font-weight:700}
+.box{border-radius:10px;padding:10px 12px}
+@media (max-width:640px){ h3{font-size:17px} .b{width:auto} td .acts .b{flex:1 1 44%} }
+</style>
 </head>
 <body>
 
 <div id="loginOverlay">
   <div class="lbox">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
-      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V8.7 · Internet Required)</small></h2>
+      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V8.8 · Internet Required)</small></h2>
       <button type="button" class="b s" id="loginLangBtn" onclick="toggleLang()">తెలుగు</button>
     </div>
     <form id="lf" method="post" action="javascript:void(0);" onsubmit="event.preventDefault();doLogin();return false;" autocomplete="off">
@@ -119,7 +138,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 <div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
 <aside id="drawer">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <b>SVIMS Menu V8.7</b>
+    <b>SVIMS Menu V8.8</b>
     <button class="b s r" type="button" onclick="toggleDrawer(false)">✕</button>
   </div>
   <div id="drawerList"></div>
@@ -134,7 +153,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
       <button type="button" class="hbtn" onclick="goBack()" data-en="← Back" data-te="← వెనక్కి">← Back</button>
       <button type="button" class="hbtn" onclick="goHome()" data-en="Home" data-te="హోమ్">Home</button>
       <button type="button" class="hbtn" onclick="toggleDrawer(true)">☰ Menu</button>
-      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V8.7</h1>
+      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V8.8</h1>
     </div>
     <div class="hright">
       <select id="paper" style="width:auto;padding:4px 8px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)">
@@ -1255,7 +1274,7 @@ function openSyncDiagnosticModal() {
   const qCount = Array.isArray(offlineQueue) ? offlineQueue.length : 0;
   const errMsg = lastSyncInfo.lastError || (lastSyncInfo.state === "bad" ? lastSyncInfo.label : "None");
   const summary =
-    "V8.7 ONLINE-ONLY SYNC STATUS\n" +
+    "V8.8 ONLINE-ONLY SYNC STATUS\n" +
     "---------------------------\n" +
     "Status: " + lastSyncInfo.label + " (" + lastSyncInfo.state.toUpperCase() + ")\n" +
     "Internet (navigator.onLine): " + (lastSyncInfo.online ? "Online" : "Offline") + "\n" +
@@ -1379,6 +1398,7 @@ function applyLanguage() {
     el.textContent = LANG === "te" ? el.dataset.te : el.dataset.en;
   });
   if (USER) renderHome();
+  translateDom();
 }
 
 async function getGps() {
@@ -2038,9 +2058,10 @@ function ensurePaymentRows(t) {
 }
 
 function editTripAsAdmin(serial) {
-  if (!isAdminOrSuper()) return alert("Only Admin and Super Admin can edit trips.");
+  if (!canEditTripRole()) return alert("Only Admin, Super Admin and Supervisor can edit trips.");
   const t = trips.find(x => x.serial === serial);
   if (!t) return;
+  if (!isAdminOrSuper() && t.closed) return alert("Supervisors can edit pending trips only. Closed bills: Admin / Super Admin.");
   ensurePaymentRows(t);
   bkState = {
     selectedService: t.service || "ACLS",
@@ -2080,7 +2101,10 @@ function saveBookingAndDoc(mode) {
   if (!requireOnlineOrAlert("saveBookingAndDoc")) return;
   if (USER && USER.role === "partner") return alert("Partner role is view-only.");
   const isEdit = Boolean(bkState.editingSerial);
-  if (isEdit && !isAdminOrSuper()) return alert("Only Admin and Super Admin can edit existing trips.");
+  if (isEdit && !isAdminOrSuper()) {
+    const et = trips.find(x => x.serial === bkState.editingSerial) || {};
+    if (!(odoRole().sup && !et.closed)) return alert("Only Admin and Super Admin can edit existing trips (Supervisor: pending trips only).");
+  }
   if ($("bkAgreeTerms") && !$("bkAgreeTerms").checked) {
     return alert("Please tick 'I Agree to the above Terms & Conditions' before saving or printing the Request Form.");
   }
@@ -2195,7 +2219,7 @@ function shareBookingWhatsApp() {
   const km = $("bkDistance").value, wait = n($("bkWait").value);
   const f = calcServiceFare(bkState.selectedService, km, wait, bkState.charges);
   const adv = bkState.advRows.reduce((x, r) => x + n(r.amt), 0);
-  openExternal("https://wa.me/?text=" + encodeURIComponent(buildTripWa({ serial: $("bkSerial").value, date: $("bkDate").value, customer: $("bkCustomer").value, phone: $("bkPhone").value, pickup: $("bkPickup").value, drop: $("bkDrop").value, distance: km, vehicle: $("bkVehicle").value, driver: $("bkDriver").value, tech: $("bkTech").value, wait, total: f.total, adv, due: Math.max(0, f.total - adv), service: bkState.selectedService })));
+  openExternal("https://wa.me/?text=" + encodeURIComponent(buildTripWa({ serial: $("bkSerial").value, date: $("bkDate").value, customer: $("bkCustomer").value, phone: $("bkPhone").value, pickup: $("bkPickup").value, drop: $("bkDrop").value, distance: km, vehicle: $("bkVehicle").value, driver: $("bkDriver").value, tech: $("bkTech").value, wait, total: f.total, adv, due: Math.max(0, f.total - adv), service: bkState.selectedService, pays: bkState.advRows.filter(r => n(r.amt) > 0).map(r => ({ label: "Advance", amt: r.amt, mode: r.mode || "—", ref: r.ref })) })));
 }
 
 /* PAYMENT & GST BILL */
@@ -2255,17 +2279,18 @@ function renderTripsTab() {
       <td>${esc(t.billEnteredBy || "—")}</td>
       <td>${esc(t.dispatchedBy || "—")}</td>
       <td>${esc(t.editedBy || "—")}</td>
-      <td>
-        ${canManage ? `<button class="b s" onclick="editTripAsAdmin('${esc(t.serial)}')">Edit</button>` : ""}
-        ${canManage ? `<button class="b s r" onclick="openSettlePanel('${esc(t.serial)}')">Close / Bill</button>` : `<button class="b s" onclick="openSettlePanel('${esc(t.serial)}')">Add Pay</button>`}
+      <td><div class="acts">
+        ${canEditTripRole() ? `<button class="b s" onclick="editTripAsAdmin('${esc(t.serial)}')">Edit</button>` : ""}
+        <button class="b s r" onclick="openSettlePanel('${esc(t.serial)}')">${canManage ? "Close / Bill" : "Balance"}</button>
         ${canOpenOdoPanel() ? `<button class="b s" onclick="openOdoPanel('${esc(t.serial)}')">📟 Odo</button>` : ""}
         <button class="b s" onclick="printBySerial('${esc(t.serial)}','req')">Req</button>
+        <button class="b s wa" onclick="sendTripWa('${esc(t.serial)}')">📲 WhatsApp</button>
         ${canManage ? `<button class="b s wbtn" onclick="cancelBillTrip('${esc(t.serial)}')">Cancel</button>` : ""}
-      </td>
+      </div></td>
     </tr>`;
     }).join("") : `<tr><td colspan="12">No pending trips.</td></tr>`) + `</table>`;
 
-  $("closedTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Status</th><th>Net Total</th><th>Entered By</th><th>Closed By</th><th>Odometer</th><th>Print</th></tr>` +
+  $("closedTripsTable").innerHTML = `<table><tr><th>Serial</th><th>Date</th><th>Patient</th><th>Driver</th><th>Service / Veh</th><th>Status</th><th>Net Total</th><th>Entered By</th><th>Closed By</th><th>Odometer</th><th>Print</th><th>WhatsApp</th><th>Actions</th></tr>` +
     (archive.slice(0, TRIPS_LIMIT).map(t => `<tr>
       <td><b>${esc(t.serial)}</b>${t.isArchive ? ` <span class="badge">ARC</span>` : ""}</td>
       <td>${esc(t.date)}</td>
@@ -2278,7 +2303,9 @@ function renderTripsTab() {
       <td>${esc(t.billClosedBy || "—")}</td>
       <td>${!t.cancelled && canOpenOdoPanel() ? `<button class="b s" onclick="openOdoPanel('${esc(t.serial)}')">📟 Odo</button>` : "—"}${odoSummaryHtml(t)}</td>
       <td>${!t.cancelled ? `<button class="b s" onclick="printBySerial('${esc(t.serial)}','inv')">GST Invoice</button>` : `<small>${esc(t.cancelReason || "")}</small>`}</td>
-    </tr>`).join("") || `<tr><td colspan="11">No closed or cancelled trips yet.</td></tr>`) + `</table>` +
+      <td><button class="b s wa" onclick="sendTripWa('${esc(t.serial)}')">📲 WhatsApp</button></td>
+      <td>${canManage && !t.cancelled ? `<div class="acts"><button class="b s" onclick="editTripAsAdmin('${esc(t.serial)}')">✏ Edit Bill</button><button class="b s wbtn" onclick="cancelBillTrip('${esc(t.serial)}')">✖ Cancel Bill</button></div>` : "—"}</td>
+    </tr>`).join("") || `<tr><td colspan="13">No closed or cancelled trips yet.</td></tr>`) + `</table>` +
     `<div style="margin:8px 0"><small>Showing ${Math.min(TRIPS_LIMIT, archive.length)} of ${archive.length} ${includeArch ? "(including archives)" : "(Sheet1 running log)"}</small>${archive.length > TRIPS_LIMIT ? ` <button class="b s" type="button" onclick="showMoreTrips()">Show 200 more</button>` : ""}</div>`;
 }
 
@@ -2360,7 +2387,7 @@ function saveSettlePayment(closeNow) {
 function shareReceiptWhatsApp() {
   const t = trips.find(x => x.serial === settleSerial);
   if (!t) return;
-  openExternal("https://wa.me/?text=" + encodeURIComponent(buildTripWa({ serial: t.serial, date: t.date, customer: t.customer, phone: t.phone, pickup: t.pickup, drop: t.drop, distance: t.distance, vehicle: t.vehicle, driver: t.driver, tech: t.technicianName, wait: t.waitingHours, total: t.total, adv: t.advance, due: t.due, service: t.service, extraKm: t.extraKm, extraKmCharge: t.extraKmCharge })));
+  openExternal("https://wa.me/?text=" + encodeURIComponent(buildTripWa({ serial: t.serial, date: t.date, customer: t.customer, phone: t.phone, pickup: t.pickup, drop: t.drop, distance: t.distance, vehicle: t.vehicle, driver: t.driver, tech: t.technicianName, wait: t.waitingHours, total: t.total, adv: t.advance, due: t.due, service: t.service, extraKm: t.extraKm, extraKmCharge: t.extraKmCharge, pays: payRowsForWa(t) })));
 }
 
 function printBySerial(serial, kind) {
@@ -2379,6 +2406,11 @@ function printDocument(t, kind) {
     const lbl = (c.label || c.cat || "Extra Charge") + (c.mode === "per_km" ? ` (${t.distance} KM × ₹${c.amt})` : " (Lumpsum)");
     return `<tr><td style="border:1px solid #000;padding:5px">${esc(lbl)}</td><td style="border:1px solid #000;padding:5px">${inr(amt)}</td></tr>`;
   }).join("");
+  if (kind !== "req") {            // final GST bill: only bill no/date, patient, From → To, extra charges and total
+    sheet.innerHTML = buildInvoiceHtml(t, isThermal, logoSrc);
+    setTimeout(() => { safePrint(); }, 150);
+    return;
+  }
   sheet.innerHTML = `<div style="font:12px/1.4 Arial,sans-serif;width:${isThermal?"74mm":($("paper")&&$("paper").value==="a5")?"136mm":"190mm"};max-width:100%;margin:4mm auto;color:#000;background:#fff">
     <div style="display:flex;align-items:center;justify-content:center;gap:10px;text-align:center">
       <img src="${esc(logoSrc)}" onerror="this.style.display='none'" alt="Logo" style="width:44px;height:44px;object-fit:contain;border-radius:6px">
@@ -3903,7 +3935,7 @@ function pull(manual) {
   purgePcStorage();
   recordSyncDiagnostic({ lastAction: manual ? "Manual Cloud Sync" : "Auto Cloud Sync" });
   if (!hasActiveInternet()) {
-    setSyncBadge("bad", "Internet Required", "Device is offline; active internet required for V8.7 sync.");
+    setSyncBadge("bad", "Internet Required", "Device is offline; active internet required for V8.8 sync.");
     if (manual) alert("Active internet connection required to sync. No data is stored on this PC.");
     return;
   }
@@ -4101,7 +4133,7 @@ function renderDashTab() {
 let DIAG_ROWS = [];
 function dg(group, name, status, detail, fix) { DIAG_ROWS.push({ group, name, status, detail: detail || "", fix: fix || "" }); }
 function diagText() {
-  return "SVIMS V8.7 diagnosis " + new Date().toISOString() + " by " + (USER ? USER.name : "-") + "\n" +
+  return "SVIMS V8.8 diagnosis " + new Date().toISOString() + " by " + (USER ? USER.name : "-") + "\n" +
     DIAG_ROWS.map(r => "[" + r.status.toUpperCase() + "] " + r.group + " / " + r.name + ": " + r.detail + (r.fix && r.status !== "ok" ? "  -> " + r.fix : "")).join("\n");
 }
 function copyDiagReport() {
@@ -4175,7 +4207,7 @@ async function quickConnTest() {
 
 /* BACKUP & RESTORE */
 function buildBackupObject() {
-  return { app: "SVIMS-V8.7", at: istNow(), by: USER ? USER.name : "", trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, mechanicHolds,
+  return { app: "SVIMS-V8.8", at: istNow(), by: USER ? USER.name : "", trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, mechanicHolds,
     config: { users: USERS.map(u => ({ name: u.name, role: u.role, h: u.h })), rates: RATES, mp: MP, frz: FRZ, bat: BAT, meal: MEAL, upiId: UPI_ID, upiName: UPI_NAME, overridePin: OVERRIDE_PIN, vehicles: VEH, drv: DRV, para: PARA, serialStart: SERIAL_START, logo: LOGO_DATA_URL, driveUrl: DRIVE_FOLDER_URL } };
 }
 function downloadBackup() {
@@ -4436,7 +4468,7 @@ function autoOpenDriverCheck() {
   if (!has) showTab("shift");
 }
 
-/* ===== V8.7: THREE-READING ODOMETER WORKFLOW (Start KM / Drop KM / End KM) ===== */
+/* ===== V8.8: THREE-READING ODOMETER WORKFLOW (Start KM / Drop KM / End KM) ===== */
 const okm = v => (v === "" || v == null || isNaN(parseFloat(v))) ? null : parseFloat(v);
 const isAutoExtra = c => Boolean(c) && (c.auto === "EXTRA_KM" || /^Extra KM \(odometer\)/.test(String(c.label || "")));
 function odoGet(t) { const s = okm(t.startKm); return { start: s != null ? s : okm(t.startOdo), drop: okm(t.dropKm), end: okm(t.endKm) }; }
@@ -4558,7 +4590,7 @@ function renderOdoPanel() {
   const canSave = ["start", "drop", "end"].some(k => odoCanEdit(k, t));
   const row = (l, v) => `<tr><td>${l}</td><td><b>${v}</b></td></tr>`;
   const canCollect = pend > 0 && (x.admin || (x.sup && !t.closed));
-  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Odometer Details — ${esc(t.serial)}${t.closed ? " (closed)" : ""}</h3><button class="b s" type="button" onclick="$('odoCard').style.display='none'">Close Panel</button></div>
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Odometer Details — ${esc(t.serial)}${t.closed ? " (closed)" : ""}</h3><div class="acts">${x.admin && !t.cancelled ? `<button class="b s" type="button" onclick="editTripAsAdmin('${esc(t.serial)}')">✏ Edit Bill</button><button class="b s wbtn" type="button" onclick="cancelBillTrip('${esc(t.serial)}');renderOdoPanel()">✖ Cancel Bill</button>` : ""}<button class="b s wa" type="button" onclick="sendTripWa('${esc(t.serial)}')">📲 WhatsApp</button><button class="b s" type="button" onclick="$('odoCard').style.display='none'">Close Panel</button></div></div>
     <p style="font-size:12px;color:#47607b;margin:4px 0 8px">${esc(t.customer)} · ${esc(t.service)} · ${esc(t.vehicle)} · Billed ${n(t.distance)} KM${x.sup ? " · Supervisor: Drop/End KM only" : ""}</p>
     <div class="g">${rd("start", c.start, t.startKmBy, t.startKmAt)}${rd("drop", c.drop, t.dropKmBy, t.dropKmAt)}${rd("end", c.end, t.endKmBy, t.endKmAt)}</div>
     ${canSave ? `<button class="b gbtn" type="button" onclick="saveOdoPanel()">Save Odometer</button>` : `<small>View only</small>`}
@@ -4595,7 +4627,7 @@ function saveOdoPanel() {
   else alert("Odometer saved.");
 }
 function buildExtraKmWa(t, paid) {
-  return "✅ Extra KM payment received: " + inr(paid) + "\n" + buildTripWa({ serial: t.serial, date: t.date, customer: t.customer, phone: t.phone, pickup: t.pickup, drop: t.drop, distance: t.distance, vehicle: t.vehicle, driver: t.driver, tech: t.technicianName, wait: t.waitingHours, total: t.total, adv: t.advance, due: t.due, service: t.service, extraKm: t.extraKm, extraKmCharge: t.extraKmCharge }) + "\nTotal received: " + inr(t.received);
+  return "✅ Extra KM payment received: " + inr(paid) + "\n" + buildTripWa({ serial: t.serial, date: t.date, customer: t.customer, phone: t.phone, pickup: t.pickup, drop: t.drop, distance: t.distance, vehicle: t.vehicle, driver: t.driver, tech: t.technicianName, wait: t.waitingHours, total: t.total, adv: t.advance, due: t.due, service: t.service, extraKm: t.extraKm, extraKmCharge: t.extraKmCharge, pays: payRowsForWa(t) }) + "\nTotal received: " + inr(t.received);
 }
 function collectExtraKm() {
   const x = odoRole(), t = trips.find(v => v.serial === odoSerial);
@@ -4644,7 +4676,178 @@ function buildTripWa(o) {
     const i = lines.findIndex(l => l.indexOf("Total amount") === 0);
     lines.splice(i + 1, 0, "Extra KM: " + n(o.extraKm) + " km — " + inr(o.extraKmCharge) + " (included in total)");
   }
+  if (o.pays && o.pays.length) {
+    lines.push("Payments:");
+    const byMode = {};
+    o.pays.forEach(p => {
+      lines.push("• " + p.label + ": " + inr(p.amt) + " — " + p.mode + (p.ref && String(p.mode).toLowerCase() !== "cash" ? " (" + p.ref + ")" : ""));
+      byMode[p.mode] = (byMode[p.mode] || 0) + n(p.amt);
+    });
+    lines.push("Paid via: " + Object.keys(byMode).map(k => k + " " + inr(byMode[k])).join(" · "));
+  } else if (n(o.adv) > 0) {
+    lines.push("Payment mode: not recorded");
+  }
   return lines.join("\n");
+}
+
+
+/* ===== V8.8: TELUGU FOR EVERY LABEL (auto-translator), WHATSAPP PAYMENT MODES, SUPERVISOR EDIT ===== */
+const TE_MAP = {
+  "+ Add Additional Charge":"+ అదనపు ఛార్జీ జోడించండి","+ Add Payment":"+ చెల్లింపు జోడించండి","+ Add to Expense (Post Voucher to Accounts)":"+ ఖర్చుకు జోడించండి (అకౌంట్స్‌కు వౌచర్)",
+  "1. Dispatched":"1. బయలుదేరింది","2. Arrived Pickup":"2. పికప్ చేరుకుంది","3. Patient Onboard / In Progress":"3. రోగి ఎక్కారు / ప్రయాణంలో","4. Dropped at Destination":"4. గమ్యస్థానంలో దించారు",
+  "5. Reached Office – Record End KM (150m Geofence)":"5. ఆఫీసుకు చేరింది – End KM నమోదు (150మీ జియోఫెన్స్)","3\" Thermal":"3\" థర్మల్","A4":"A4","A5":"A5",
+  "16-Item Medical & Vehicle Readiness Checklist":"16 అంశాల వైద్య & వాహన సిద్ధత జాబితా","ACLS Electrical & Critical Equipment Check (Required before ACLS Booking)":"ACLS విద్యుత్ & ముఖ్య పరికరాల తనిఖీ (ACLS బుకింగ్ ముందు తప్పనిసరి)",
+  "Accept All Pending Cash":"పెండింగ్ నగదు అంతా స్వీకరించండి","Accountant":"అకౌంటెంట్","Acting Driver":"తాత్కాలిక డ్రైవర్","Acting driver":"తాత్కాలిక డ్రైవర్",
+  "Active Duty, End Trip QR & Odometer Tracking":"ప్రస్తుత డ్యూటీ, ఎండ్ ట్రిప్ QR & ఓడోమీటర్","Add Fuel / Expense Voucher":"ఇంధనం / ఖర్చు వౌచర్ జోడించండి","Additional Amount Paid (₹)":"అదనంగా చెల్లించిన మొత్తం (₹)",
+  "Additional Amount Reason / Note":"అదనపు మొత్తం కారణం / గమనిక","Additional Charges (Lumpsum or Per KM · Quick Select or Type Any Description)":"అదనపు ఛార్జీలు (ఒకేసారి లేదా కి.మీ. వారీగా)","Admin":"అడ్మిన్",
+  "Admin Settings (Save Each Section Individually)":"అడ్మిన్ సెట్టింగ్స్ (ప్రతి విభాగం విడిగా సేవ్ చేయండి)","Advance Payment (Default UPI: TRP4556@FBL)":"అడ్వాన్స్ చెల్లింపు (డిఫాల్ట్ UPI: TRP4556@FBL)","Already Paid / Credit":"ఇప్పటికే చెల్లించినది / క్రెడిట్",
+  "Amount (₹)":"మొత్తం (₹)","Amount (₹) *":"మొత్తం (₹) *","Amount Collected at End Trip (₹)":"ఎండ్ ట్రిప్‌లో వసూలు చేసిన మొత్తం (₹)","Assign Operational Task":"పని కేటాయించండి","Assign Task":"పని కేటాయించండి",
+  "Assign To Role":"పాత్రకు కేటాయించండి","Assignee Username / Name *":"కేటాయించబడిన వ్యక్తి పేరు *","Audit & Behavior Alerts Log":"ఆడిట్ & హెచ్చరికల లాగ్","Backup & Restore":"బ్యాకప్ & రీస్టోర్","Bank Transfer":"బ్యాంక్ ట్రాన్స్‌ఫర్","Breakfast":"అల్పాహారం",
+  "Cash":"నగదు","Cash Collected by Driver":"డ్రైవర్ వసూలు చేసిన నగదు","Cash Handover":"నగదు అప్పగింత","Category":"వర్గం","Close":"మూసివేయి","Close Panel":"ప్యానెల్ మూసివేయి","Close Trip & Generate GST Bill":"ట్రిప్ ముగించి GST బిల్లు తయారు చేయండి",
+  "Closed & Cancelled Trips Register (Immutable Log — No Delete)":"ముగిసిన & రద్దైన ట్రిప్పుల రిజిస్టర్ (తొలగించలేరు)","Collect Full 100% Amount":"పూర్తి 100% మొత్తం వసూలు చేయండి","Collected Amount (₹)":"వసూలు చేసిన మొత్తం (₹)","Copy":"కాపీ",
+  "Copy Backup Text":"బ్యాకప్ టెక్స్ట్ కాపీ","Copy Report":"నివేదిక కాపీ","Credit":"క్రెడిట్","Cylinder Action":"సిలిండర్ చర్య","DL Expiry Date":"DL గడువు తేదీ","Daily Vehicle Check — Live Fleet Readiness":"రోజువారీ వాహన తనిఖీ — ప్రస్తుత వాహన సిద్ధత",
+  "Daily Vehicle Check — Shift Start":"రోజువారీ వాహన తనిఖీ — షిఫ్ట్ ప్రారంభం","Dashboard":"డాష్‌బోర్డ్","Date *":"తేదీ *","Day Report Date":"రోజు నివేదిక తేదీ","Diesel / Fuel":"డీజిల్ / ఇంధనం","Dinner":"రాత్రి భోజనం","Discount / Round-off (₹)":"డిస్కౌంట్ / రౌండ్ ఆఫ్ (₹)",
+  "Driver":"డ్రైవర్","Driver (Dropdown)":"డ్రైవర్ (ఎంచుకోండి)","Driver (Enrolled Dropdown)":"డ్రైవర్ (నమోదైనవారు)","Driver (Enrolled Dropdown) *":"డ్రైవర్ (నమోదైనవారు) *","Driver Batta & Meal Allowance Calculator (With Direct Accounts Expense)":"డ్రైవర్ బత్తా & భోజన భత్యం కాలిక్యులేటర్",
+  "Driver Employment Classification *":"డ్రైవర్ ఉద్యోగ వర్గం *","Driver Employment Type (Auto from Enrollment)":"డ్రైవర్ ఉద్యోగ రకం (నమోదు నుండి)","Driver End-Trip Payment & Cash Handover":"డ్రైవర్ ఎండ్-ట్రిప్ చెల్లింపు & నగదు అప్పగింత","Driver Name":"డ్రైవర్ పేరు",
+  "Driver Pending Trips & Payments":"డ్రైవర్ పెండింగ్ ట్రిప్పులు & చెల్లింపులు","Driver payment":"డ్రైవర్ చెల్లింపు","Driver-Wise Cash Pending Summary (Click Driver Name for Trips)":"డ్రైవర్ వారీగా పెండింగ్ నగదు సారాంశం","Driving License No.":"డ్రైవింగ్ లైసెన్స్ నం.",
+  "Drop Location *":"దించే స్థలం *","Due Time (IST)":"గడువు సమయం (IST)","Duty Type":"డ్యూటీ రకం","Employment Type (Auto from Enrollment)":"ఉద్యోగ రకం (నమోదు నుండి)","End Trip Payment Mode":"ఎండ్ ట్రిప్ చెల్లింపు విధానం","End Trip Payment Mode *":"ఎండ్ ట్రిప్ చెల్లింపు విధానం *",
+  "Estimated Round-Trip KM *":"అంచనా రౌండ్-ట్రిప్ కి.మీ. *","Expense Payment Mode":"ఖర్చు చెల్లింపు విధానం","Expense Vouchers & Auto KMPL":"ఖర్చు వౌచర్లు & ఆటో KMPL","Export CSV":"CSV ఎగుమతి","FC / PUC / Insurance Renewal":"FC / PUC / ఇన్సూరెన్స్ రెన్యూవల్",
+  "Final Round-Trip KM":"చివరి రౌండ్-ట్రిప్ కి.మీ.","Final Waiting Hours (2 free)":"చివరి వెయిటింగ్ గంటలు (2 ఉచితం)","Fitness (FC) Expiry":"ఫిట్‌నెస్ (FC) గడువు","Fleet Card":"ఫ్లీట్ కార్డ్","Fuel Litres *":"ఇంధనం లీటర్లు *","Full Jumbo Cylinder Installed":"పూర్తి జంబో సిలిండర్ అమర్చారు",
+  "Full Tank Fill?":"ట్యాంక్ పూర్తిగా నింపారా?","GM":"జనరల్ మేనేజర్","Garage / Workshop Drop":"గ్యారేజ్ / వర్క్‌షాప్ డ్రాప్","Google Drive Photo Verification Queue":"గూగుల్ డ్రైవ్ ఫోటో ధృవీకరణ","HR Staff Enrollment & Single-Place Login / Password Control":"HR సిబ్బంది నమోదు & లాగిన్ / పాస్‌వర్డ్ నియంత్రణ",
+  "Handoff Odometer Photo *":"అప్పగింత ఓడోమీటర్ ఫోటో *","Handover To (Supervisor / Office)":"అప్పగించేది (సూపర్‌వైజర్ / ఆఫీసు)","Hepatitis-B / Tetanus Vaccination Date":"హెపటైటిస్-B / టెటనస్ టీకా తేదీ","Hospital ID / Patient ID":"హాస్పిటల్ ID / రోగి ID",
+  "I Agree to the above Terms & Conditions":"పై నిబంధనలు & షరతులకు నేను అంగీకరిస్తున్నాను","ID Reference":"ID రిఫరెన్స్","Include Archived Tabs (Archive_*)":"ఆర్కైవ్ ట్యాబ్‌లు కూడా చూపండి","Initial / Custom Password (default: 1234)":"ప్రారంభ / కస్టమ్ పాస్‌వర్డ్ (డిఫాల్ట్: 1234)","Institution":"సంస్థ","Insurance Expiry":"ఇన్సూరెన్స్ గడువు",
+  "Live Camera Photo (Before or After) *":"లైవ్ కెమెరా ఫోటో (ముందు లేదా తర్వాత) *","Live Driver & Supervisor GPS Locations":"డ్రైవర్ & సూపర్‌వైజర్ లైవ్ GPS స్థానాలు","Login Username (Optional — auto-4-letters if blank)":"లాగిన్ యూజర్‌నేమ్ (ఐచ్ఛికం — ఖాళీ అయితే 4 అక్షరాలు)","Lunch":"మధ్యాహ్న భోజనం",
+  "Mahaprasthanam Sanitization":"మహాప్రస్థానం శానిటైజేషన్","Mechanic":"మెకానిక్","Mid-Trip Vehicle Swap (With Photo Proof)":"ప్రయాణంలో వాహనం మార్పు (ఫోటో రుజువుతో)","Mobile":"మొబైల్","Mobile Number * (10 digits)":"మొబైల్ నంబర్ * (10 అంకెలు)",
+  "Monthly & GST Report (SAC 999315 · 0% Exempt Ambulance Transport)":"నెలవారీ & GST నివేదిక (SAC 999315 · 0% మినహాయింపు)","Next Service Due KM":"తదుపరి సర్వీస్ కి.మీ.","No":"కాదు","Notes":"గమనికలు","O2 Cylinder Refill":"O2 సిలిండర్ రీఫిల్","O2 Gauge Photo *":"O2 గేజ్ ఫోటో *",
+  "Odometer / Proof Photo (Stamped)":"ఓడోమీటర్ / రుజువు ఫోటో (స్టాంప్)","Odometer Reading (KM)":"ఓడోమీటర్ రీడింగ్ (కి.మీ.)","Odometer Reading (KM) *":"ఓడోమీటర్ రీడింగ్ (కి.మీ.) *","Open HR Portal to Manage Staff & Passwords →":"సిబ్బంది & పాస్‌వర్డ్‌ల కోసం HR పోర్టల్ తెరవండి →",
+  "Other":"ఇతర","Oxygen (O2) Cylinder Swap & Pressure Log":"ఆక్సిజన్ (O2) సిలిండర్ మార్పు & ప్రెషర్ లాగ్","PUC Expiry":"PUC గడువు","Paid To / Narration":"చెల్లించినది / వివరణ","Partner (View Only)":"భాగస్వామి (చూడటానికి మాత్రమే)","Patient / Customer Name *":"రోగి / కస్టమర్ పేరు *",
+  "Payment & GST Bill — Pending & Active Trips":"చెల్లింపు & GST బిల్లు — పెండింగ్ & ప్రస్తుత ట్రిప్పులు","Payment Mode":"చెల్లింపు విధానం","Petrol / Fuel":"పెట్రోల్ / ఇంధనం","Pickup Location *":"పికప్ స్థలం *","Ping My GPS Now":"నా GPS ఇప్పుడు పంపండి","Portable Cylinder Swapped":"పోర్టబుల్ సిలిండర్ మార్చారు",
+  "Post-MLC / Biohazard Sanitization":"MLC తర్వాత / బయోహజార్డ్ శానిటైజేషన్","Pressure Reading (PSI / Bar)":"ప్రెషర్ రీడింగ్ (PSI / బార్)","Print Monthly Report":"నెలవారీ నివేదిక ప్రింట్","RC Expiry":"RC గడువు","Recent Shift Logs":"ఇటీవలి షిఫ్ట్ లాగ్‌లు","Record Mid-Trip Vehicle Swap":"ప్రయాణంలో వాహనం మార్పు నమోదు",
+  "Refill Dispatched":"రీఫిల్ పంపారు","Refresh Server Audit Log":"సర్వర్ ఆడిట్ లాగ్ రిఫ్రెష్","Regular Exterior & Cabin Wash":"సాధారణ బాహ్య & క్యాబిన్ వాష్","Replacement Vehicle":"ప్రత్యామ్నాయ వాహనం","Restore from backup file (Super Admin)":"బ్యాకప్ ఫైల్ నుండి రీస్టోర్ (సూపర్ అడ్మిన్)","Role *":"పాత్ర *",
+  "Run Full Diagnosis":"పూర్తి డయాగ్నోసిస్ నడపండి","SVIMS Unit · Staff Sign In (V8.8 · Internet Required)":"SVIMS యూనిట్ · సిబ్బంది సైన్ ఇన్ (V8.8 · ఇంటర్నెట్ అవసరం)","Salaried Driver":"జీతం డ్రైవర్","Save O2 Cylinder Log":"O2 సిలిండర్ లాగ్ సేవ్","Save Payment (Keep Pending)":"చెల్లింపు సేవ్ (పెండింగ్‌లో ఉంచండి)",
+  "Save Staff & Sync Login":"సిబ్బందిని సేవ్ చేసి లాగిన్ సింక్ చేయండి","Save Vehicle Compliance":"వాహన పత్రాలు సేవ్","Save Voucher":"వౌచర్ సేవ్","Save Wash Stage (Before / After)":"వాష్ దశ సేవ్ (ముందు / తర్వాత)","Scan to Pay Balance Due (UPI Default)":"బాకీ చెల్లించడానికి స్కాన్ చేయండి (UPI)",
+  "Select Available Ambulance Vehicle *":"అందుబాటులో ఉన్న అంబులెన్స్ ఎంచుకోండి *","Select Service Category (Filtered by Vehicle Class)":"సేవ వర్గం ఎంచుకోండి (వాహన తరగతి ప్రకారం)","Select Trip":"ట్రిప్ ఎంచుకోండి","Select Trip (optional — auto-fills KM & Driver)":"ట్రిప్ ఎంచుకోండి (ఐచ్ఛికం — కి.మీ. & డ్రైవర్ ఆటో)",
+  "Select Trip from End Trip Logs *":"ఎండ్ ట్రిప్ లాగ్ నుండి ట్రిప్ ఎంచుకోండి *","Settle Balance & Close Trip (Admin / Super Admin)":"బాకీ చెల్లింపు & ట్రిప్ ముగింపు (అడ్మిన్ / సూపర్ అడ్మిన్)","Staff / Driver Full Name *":"సిబ్బంది / డ్రైవర్ పూర్తి పేరు *","Staff Passwords & Accounts (Managed in HR Portal)":"సిబ్బంది పాస్‌వర్డ్‌లు & ఖాతాలు (HR పోర్టల్‌లో)",
+  "Stamped Receipt / Meter Photo":"స్టాంప్ రసీదు / మీటర్ ఫోటో","Starting Odometer (KM) *":"ప్రారంభ ఓడోమీటర్ (కి.మీ.) *","Step 1 · Patient & Route Details":"దశ 1 · రోగి & మార్గం వివరాలు","Step 2 · Vehicle, KM & Live Tariff":"దశ 2 · వాహనం, కి.మీ. & ధర","Submit Cash Handover":"నగదు అప్పగింత సమర్పించండి",
+  "Super Admin":"సూపర్ అడ్మిన్","Supervisor":"సూపర్‌వైజర్","Swap Reason":"మార్పు కారణం","Technician":"టెక్నీషియన్","Technician Name":"టెక్నీషియన్ పేరు","Test Settings Save":"సెట్టింగ్స్ సేవ్ పరీక్ష","Total Round-Trip KM":"మొత్తం రౌండ్-ట్రిప్ కి.మీ.","Trip / Bill No.":"ట్రిప్ / బిల్ నం.",
+  "Two-Stage Water Wash & Biohazard Sanitization":"రెండు దశల వాటర్ వాష్ & బయోహజార్డ్ శానిటైజేషన్","UPI":"UPI","UPI (Scanned QR / GPay / PhonePe)":"UPI (QR / GPay / PhonePe)","UPI Transaction Ref / Last 4 Digits":"UPI లావాదేవీ రిఫరెన్స్ / చివరి 4 అంకెలు","Vehicle":"వాహనం","Vehicle (for Voucher)":"వాహనం (వౌచర్ కోసం)","Vehicle *":"వాహనం *",
+  "Vehicle Class & Allowed Categories":"వాహన తరగతి & అనుమతించిన వర్గాలు","Vehicle Document Expiry Tracker (RC, Insurance, FC, PUC, Service)":"వాహన పత్రాల గడువు (RC, ఇన్సూరెన్స్, FC, PUC, సర్వీస్)","Vehicle Repair / Maintenance":"వాహన మరమ్మత్తు / నిర్వహణ","Voucher No. *":"వౌచర్ నం. *","Waiting Hours (first 2 hrs free)":"వెయిటింగ్ గంటలు (మొదటి 2 గం. ఉచితం)",
+  "Wash / Sanitization Type":"వాష్ / శానిటైజేషన్ రకం","Water Wash / Sanitization":"వాటర్ వాష్ / శానిటైజేషన్","WhatsApp Receipt":"వాట్సాప్ రసీదు","Yes":"అవును","☰ Menu":"☰ మెనూ","⟳ Force Refresh":"⟳ రిఫ్రెష్","⬇ Download Backup":"⬇ బ్యాకప్ డౌన్‌లోడ్","📤 Send Day Report":"📤 రోజు నివేదిక పంపండి",
+  "📸 Start Attendance & Vehicle Photos":"📸 హాజరు & వాహన ఫోటోలు ప్రారంభించండి","🔄 Sync Cloud Now":"🔄 క్లౌడ్ సింక్","🚪 Sign Out":"🚪 సైన్ అవుట్","🩺 Diagnose — find where the problem is":"🩺 డయాగ్నోస్ — సమస్య ఎక్కడ ఉందో కనుగొనండి",
+  /* labels built by JavaScript */
+  "+ Add Vehicle":"+ వాహనం జోడించండి","1. Ambulance Tariff Rates (ACLS / BLS / PTAS / MV)":"1. అంబులెన్స్ ధరలు (ACLS / BLS / PTAS / MV)","2. Mahaprasthanam Distance Rules":"2. మహాప్రస్థానం దూర నియమాలు","24-HOUR OVERDUE ALERT:":"24 గంటల గడువు హెచ్చరిక:",
+  "3. UPI QR & Supervisor Geofence Override PIN":"3. UPI QR & సూపర్‌వైజర్ ఓవరైడ్ PIN","6. Freezer Charges":"6. ఫ్రీజర్ ఛార్జీలు","7. Drive Photo Folder, Bill Numbering & Logo":"7. డ్రైవ్ ఫోటో ఫోల్డర్, బిల్ నంబరింగ్ & లోగో","ACLS 1st 20KM Rate/km":"ACLS మొదటి 20 కి.మీ. రేటు/కి.మీ.","ACLS Extra Rate/km":"ACLS అదనపు రేటు/కి.మీ.",
+  "ACLS equipment on board":"వాహనంలో ACLS పరికరాలు","Above that ₹/km":"దాని పైన ₹/కి.మీ.","Accept Payment":"చెల్లింపు స్వీకరించండి","Action":"చర్య","Actions":"చర్యలు","Active Trip":"ప్రస్తుత ట్రిప్","Active Trips:":"ప్రస్తుత ట్రిప్పులు:","Add Pay":"బ్యాలెన్స్","After":"తర్వాత","Amount":"మొత్తం","Area":"ప్రాంతం",
+  "Assigned To":"కేటాయించబడినది","Auto-Fill Details":"వివరాలు ఆటో-ఫిల్","BLS 1st 20KM Rate/km":"BLS మొదటి 20 కి.మీ. రేటు/కి.మీ.","BLS Extra Rate/km":"BLS అదనపు రేటు/కి.మీ.","Band 1 up to KM":"బ్యాండ్ 1 వరకు కి.మీ.","Band 1 ₹/km":"బ్యాండ్ 1 ₹/కి.మీ.","Band 2 up to KM":"బ్యాండ్ 2 వరకు కి.మీ.","Band 2 ₹/km":"బ్యాండ్ 2 ₹/కి.మీ.",
+  "Band 3 up to KM":"బ్యాండ్ 3 వరకు కి.మీ.","Band 3 ₹/km":"బ్యాండ్ 3 ₹/కి.మీ.","Before":"ముందు","Billed (month)":"బిల్లు (నెల)","CRITICAL ALERT:":"ముఖ్య హెచ్చరిక:","Cancel":"రద్దు","Cancelled:":"రద్దైనవి:","Check":"తనిఖీ","Check connection":"కనెక్షన్ తనిఖీ","Class & Allowed Categories":"తరగతి & అనుమతించిన వర్గాలు",
+  "Close / Bill":"ముగించు / బిల్లు","Closed By":"ముగించినవారు","Complete End Trip (Admin)":"ఎండ్ ట్రిప్ పూర్తి చేయండి (అడ్మిన్)","Confirm OK":"సరే నిర్ధారించు","Continue to photo":"ఫోటోకు కొనసాగండి","Cycle":"సైకిల్","DL No & Expiry":"DL నం. & గడువు","Daily Vehicle Check":"రోజువారీ వాహన తనిఖీ","Date":"తేదీ","Date:":"తేదీ:",
+  "Delete":"తొలగించు","Detail":"వివరం","Dispatch":"డిస్పాచ్","Dispatched By":"డిస్పాచ్ చేసినవారు","Driver Name (Click)":"డ్రైవర్ పేరు (క్లిక్)","Driver:":"డ్రైవర్:","Due":"బాకీ","Due:":"బాకీ:","Edit":"సవరించు","Edited By":"సవరించినవారు","Entered By":"నమోదు చేసినవారు","Exempt (0%)":"మినహాయింపు (0%)",
+  "Exempt Supply (0% GST):":"మినహాయింపు సరఫరా (0% GST):","Exempt Value (0% GST)":"మినహాయింపు విలువ (0% GST)","Exempt Value (0%)":"మినహాయింపు విలువ (0%)","Expenses:":"ఖర్చులు:","Extra KM payment mode":"అదనపు కి.మీ. చెల్లింపు విధానం","FC Exp":"FC గడువు","Fix":"సరిచేయి","Flag":"ఫ్లాగ్","GPS Coordinates":"GPS స్థానం","GST":"GST","GST Invoice":"GST ఇన్వాయిస్",
+  "GST Tax":"GST పన్ను","Gross Total":"మొత్తం (స్థూల)","Insurance Exp":"ఇన్సూరెన్స్ గడువు","KM":"కి.మీ.","KMPL":"KMPL","Logged At":"నమోదు సమయం","Login Username":"లాగిన్ యూజర్‌నేమ్","MV 1st 20KM Rate/km":"MV మొదటి 20 కి.మీ. రేటు/కి.మీ.","MV Extra Rate/km (Also Mahaprasthanam >220 KM)":"MV అదనపు రేటు/కి.మీ. (మహాప్రస్థానం >220 కి.మీ.)",
+  "Mahaprasthanam Fixed MV Base Rate (₹600)":"మహాప్రస్థానం స్థిర MV బేస్ రేటు (₹600)","Mahaprasthanam Free KM (0–200)":"మహాప్రస్థానం ఉచిత కి.మీ. (0–200)","Mahaprasthanam MV Base KM Limit (220)":"మహాప్రస్థానం MV బేస్ కి.మీ. పరిమితి (220)","Map":"మ్యాప్","Mark Done":"పూర్తయింది","Max Age":"గరిష్ట వయస్సు","Minimum charge ₹":"కనీస ఛార్జీ ₹",
+  "Minimum covers up to KM":"కనీస ఛార్జీ వర్తించే కి.మీ.","Mobile:":"మొబైల్:","Mode":"విధానం","Name":"పేరు","Narration":"వివరణ","Net Total":"నికర మొత్తం","Net Total:":"నికర మొత్తం:","Next bill number (runs on across months)":"తదుపరి బిల్ నంబర్ (నెలలు దాటి కొనసాగుతుంది)","Odo / Litres":"ఓడో / లీటర్లు","Odometer":"ఓడోమీటర్",
+  "Optional Static QR Fallback Image":"ఐచ్ఛిక స్టాటిక్ QR చిత్రం","PSI":"PSI","PTAS 1st 20KM Rate/km":"PTAS మొదటి 20 కి.మీ. రేటు/కి.మీ.","PTAS Extra Rate/km":"PTAS అదనపు రేటు/కి.మీ.","PUC Exp":"PUC గడువు","Password Status":"పాస్‌వర్డ్ స్థితి","Patient":"రోగి","Patient:":"రోగి:","Pending Cash":"పెండింగ్ నగదు","Pending Trips":"పెండింగ్ ట్రిప్పులు",
+  "Photo":"ఫోటో","Photo folder link (Google Drive) — shift photos are saved here":"ఫోటో ఫోల్డర్ లింక్ (గూగుల్ డ్రైవ్) — షిఫ్ట్ ఫోటోలు ఇక్కడ సేవ్ అవుతాయి","Print":"ప్రింట్","RC Exp":"RC గడువు","Received":"అందినది","Received:":"అందినది:","Ref":"రిఫరెన్స్","Reference (UPI txn / receipt)":"రిఫరెన్స్ (UPI లావాదేవీ / రసీదు)",
+  "Registration No.":"రిజిస్ట్రేషన్ నం.","Remove":"తొలగించు","Remove Logo":"లోగో తొలగించు","Renumber this month's bills from the next bill number":"ఈ నెల బిల్లులను తదుపరి నంబర్ నుండి తిరిగి నంబర్ చేయండి","Req":"అభ్యర్థన","Result":"ఫలితం","Review Cash":"నగదు సమీక్ష","Role":"పాత్ర","Route:":"మార్గం:","SAC":"SAC","Save Odometer":"ఓడోమీటర్ సేవ్",
+  "Serial":"క్రమ సంఖ్య","Service":"సేవ","Service / Veh":"సేవ / వాహనం","Service Category":"సేవ వర్గం","Service KM":"సర్వీస్ కి.మీ.","Service-Wise GST Summary":"సేవ వారీ GST సారాంశం","Service:":"సేవ:","Set Password":"పాస్‌వర్డ్ సెట్","Show 200 more":"మరో 200 చూపండి","Staff":"సిబ్బంది","Stage":"దశ","Start Odo":"ప్రారంభ ఓడో","Status":"స్థితి",
+  "Supervisor Geofence Override PIN":"సూపర్‌వైజర్ జియోఫెన్స్ ఓవరైడ్ PIN","TIRUPATI AMBULANCE (SVIMS UNIT)":"తిరుపతి అంబులెన్స్ (SVIMS యూనిట్)","Terms & Conditions:":"నిబంధనలు & షరతులు:","Time":"సమయం","Total":"మొత్తం","Trip":"ట్రిప్","Trips":"ట్రిప్పులు","Trips (month)":"ట్రిప్పులు (నెల)","Type":"రకం","UPI ID (Auto End-Trip QR)":"UPI ID (ఆటో ఎండ్-ట్రిప్ QR)",
+  "UPI Merchant Name":"UPI వ్యాపారి పేరు","UPI Settled":"UPI చెల్లింపు పూర్తి","Updated":"నవీకరించబడింది","User":"వినియోగదారు","Vehicle Class":"వాహన తరగతి","Vehicle:":"వాహనం:","Voucher":"వౌచర్","💾 Save Folder & Serial":"💾 ఫోల్డర్ & సీరియల్ సేవ్","💾 Save Freezer Rates":"💾 ఫ్రీజర్ రేట్లు సేవ్","💾 Save Mahaprasthanam":"💾 మహాప్రస్థానం సేవ్",
+  "💾 Save Tariff Rates":"💾 ధరలు సేవ్","💾 Save UPI & PIN":"💾 UPI & PIN సేవ్","📟 Odo":"📟 ఓడో","🚑 Dispatch":"🚑 డిస్పాచ్",
+  /* new in V8.8 */
+  "Balance Settlements (Default UPI: TRP4556@FBL)":"బాకీ చెల్లింపులు (డిఫాల్ట్ UPI: TRP4556@FBL)",
+  "Balance":"బ్యాలెన్స్","WhatsApp":"వాట్సాప్","📲 WhatsApp":"📲 వాట్సాప్","✏ Edit Bill":"✏ బిల్లు సవరణ","✖ Cancel Bill":"✖ బిల్లు రద్దు","Edit Bill":"బిల్లు సవరణ","Cancel Bill":"బిల్లు రద్దు","Payments:":"చెల్లింపులు:","Total received":"మొత్తం అందినది",
+  "Download Backup":"బ్యాకప్ డౌన్‌లోడ్","Odometer Details":"ఓడోమీటర్ వివరాలు","Start KM":"ప్రారంభ కి.మీ.","Drop KM":"డ్రాప్ కి.మీ.","End KM":"ముగింపు కి.మీ.","Collect":"వసూలు","Home":"హోమ్","Back":"వెనుకకు","Save":"సేవ్","Search":"వెతకండి","Settings":"సెట్టింగ్స్","Fleet":"వాహనాలు"
+};
+function teNorm(s) { return String(s).replace(/\s+/g, " ").trim(); }
+function translateDom() {
+  if (!document.body) return;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => {
+      const p = n.parentNode;
+      if (!p) return NodeFilter.FILTER_REJECT;
+      if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) return NodeFilter.FILTER_REJECT;
+      if (p.nodeName === "OPTION" && !p.hasAttribute("value")) return NodeFilter.FILTER_REJECT;   // its text IS its value (UPI / Cash)
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = [];
+  while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(nd => {
+    if (LANG === "te") {
+      const key = teNorm(nd.__en !== undefined ? nd.__en : nd.nodeValue);
+      const te = TE_MAP[key];
+      if (te && nd.parentNode && nd.parentNode.closest && !nd.parentNode.closest("[data-te]")) {
+        if (nd.__en === undefined) nd.__en = nd.nodeValue;
+        const lead = (nd.__en.match(/^\s*/) || [""])[0], trail = (nd.__en.match(/\s*$/) || [""])[0];
+        nd.nodeValue = lead + te + trail;
+      }
+    } else if (nd.__en !== undefined) {
+      nd.nodeValue = nd.__en; delete nd.__en;
+    }
+  });
+}
+(function initTeObserver() {
+  const start = () => {
+    let queued = false;
+    new MutationObserver(() => {
+      if (LANG !== "te" || queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; translateDom(); });
+    }).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+})();
+
+/* ----- WhatsApp: payment mode of every payment ----- */
+function payRowsForWa(t) {
+  const rows = [];
+  (t.advRows || []).forEach(r => { if (n(r.amt) > 0) rows.push({ label: "Advance", amt: r.amt, mode: r.mode || "—", ref: r.ref }); });
+  (t.balRows || []).forEach(r => { if (n(r.amt) > 0) rows.push({ label: r.purpose === "Extra KM" ? "Extra KM" : "Balance", amt: r.amt, mode: r.mode || "—", ref: r.ref }); });
+  return rows;
+}
+function sendTripWa(serial) {
+  const t = trips.find(x => x.serial === serial);
+  if (!t) return;
+  const head = t.cancelled ? "❌ CANCELLED BILL" : (t.closed || t.status === "Paid" ? "✅ BILL CLOSED — PAID" : (n(t.due) > 0 ? "⏳ BALANCE DUE " + inr(t.due) : "TRIP DETAILS"));
+  const msg = head + "\n" + buildTripWa({ serial: t.serial, date: t.date, customer: t.customer, phone: t.phone, pickup: t.pickup, drop: t.drop, distance: t.distance, vehicle: t.vehicle, driver: t.driver, tech: t.technicianName, wait: t.waitingHours, total: t.total, adv: t.advance, due: t.due, service: t.service, extraKm: t.extraKm, extraKmCharge: t.extraKmCharge, pays: payRowsForWa(t) }) +
+    "\nTotal received: " + inr(t.received) + (t.cancelled && t.cancelReason ? "\nReason: " + t.cancelReason : "");
+  openExternal("https://wa.me/?text=" + encodeURIComponent(msg));
+}
+function canEditTripRole() { return isAdminOrSuper() || odoRole().sup; }
+(function hookTranslateAfterRender() {
+  const orig = renderAll;
+  renderAll = function () { const r = orig.apply(this, arguments); if (LANG === "te") translateDom(); return r; };
+})();
+
+/* ===== V8.8: FINAL GST BILL — extra charges, total, From & To only ===== */
+function buildInvoiceHtml(t, isThermal, logoSrc) {
+  const wide = isThermal ? "74mm" : (($("paper") && $("paper").value === "a5") ? "136mm" : "190mm");
+  const cell = "border:1px solid #000;padding:6px 8px";
+  const extras = (t.charges || []).map(c => ({
+    label: String(c.label || c.cat || "Extra Charge").replace(/^Extra KM \(odometer\):/, "Extra KM:"),
+    amt: computeExtraChargeLine(c, t.distance)
+  })).filter(x => n(x.amt) > 0);
+  const extrasSum = extras.reduce((sum, x) => sum + n(x.amt), 0);
+  const transport = Math.max(0, n(t.total) - extrasSum);
+  return `<div style="font:13px/1.45 Arial,sans-serif;width:${wide};max-width:100%;margin:4mm auto;color:#000;background:#fff">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;text-align:center">
+      <img src="${esc(logoSrc)}" onerror="this.style.display='none'" alt="Logo" style="width:44px;height:44px;object-fit:contain;border-radius:6px">
+      <div><b>TIRUPATI AMBULANCE (SVIMS UNIT)</b><br>18-7-56/103, Khadi Colony, Tirupati · Mob: 7310810821<br>GSTIN: 37AAQFT4056T1Z9 · SAC: 999315</div>
+    </div>
+    <h2 style="text-align:center;border:1px solid #000;padding:4px;margin:8px 0;background:#f1f5f9;font-size:14px">GST TAX INVOICE / BILL OF SUPPLY (GST 0%)</h2>
+    <table style="width:100%;border-collapse:collapse;margin:8px 0">
+      <tr><td style="${cell}"><b>Bill No:</b> ${esc(t.serial)}</td><td style="${cell}"><b>Date:</b> ${esc(t.date)}</td></tr>
+      <tr><td style="${cell}" colspan="2"><b>Patient:</b> ${esc(t.customer)}</td></tr>
+      <tr><td style="${cell}" colspan="2"><b>From:</b> ${esc(t.pickup)} &nbsp;→&nbsp; <b>To:</b> ${esc(t.drop)}</td></tr>
+    </table>
+    <table style="width:100%;border-collapse:collapse;margin:8px 0">
+      <tr style="background:#f1f5f9"><th style="${cell};text-align:left">Particulars</th><th style="${cell};text-align:right;width:32%">Amount</th></tr>
+      <tr><td style="${cell}">Ambulance transport charges</td><td style="${cell};text-align:right">${inr(transport)}</td></tr>
+      ${extras.map(x => `<tr><td style="${cell}">${esc(x.label)}</td><td style="${cell};text-align:right">${inr(x.amt)}</td></tr>`).join("")}
+      <tr style="background:#f1f5f9"><td style="${cell};font-size:15px"><b>TOTAL AMOUNT</b></td><td style="${cell};text-align:right;font-size:15px"><b>${inr(t.total)}</b></td></tr>
+    </table>
+    <div style="display:flex;justify-content:flex-end;margin-top:34px"><span>Authorised Signatory</span></div>
+  </div>`;
 }
 
 if (document.readyState === "loading") {
