@@ -4845,7 +4845,13 @@ function buildInvoiceHtml(t, isThermal, logoSrc) {
       <tr><td style="${cell}"><b>Bill No:</b> ${esc(t.serial)}</td><td style="${cell}"><b>Date:</b> ${esc(t.date)}</td></tr>
       <tr><td style="${cell}" colspan="2"><b>Patient:</b> ${esc(t.customer)}</td></tr>
       <tr><td style="${cell}" colspan="2"><b>From:</b> ${esc(t.pickup)} &nbsp;→&nbsp; <b>To:</b> ${esc(t.drop)}</td></tr>
-      <tr><td style="${cell};font-size:16px"><b>TOTAL AMOUNT</b></td><td style="${cell};text-align:right;font-size:16px"><b>${inr(t.total)}</b></td></tr>
+    </table>
+    <table style="width:100%;border-collapse:collapse;margin:8px 0">
+      <tr><th style="${cell};text-align:left;background:#f1f5f9">Particulars</th><th style="${cell};text-align:right;width:32%;background:#f1f5f9">Amount</th></tr>
+      <tr><td style="${cell}">Ambulance Hire Charges (Including all)</td><td style="${cell};text-align:right">${inr(t.total)}</td></tr>
+      <tr><td style="${cell}"><b>Grand Total</b></td><td style="${cell};text-align:right"><b>${inr(t.total)}</b></td></tr>
+      <tr><td style="${cell}">GST 0%</td><td style="${cell};text-align:right">${inr(0)}</td></tr>
+      <tr><td style="${cell};font-size:16px"><b>TOTAL</b></td><td style="${cell};text-align:right;font-size:16px"><b>${inr(t.total)}</b></td></tr>
     </table>
     <div style="display:flex;justify-content:flex-end;margin-top:34px"><span>Authorised Signatory</span></div>
   </div>`;
