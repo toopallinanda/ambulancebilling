@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f3b57">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V9.0 Beta</title>
+<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V9.1 Beta</title>
 <style>
 :root{
   --ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#ffffff;
@@ -97,7 +97,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 }
 </style>
 <style id="uxStyle">
-/* V9.0 Beta — friendlier, larger touch targets, clearer tables */
+/* V9.1 Beta — friendlier, larger touch targets, clearer tables */
 body{font-size:15px;-webkit-text-size-adjust:100%}
 .card{border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 6px rgba(20,50,90,.10)}
 .b{min-height:42px;border-radius:10px;font-weight:700}
@@ -218,7 +218,7 @@ html[data-fs="xl"] .scroll{zoom:1.25}
 <div id="loginOverlay">
   <div class="lbox">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
-      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V9.0 Beta · Internet Required)</small></h2>
+      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V9.1 Beta · Internet Required)</small></h2>
       <button type="button" class="b s" id="loginLangBtn" onclick="toggleLang()">తెలుగు</button>
     </div>
     <form id="lf" method="post" action="javascript:void(0);" onsubmit="event.preventDefault();doLogin();return false;" autocomplete="off">
@@ -235,7 +235,7 @@ html[data-fs="xl"] .scroll{zoom:1.25}
 <div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
 <aside id="drawer">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <b>SVIMS Menu V9.0 Beta</b>
+    <b>SVIMS Menu V9.1 Beta</b>
     <button class="b s r" type="button" onclick="toggleDrawer(false)">✕</button>
   </div>
   <div id="drawerList"></div>
@@ -250,7 +250,7 @@ html[data-fs="xl"] .scroll{zoom:1.25}
       <button type="button" class="hbtn" onclick="goBack()" data-en="← Back" data-te="← వెనక్కి">← Back</button>
       <button type="button" class="hbtn" onclick="goHome()" data-en="Home" data-te="హోమ్">Home</button>
       <button type="button" class="hbtn" onclick="toggleDrawer(true)">☰ Menu</button>
-      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V9.0 Beta</h1>
+      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V9.1 Beta</h1>
     </div>
     <div class="hright">
       <select id="paper" style="width:auto;padding:4px 8px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)">
@@ -727,6 +727,10 @@ html[data-fs="xl"] .scroll{zoom:1.25}
     </section>
 
     <!-- DASHBOARD -->
+    <section class="tab" id="tab-acc">
+      <div class="card"><h3>📒 Accounts</h3><div id="accBox"></div></div>
+    </section>
+
     <section class="tab" id="tab-dash">
       <div class="card"><h3>Dashboard</h3><div id="dashBox"></div></div>
     </section>
@@ -1371,7 +1375,7 @@ function openSyncDiagnosticModal() {
   const qCount = Array.isArray(offlineQueue) ? offlineQueue.length : 0;
   const errMsg = lastSyncInfo.lastError || (lastSyncInfo.state === "bad" ? lastSyncInfo.label : "None");
   const summary =
-    "V9.0 Beta ONLINE-ONLY SYNC STATUS\n" +
+    "V9.1 Beta ONLINE-ONLY SYNC STATUS\n" +
     "---------------------------\n" +
     "Status: " + lastSyncInfo.label + " (" + lastSyncInfo.state.toUpperCase() + ")\n" +
     "Internet (navigator.onLine): " + (lastSyncInfo.online ? "Online" : "Offline") + "\n" +
@@ -1846,6 +1850,7 @@ function getRoleTiles(role) {
     { id:"tasks", ico:"📌", en:"Tasks & Audit Logs", te:"టాస్క్‌లు & ఆడిట్ లాగ్", sub:"Assignments & alerts" }
   ];
   mgmt.push({ id:"dash", ico:"📈", en:"Dashboard", te:"డాష్‌బోర్డ్", sub:"Today, month & dues" });
+  mgmt.push({ id:"acc", ico:"📒", en:"Accounts", te:"అకౌంట్స్", sub:"Vouchers, ledgers, Tally" });
   if (isAdminOrSuper()) {
     mgmt.push({ id:"diag", ico:"🩺", en:"Diagnose", te:"డయాగ్నోస్", sub:"Find errors & sync problems" });
     mgmt.push({ id:"locations", ico:"📍", en:"Live Locations", te:"లైవ్ లొకేషన్లు", sub:"Driver & supervisor GPS" });
@@ -4045,7 +4050,7 @@ function pull(manual) {
   purgePcStorage();
   recordSyncDiagnostic({ lastAction: manual ? "Manual Cloud Sync" : "Auto Cloud Sync" });
   if (!hasActiveInternet()) {
-    setSyncBadge("bad", "Internet Required", "Device is offline; active internet required for V9.0 Beta sync.");
+    setSyncBadge("bad", "Internet Required", "Device is offline; active internet required for V9.1 Beta sync.");
     if (manual) alert("Active internet connection required to sync. No data is stored on this PC.");
     return;
   }
@@ -4074,6 +4079,7 @@ function pull(manual) {
           if (d.config.serialStart) SERIAL_START = n(d.config.serialStart);
           if (typeof d.config.logo === "string") LOGO_DATA_URL = d.config.logo;
           if (typeof d.config.driveUrl === "string" && d.config.driveUrl) DRIVE_FOLDER_URL = d.config.driveUrl;
+          if (d.config.acct && typeof d.config.acct === "object") ACCT_CFG = Object.assign({}, ACCT_CFG, d.config.acct, { modeMap: Object.assign({}, ACCT_CFG.modeMap, d.config.acct.modeMap || {}) });
         }
         if (Array.isArray(d.trips)) {
           const localMap = Object.fromEntries(trips.map(x => [x.serial, x]));
@@ -4109,6 +4115,7 @@ function pull(manual) {
           if (Array.isArray(d.v2Data.verifications)) verifications = d.v2Data.verifications;
           if (Array.isArray(d.v2Data.hrRecords)) hrRecords = d.v2Data.hrRecords;
           if (Array.isArray(d.v2Data.cashHandovers)) cashHandovers = d.v2Data.cashHandovers;
+          if (Array.isArray(d.v2Data.vouchers)) vouchers = d.v2Data.vouchers;
         }
         ensureHrDefaultAccountsInUsers().then(() => {
           saveLocalAll();
@@ -4144,6 +4151,7 @@ function renderAll() {
   renderHrTab();
   renderTasksTab();
   renderDashTab();
+  renderAccTab();
   renderLocationsTab();
   renderSettingsTab();
   $("shiftLogTable").innerHTML = `<table><tr><th>Cycle</th><th>Driver</th><th>Vehicle</th><th>Start Odo</th><th>Status</th><th>Time</th></tr>` +
@@ -4243,7 +4251,7 @@ function renderDashTab() {
 let DIAG_ROWS = [];
 function dg(group, name, status, detail, fix) { DIAG_ROWS.push({ group, name, status, detail: detail || "", fix: fix || "" }); }
 function diagText() {
-  return "SVIMS V9.0 Beta diagnosis " + new Date().toISOString() + " by " + (USER ? USER.name : "-") + "\n" +
+  return "SVIMS V9.1 Beta diagnosis " + new Date().toISOString() + " by " + (USER ? USER.name : "-") + "\n" +
     DIAG_ROWS.map(r => "[" + r.status.toUpperCase() + "] " + r.group + " / " + r.name + ": " + r.detail + (r.fix && r.status !== "ok" ? "  -> " + r.fix : "")).join("\n");
 }
 function copyDiagReport() {
@@ -4317,7 +4325,7 @@ async function quickConnTest() {
 
 /* BACKUP & RESTORE */
 function buildBackupObject() {
-  return { app: "SVIMS-V9.0 Beta", at: istNow(), by: USER ? USER.name : "", trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, mechanicHolds,
+  return { app: "SVIMS-V9.1 Beta", at: istNow(), by: USER ? USER.name : "", trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, mechanicHolds,
     config: { users: USERS.map(u => ({ name: u.name, role: u.role, h: u.h })), rates: RATES, mp: MP, frz: FRZ, bat: BAT, meal: MEAL, upiId: UPI_ID, upiName: UPI_NAME, overridePin: OVERRIDE_PIN, vehicles: VEH, drv: DRV, para: PARA, serialStart: SERIAL_START, logo: LOGO_DATA_URL, driveUrl: DRIVE_FOLDER_URL } };
 }
 function downloadBackup() {
@@ -4578,7 +4586,7 @@ function autoOpenDriverCheck() {
   if (!has) showTab("shift");
 }
 
-/* ===== V9.0 Beta: THREE-READING ODOMETER WORKFLOW (Start KM / Drop KM / End KM) ===== */
+/* ===== V9.1 Beta: THREE-READING ODOMETER WORKFLOW (Start KM / Drop KM / End KM) ===== */
 const okm = v => (v === "" || v == null || isNaN(parseFloat(v))) ? null : parseFloat(v);
 const isAutoExtra = c => Boolean(c) && (c.auto === "EXTRA_KM" || /^Extra KM \(odometer\)/.test(String(c.label || "")));
 function odoGet(t) { const s = okm(t.startKm); return { start: s != null ? s : okm(t.startOdo), drop: okm(t.dropKm), end: okm(t.endKm) }; }
@@ -4801,7 +4809,7 @@ function buildTripWa(o) {
 }
 
 
-/* ===== V9.0 Beta: TELUGU FOR EVERY LABEL (auto-translator), WHATSAPP PAYMENT MODES, SUPERVISOR EDIT ===== */
+/* ===== V9.1 Beta: TELUGU FOR EVERY LABEL (auto-translator), WHATSAPP PAYMENT MODES, SUPERVISOR EDIT ===== */
 const TE_MAP = {
   "+ Add Additional Charge":"+ అదనపు ఛార్జీ జోడించండి","+ Add Payment":"+ చెల్లింపు జోడించండి","+ Add to Expense (Post Voucher to Accounts)":"+ ఖర్చుకు జోడించండి (అకౌంట్స్‌కు వౌచర్)",
   "1. Dispatched":"1. బయలుదేరింది","2. Arrived Pickup":"2. పికప్ చేరుకుంది","3. Patient Onboard / In Progress":"3. రోగి ఎక్కారు / ప్రయాణంలో","4. Dropped at Destination":"4. గమ్యస్థానంలో దించారు",
@@ -4834,7 +4842,7 @@ const TE_MAP = {
   "Payment & GST Bill — Pending & Active Trips":"చెల్లింపు & GST బిల్లు — పెండింగ్ & ప్రస్తుత ట్రిప్పులు","Payment Mode":"చెల్లింపు విధానం","Petrol / Fuel":"పెట్రోల్ / ఇంధనం","Pickup Location *":"పికప్ స్థలం *","Ping My GPS Now":"నా GPS ఇప్పుడు పంపండి","Portable Cylinder Swapped":"పోర్టబుల్ సిలిండర్ మార్చారు",
   "Post-MLC / Biohazard Sanitization":"MLC తర్వాత / బయోహజార్డ్ శానిటైజేషన్","Pressure Reading (PSI / Bar)":"ప్రెషర్ రీడింగ్ (PSI / బార్)","Print Monthly Report":"నెలవారీ నివేదిక ప్రింట్","RC Expiry":"RC గడువు","Recent Shift Logs":"ఇటీవలి షిఫ్ట్ లాగ్‌లు","Record Mid-Trip Vehicle Swap":"ప్రయాణంలో వాహనం మార్పు నమోదు",
   "Refill Dispatched":"రీఫిల్ పంపారు","Refresh Server Audit Log":"సర్వర్ ఆడిట్ లాగ్ రిఫ్రెష్","Regular Exterior & Cabin Wash":"సాధారణ బాహ్య & క్యాబిన్ వాష్","Replacement Vehicle":"ప్రత్యామ్నాయ వాహనం","Restore from backup file (Super Admin)":"బ్యాకప్ ఫైల్ నుండి రీస్టోర్ (సూపర్ అడ్మిన్)","Role *":"పాత్ర *",
-  "Run Full Diagnosis":"పూర్తి డయాగ్నోసిస్ నడపండి","SVIMS Unit · Staff Sign In (V9.0 Beta · Internet Required)":"SVIMS యూనిట్ · సిబ్బంది సైన్ ఇన్ (V9.0 Beta · ఇంటర్నెట్ అవసరం)","Salaried Driver":"జీతం డ్రైవర్","Save O2 Cylinder Log":"O2 సిలిండర్ లాగ్ సేవ్","Save Payment (Keep Pending)":"చెల్లింపు సేవ్ (పెండింగ్‌లో ఉంచండి)",
+  "Run Full Diagnosis":"పూర్తి డయాగ్నోసిస్ నడపండి","SVIMS Unit · Staff Sign In (V9.1 Beta · Internet Required)":"SVIMS యూనిట్ · సిబ్బంది సైన్ ఇన్ (V9.1 Beta · ఇంటర్నెట్ అవసరం)","Salaried Driver":"జీతం డ్రైవర్","Save O2 Cylinder Log":"O2 సిలిండర్ లాగ్ సేవ్","Save Payment (Keep Pending)":"చెల్లింపు సేవ్ (పెండింగ్‌లో ఉంచండి)",
   "Save Staff & Sync Login":"సిబ్బందిని సేవ్ చేసి లాగిన్ సింక్ చేయండి","Save Vehicle Compliance":"వాహన పత్రాలు సేవ్","Save Voucher":"వౌచర్ సేవ్","Save Wash Stage (Before / After)":"వాష్ దశ సేవ్ (ముందు / తర్వాత)","Scan to Pay Balance Due (UPI Default)":"బాకీ చెల్లించడానికి స్కాన్ చేయండి (UPI)",
   "Select Available Ambulance Vehicle *":"అందుబాటులో ఉన్న అంబులెన్స్ ఎంచుకోండి *","Select Service Category (Filtered by Vehicle Class)":"సేవ వర్గం ఎంచుకోండి (వాహన తరగతి ప్రకారం)","Select Trip":"ట్రిప్ ఎంచుకోండి","Select Trip (optional — auto-fills KM & Driver)":"ట్రిప్ ఎంచుకోండి (ఐచ్ఛికం — కి.మీ. & డ్రైవర్ ఆటో)",
   "Select Trip from End Trip Logs *":"ఎండ్ ట్రిప్ లాగ్ నుండి ట్రిప్ ఎంచుకోండి *","Settle Balance & Close Trip (Admin / Super Admin)":"బాకీ చెల్లింపు & ట్రిప్ ముగింపు (అడ్మిన్ / సూపర్ అడ్మిన్)","Staff / Driver Full Name *":"సిబ్బంది / డ్రైవర్ పూర్తి పేరు *","Staff Passwords & Accounts (Managed in HR Portal)":"సిబ్బంది పాస్‌వర్డ్‌లు & ఖాతాలు (HR పోర్టల్‌లో)",
@@ -4863,7 +4871,7 @@ const TE_MAP = {
   "Supervisor Geofence Override PIN":"సూపర్‌వైజర్ జియోఫెన్స్ ఓవరైడ్ PIN","TIRUPATI AMBULANCE (SVIMS UNIT)":"తిరుపతి అంబులెన్స్ (SVIMS యూనిట్)","Terms & Conditions:":"నిబంధనలు & షరతులు:","Time":"సమయం","Total":"మొత్తం","Trip":"ట్రిప్","Trips":"ట్రిప్పులు","Trips (month)":"ట్రిప్పులు (నెల)","Type":"రకం","UPI ID (Auto End-Trip QR)":"UPI ID (ఆటో ఎండ్-ట్రిప్ QR)",
   "UPI Merchant Name":"UPI వ్యాపారి పేరు","UPI Settled":"UPI చెల్లింపు పూర్తి","Updated":"నవీకరించబడింది","User":"వినియోగదారు","Vehicle Class":"వాహన తరగతి","Vehicle:":"వాహనం:","Voucher":"వౌచర్","💾 Save Folder & Serial":"💾 ఫోల్డర్ & సీరియల్ సేవ్","💾 Save Freezer Rates":"💾 ఫ్రీజర్ రేట్లు సేవ్","💾 Save Mahaprasthanam":"💾 మహాప్రస్థానం సేవ్",
   "💾 Save Tariff Rates":"💾 ధరలు సేవ్","💾 Save UPI & PIN":"💾 UPI & PIN సేవ్","📟 Odo":"📟 ఓడో","🚑 Dispatch":"🚑 డిస్పాచ్",
-  /* new in V9.0 Beta */
+  /* new in V9.1 Beta */
   "Balance Settlements (Default UPI: TRP4556@FBL)":"బాకీ చెల్లింపులు (డిఫాల్ట్ UPI: TRP4556@FBL)",
   "Balance":"బ్యాలెన్స్","WhatsApp":"వాట్సాప్","📲 WhatsApp":"📲 వాట్సాప్","✏ Edit Bill":"✏ బిల్లు సవరణ","✖ Cancel Bill":"✖ బిల్లు రద్దు","Edit Bill":"బిల్లు సవరణ","Cancel Bill":"బిల్లు రద్దు","Payments:":"చెల్లింపులు:","Total received":"మొత్తం అందినది",
   "Download Backup":"బ్యాకప్ డౌన్‌లోడ్","Odometer Details":"ఓడోమీటర్ వివరాలు","Start KM":"ప్రారంభ కి.మీ.","Drop KM":"డ్రాప్ కి.మీ.","End KM":"ముగింపు కి.మీ.","Collect":"వసూలు","Home":"హోమ్","Back":"వెనుకకు","Save":"సేవ్","Search":"వెతకండి","Settings":"సెట్టింగ్స్","Fleet":"వాహనాలు"
@@ -4929,7 +4937,7 @@ function canEditTripRole() { return isAdminOrSuper() || odoRole().sup; }
   renderAll = function () { const r = orig.apply(this, arguments); if (LANG === "te") translateDom(); return r; };
 })();
 
-/* ===== V9.0 Beta: FINAL GST BILL — extra charges, total, From & To only ===== */
+/* ===== V9.1 Beta: FINAL GST BILL — extra charges, total, From & To only ===== */
 function buildInvoiceHtml(t, isThermal, logoSrc) {
   const wide = isThermal ? "74mm" : (($("paper") && $("paper").value === "a5") ? "136mm" : "190mm");
   const cell = "border:1px solid #000;padding:8px 10px;background:#fff";
@@ -5032,6 +5040,427 @@ Object.assign(TE_MAP, {
   add("topLangBtn", "btThemeBtnTop");
   add("loginLangBtn", "btThemeBtnLogin");
 })();
+
+
+/* ===== ACCOUNTS (Tally-style double entry): banks, vendors, partners, vouchers, reports, Tally XML export ===== */
+let vouchers = [];
+let ACCT_CFG = {
+  from: "2026-12-01", company: "",
+  ledgers: [],
+  modeMap: { "Cash": "Cash", "UPI": "Federal Bank A/c (UPI)", "Bank Transfer": "Federal Bank A/c (UPI)", "Fleet Card": "Sundry Creditors (General)", "Credit": "Sundry Creditors (General)" }
+};
+/* group -> [normal side, kind]  kind: A asset, L liability/capital, T trading (direct), P profit&loss (indirect) */
+const ACC_GROUPS = {
+  "Capital Account": ["Cr", "L"], "Current Liabilities": ["Cr", "L"], "Duties & Taxes": ["Cr", "L"], "Sundry Creditors": ["Cr", "L"], "Loans (Liability)": ["Cr", "L"],
+  "Bank Accounts": ["Dr", "A"], "Cash-in-Hand": ["Dr", "A"], "Sundry Debtors": ["Dr", "A"], "Fixed Assets": ["Dr", "A"], "Current Assets": ["Dr", "A"],
+  "Sales Accounts": ["Cr", "T"], "Direct Incomes": ["Cr", "T"], "Direct Expenses": ["Dr", "T"], "Indirect Incomes": ["Cr", "P"], "Indirect Expenses": ["Dr", "P"]
+};
+const ACC_DEFAULT_LEDGERS = [
+  ["Cash", "Cash-in-Hand"], ["Federal Bank A/c (UPI)", "Bank Accounts"], ["Trip Receivables (Debtors)", "Sundry Debtors"], ["Suspense (mode not recorded)", "Current Assets"],
+  ["Ambulances & Vehicles", "Fixed Assets"], ["Medical Equipment", "Fixed Assets"], ["Owner's Capital", "Capital Account"], ["Sundry Creditors (General)", "Sundry Creditors"],
+  ["Duties & Taxes (GST)", "Duties & Taxes"], ["Salaries Payable", "Current Liabilities"],
+  ["Ambulance Hire Income", "Sales Accounts"], ["Mahaprasthanam Income", "Sales Accounts"], ["Other Income", "Indirect Incomes"],
+  ["Fuel & Diesel", "Direct Expenses"], ["Vehicle Repairs & Maintenance", "Direct Expenses"], ["Driver Batta & Wages", "Direct Expenses"], ["Oxygen & Medical Consumables", "Direct Expenses"],
+  ["Vehicle Washing & Sanitization", "Direct Expenses"], ["Insurance, FC & Compliance", "Direct Expenses"],
+  ["Salaries", "Indirect Expenses"], ["Office Rent & Utilities", "Indirect Expenses"], ["Discount / Round-off", "Indirect Expenses"], ["Miscellaneous Expenses", "Indirect Expenses"]
+];
+const accN = v => parseFloat(v) || 0;
+const accFmt = v => (Math.round(accN(v) * 100) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const accDC = b => Math.abs(b) < 0.005 ? "0.00" : (b > 0 ? accFmt(b) + " Dr" : accFmt(-b) + " Cr");
+function accCanPost() { const r = USER ? detectRole(USER) : ""; return r === "admin" || r === "superadmin" || r === "accountant"; }
+
+function accLedgers() {
+  const cfg = ACCT_CFG.ledgers || [], by = {};
+  cfg.forEach(l => { by[l.name] = l; });
+  const out = ACC_DEFAULT_LEDGERS.map(d => ({ name: d[0], group: (by[d[0]] && by[d[0]].group) || d[1], open: accN(by[d[0]] && by[d[0]].open), share: accN(by[d[0]] && by[d[0]].share), custom: false }));
+  cfg.forEach(l => { if (!ACC_DEFAULT_LEDGERS.some(d => d[0] === l.name)) out.push({ name: l.name, group: l.group, open: accN(l.open), share: accN(l.share), custom: true }); });
+  return out;
+}
+function accGroupOf(name) { const l = accLedgers().find(x => x.name === name); return l ? l.group : "Current Assets"; }
+function accModeLedger(mode, isExpense) {
+  const m = String(mode || "").trim();
+  if (!m || m === "—") return isExpense ? (ACCT_CFG.modeMap["Cash"] || "Cash") : "Suspense (mode not recorded)";
+  const key = Object.keys(ACCT_CFG.modeMap).find(k => k.toLowerCase() === m.toLowerCase());
+  return key ? ACCT_CFG.modeMap[key] : "Suspense (mode not recorded)";
+}
+function accExpLedger(cat) {
+  const c = String(cat || "").toLowerCase();
+  if (/fuel|diesel|petrol/.test(c)) return "Fuel & Diesel";
+  if (/repair|maint|garage/.test(c)) return "Vehicle Repairs & Maintenance";
+  if (/insur|fc\b|puc|renew/.test(c)) return "Insurance, FC & Compliance";
+  if (/batta|driver|wage|meal/.test(c)) return "Driver Batta & Wages";
+  if (/wash|sanit/.test(c)) return "Vehicle Washing & Sanitization";
+  if (/o2|oxygen|cylinder|medical/.test(c)) return "Oxygen & Medical Consumables";
+  return "Miscellaneous Expenses";
+}
+/** Bills, payments and expenses already in the app become vouchers automatically (never stored twice). */
+function accAutoVouchers() {
+  const out = [], from = ACCT_CFG.from || "0000-00-00", D = "Trip Receivables (Debtors)";
+  (trips || []).forEach(t => {
+    if (!t.serial) return;
+    const d = String(t.date || "").slice(0, 10);
+    if (!d || d < from) return;
+    if (!t.cancelled && accN(t.total) > 0) {
+      out.push({ id: "S_" + t.serial, date: d, type: "Sales", number: t.serial, ref: t.serial, source: "AUTO",
+        narration: "Bill " + t.serial + " · " + (t.customer || "") + ((t.pickup || t.drop) ? " · " + (t.pickup || "") + " → " + (t.drop || "") : ""),
+        lines: [{ l: D, dr: accN(t.total), cr: 0 }, { l: t.service === "Mahaprasthanam" ? "Mahaprasthanam Income" : "Ambulance Hire Income", dr: 0, cr: accN(t.total) }] });
+    }
+    let paid = 0;
+    (t.advRows || []).concat(t.balRows || []).filter(r => accN(r.amt) > 0).forEach((r, i) => {
+      paid += accN(r.amt);
+      out.push({ id: "R_" + t.serial + "_" + i, date: String(r.date || d).slice(0, 10), type: "Receipt", number: "RCT/" + t.serial + "/" + (i + 1), ref: t.serial, source: "AUTO",
+        narration: "Receipt " + t.serial + " · " + (t.customer || "") + " · " + (r.mode || "mode not recorded") + (r.purpose === "Extra KM" ? " (Extra KM)" : ""),
+        lines: [{ l: accModeLedger(r.mode), dr: accN(r.amt), cr: 0 }, { l: D, dr: 0, cr: accN(r.amt) }] });
+    });
+    const rest = accN(t.received) - paid;
+    if (rest > 0.5) out.push({ id: "R_" + t.serial + "_x", date: d, type: "Receipt", number: "RCT/" + t.serial + "/0", ref: t.serial, source: "AUTO",
+      narration: "Receipt " + t.serial + " · " + (t.customer || "") + " · mode not recorded", lines: [{ l: "Suspense (mode not recorded)", dr: rest, cr: 0 }, { l: D, dr: 0, cr: rest }] });
+  });
+  (expenses || []).forEach(e => {
+    const d = String(e.date || "").slice(0, 10);
+    if (!d || d < from || accN(e.amount) <= 0) return;
+    out.push({ id: "P_" + (e.voucher || d + e.amount), date: d, type: "Payment", number: e.voucher || "PMT", ref: e.trip || "", source: "AUTO",
+      narration: (e.category || "Expense") + " · " + (e.vehicle || "") + " · " + (e.note || ""),
+      lines: [{ l: accExpLedger(e.category), dr: accN(e.amount), cr: 0 }, { l: accModeLedger(e.paymentMode, true), dr: 0, cr: accN(e.amount) }] });
+  });
+  return out;
+}
+function accManualVouchers() {
+  const from = ACCT_CFG.from || "0000-00-00";
+  return (vouchers || []).filter(v => v && v.status !== "DELETED" && String(v.date).slice(0, 10) >= from && Array.isArray(v.lines))
+    .map(v => ({ id: v.id, date: String(v.date).slice(0, 10), type: v.type, number: v.number, ref: v.ref || "", source: "MANUAL", narration: v.narration || "", by: v.by, lines: v.lines.map(x => ({ l: x.l, dr: accN(x.dr), cr: accN(x.cr) })) }));
+}
+function accAllVouchers() {
+  return accAutoVouchers().concat(accManualVouchers()).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.id) < String(b.id) ? -1 : 1);
+}
+/** signed closing balance (Dr +, Cr −) of every ledger as at `to`, opening included */
+function accBalanceMap(to, vs) {
+  const m = {};
+  accLedgers().forEach(l => { m[l.name] = l.open; });
+  (vs || accAllVouchers()).forEach(v => { if (v.date <= to) v.lines.forEach(x => { m[x.l] = (m[x.l] || 0) + x.dr - x.cr; }); });
+  return m;
+}
+function accMovement(from, to, vs) {
+  const m = {};
+  (vs || accAllVouchers()).forEach(v => { if (v.date >= from && v.date <= to) v.lines.forEach(x => { m[x.l] = (m[x.l] || 0) + x.dr - x.cr; }); });
+  return m;
+}
+function accTrial(to, vs) {
+  const bal = accBalanceMap(to, vs), rows = [];
+  let dr = 0, cr = 0;
+  Object.keys(bal).forEach(k => {
+    const b = bal[k];
+    if (Math.abs(b) < 0.005) return;
+    rows.push({ name: k, group: accGroupOf(k), dr: b > 0 ? b : 0, cr: b < 0 ? -b : 0 });
+    if (b > 0) dr += b; else cr -= b;
+  });
+  rows.sort((a, b) => a.group < b.group ? -1 : a.group > b.group ? 1 : a.name < b.name ? -1 : 1);
+  return { rows, dr, cr, diff: dr - cr };
+}
+function accPL(from, to, vs) {
+  const mv = accMovement(from, to, vs), sec = { "Sales Accounts": [], "Direct Incomes": [], "Direct Expenses": [], "Indirect Incomes": [], "Indirect Expenses": [] };
+  Object.keys(mv).forEach(k => { const g = accGroupOf(k); if (sec[g] && Math.abs(mv[k]) >= 0.005) sec[g].push({ name: k, amt: ACC_GROUPS[g][0] === "Cr" ? -mv[k] : mv[k] }); });
+  const sum = a => a.reduce((s, x) => s + x.amt, 0);
+  const directIn = sum(sec["Sales Accounts"]) + sum(sec["Direct Incomes"]), directEx = sum(sec["Direct Expenses"]);
+  const indIn = sum(sec["Indirect Incomes"]), indEx = sum(sec["Indirect Expenses"]);
+  const gross = directIn - directEx, net = gross + indIn - indEx;
+  return { sec, directIn, directEx, indIn, indEx, income: directIn + indIn, expense: directEx + indEx, gross, net };
+}
+function accBS(to, vs) {
+  const bal = accBalanceMap(to, vs), tr = accTrial(to, vs);
+  const side = { L: [], A: [] };
+  let profit = 0;
+  Object.keys(bal).forEach(k => {
+    const g = ACC_GROUPS[accGroupOf(k)] || ["Dr", "A"], b = bal[k];
+    if (Math.abs(b) < 0.005) return;
+    if (g[1] === "L") side.L.push({ name: k, group: accGroupOf(k), amt: -b });
+    else if (g[1] === "A") side.A.push({ name: k, group: accGroupOf(k), amt: b });
+    else profit -= b;
+  });
+  const liab = side.L.reduce((s, x) => s + x.amt, 0) + profit, assets = side.A.reduce((s, x) => s + x.amt, 0);
+  return { liabilities: side.L, assets: side.A, profit, totalL: liab, totalA: assets, diff: assets - liab, trialDiff: tr.diff };
+}
+function accReceivables() {
+  const from = ACCT_CFG.from || "0000-00-00", today0 = new Date(today());
+  return (trips || []).filter(t => !t.cancelled && String(t.date).slice(0, 10) >= from && accN(t.total) - accN(t.received) > 0.5)
+    .map(t => ({ serial: t.serial, date: String(t.date).slice(0, 10), customer: t.customer || "", phone: t.phone || "", total: accN(t.total), received: accN(t.received), due: accN(t.total) - accN(t.received),
+      age: Math.max(0, Math.round((today0 - new Date(String(t.date).slice(0, 10))) / 86400000)) }))
+    .sort((a, b) => a.date < b.date ? -1 : 1);
+}
+
+/* ---------- Tally XML export (import into Tally Prime / ERP 9) ---------- */
+const xmlEsc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+const tallyDate = d => String(d).slice(0, 10).replace(/-/g, "");
+function tallyEnvelope(report, inner) {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE>\n <HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER>\n <BODY>\n  <IMPORTDATA>\n   <REQUESTDESC>\n    <REPORTNAME>${report}</REPORTNAME>\n    <STATICVARIABLES><SVCURRENTCOMPANY>${xmlEsc(ACCT_CFG.company)}</SVCURRENTCOMPANY></STATICVARIABLES>\n   </REQUESTDESC>\n   <REQUESTDATA>\n${inner}\n   </REQUESTDATA>\n  </IMPORTDATA>\n </BODY>\n</ENVELOPE>\n`;
+}
+function tallyMastersXml(withOpening) {
+  const msgs = accLedgers().map(l => {
+    const open = withOpening && Math.abs(l.open) > 0.005 ? `\n      <OPENINGBALANCE>${(-l.open).toFixed(2)}</OPENINGBALANCE>` : "";
+    return `    <TALLYMESSAGE xmlns:UDF="TallyUDF">\n     <LEDGER NAME="${xmlEsc(l.name)}" ACTION="Create">\n      <NAME.LIST><NAME>${xmlEsc(l.name)}</NAME></NAME.LIST>\n      <PARENT>${xmlEsc(l.group)}</PARENT>${open}\n     </LEDGER>\n    </TALLYMESSAGE>`;
+  });
+  return tallyEnvelope("All Masters", msgs.join("\n"));
+}
+function tallyVouchersXml(from, to, includeAuto, includeManual) {
+  const vs = accAllVouchers().filter(v => v.date >= from && v.date <= to && ((v.source === "AUTO" && includeAuto) || (v.source === "MANUAL" && includeManual)));
+  const body = vs.map(v => {
+    const party = v.type === "Sales" ? (v.lines.find(x => x.dr > 0) || {}).l : v.type === "Receipt" ? (v.lines.find(x => x.cr > 0) || {}).l : v.type === "Payment" ? (v.lines.find(x => x.dr > 0) || {}).l : "";
+    const lines = v.lines.map(x => x.dr > 0
+      ? `      <ALLLEDGERENTRIES.LIST><LEDGERNAME>${xmlEsc(x.l)}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-${x.dr.toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>`
+      : `      <ALLLEDGERENTRIES.LIST><LEDGERNAME>${xmlEsc(x.l)}</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${x.cr.toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>`).join("\n");
+    return `    <TALLYMESSAGE xmlns:UDF="TallyUDF">\n     <VOUCHER VCHTYPE="${xmlEsc(v.type)}" ACTION="Create" OBJVIEW="Accounting Voucher View">\n      <DATE>${tallyDate(v.date)}</DATE>\n      <VOUCHERTYPENAME>${xmlEsc(v.type)}</VOUCHERTYPENAME>\n      <VOUCHERNUMBER>${xmlEsc(v.number)}</VOUCHERNUMBER>\n${party ? `      <PARTYLEDGERNAME>${xmlEsc(party)}</PARTYLEDGERNAME>\n` : ""}      <NARRATION>${xmlEsc(v.narration)}</NARRATION>\n${lines}\n     </VOUCHER>\n    </TALLYMESSAGE>`;
+  });
+  return { xml: tallyEnvelope("Vouchers", body.join("\n")), count: vs.length };
+}
+function accDownload(name, text, mime) {
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: mime || "text/plain" }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { alert("Download is blocked here. Open the app in Chrome or Edge to download files."); }
+}
+
+/* ---------- screens ---------- */
+const ACC = { view: "summary", from: "", to: "", ledger: "Cash", vtype: "All", vt: "Receipt", vlines: null };
+let ACC_LAST = { title: "", headers: [], rows: [], foot: null };
+const ACC_NAV = [["summary", "Summary"], ["daybook", "Day Book"], ["voucher", "Voucher Entry"], ["ledger", "Ledger"], ["trial", "Trial Balance"], ["pl", "Profit & Loss"], ["bs", "Balance Sheet"], ["recv", "Receivables"], ["masters", "Masters"], ["tally", "Tally Export"]];
+function accGo(v) { ACC.view = v; renderAccTab(true); }
+function accSetRange() { ACC.from = $("accFrom").value || ACC.from; ACC.to = $("accTo").value || ACC.to; renderAccTab(true); }
+function accTbl(headers, rows, foot, extra) {
+  ACC_LAST = { title: (ACC_NAV.find(x => x[0] === ACC.view) || [0, "Report"])[1], headers, rows, foot };
+  const cell = c => `<td${typeof c === "number" ? ' style="text-align:right"' : ""}>${esc(typeof c === "number" ? accFmt(c) : c)}</td>`;
+  return `<div class="wrap"><table><tr>${headers.map(h => `<th>${esc(h)}</th>`).join("")}${extra ? "<th></th>" : ""}</tr>` +
+    (rows.length ? rows.map((r, i) => `<tr>${r.map(cell).join("")}${extra ? `<td>${extra[i] || ""}</td>` : ""}</tr>`).join("") : `<tr><td colspan="${headers.length + (extra ? 1 : 0)}">No entries in this period.</td></tr>`) +
+    (foot ? `<tr style="font-weight:800">${foot.map(cell).join("")}${extra ? "<td></td>" : ""}</tr>` : "") + `</table></div>`;
+}
+function accExportCsv() {
+  const q = c => '"' + String(typeof c === "number" ? c.toFixed(2) : c).replace(/"/g, '""') + '"';
+  const lines = [ACC_LAST.headers].concat(ACC_LAST.rows).concat(ACC_LAST.foot ? [ACC_LAST.foot] : []);
+  accDownload("SVIMS_" + ACC_LAST.title.replace(/\W+/g, "_") + "_" + today() + ".csv", "\ufeff" + lines.map(r => r.map(q).join(",")).join("\r\n"), "text/csv");
+}
+function accPrint() {
+  const sheet = $("printSheet"), c = x => `<td${typeof x === "number" ? ' style="text-align:right"' : ""}>${esc(typeof x === "number" ? accFmt(x) : x)}</td>`;
+  sheet.innerHTML = `<style>#printSheet table{width:100%;border-collapse:collapse}#printSheet td,#printSheet th{border:1px solid #000;padding:4px 6px;font-size:11px;text-align:left}</style>
+    <div style="font:12px Arial,sans-serif;color:#000;background:#fff"><h3 style="margin:4px 0">TIRUPATI AMBULANCE (SVIMS UNIT)</h3><b>${esc(ACC_LAST.title)}</b> · ${esc(ACC.from)} to ${esc(ACC.to)}<br><br>
+    <table><tr>${ACC_LAST.headers.map(h => `<th>${esc(h)}</th>`).join("")}</tr>${ACC_LAST.rows.map(r => `<tr>${r.map(c).join("")}</tr>`).join("")}${ACC_LAST.foot ? `<tr style="font-weight:bold">${ACC_LAST.foot.map(c).join("")}</tr>` : ""}</table></div>`;
+  setTimeout(() => printWithName("ACC-" + ACC_LAST.title.replace(/\W+/g, "-")), 150);
+}
+function accLedgerOptions() { return `<datalist id="accLedgerList">${accLedgers().map(l => `<option value="${esc(l.name)}">${esc(l.group)}</option>`).join("")}</datalist>`; }
+
+function accVDefaults(type) {
+  const bank = accLedgers().find(l => l.group === "Bank Accounts");
+  const L = (t, l) => ({ t, l: l || "", a: "" });
+  if (type === "Receipt") return [L("Dr", "Cash"), L("Cr", "")];
+  if (type === "Payment") return [L("Dr", ""), L("Cr", "Cash")];
+  if (type === "Contra") return [L("Dr", bank ? bank.name : ""), L("Cr", "Cash")];
+  return [L("Dr", ""), L("Cr", "")];
+}
+function accNewVoucher(type) { if (!accCanPost()) return; ACC.view = "voucher"; ACC.vt = type; ACC.vlines = accVDefaults(type); renderAccTab(true); }
+function accCollectLines() {
+  const n0 = (ACC.vlines || []).length;
+  ACC.vlines = [];
+  for (let i = 0; i < n0; i++) { const t = $("accVt" + i); if (t) ACC.vlines.push({ t: t.value, l: $("accVl" + i).value.trim(), a: $("accVa" + i).value }); }
+}
+function accAddLine() { accCollectLines(); ACC.vlines.push({ t: "Dr", l: "", a: "" }); renderAccTab(true); }
+function accDelLine(i) { accCollectLines(); if (ACC.vlines.length > 2) ACC.vlines.splice(i, 1); renderAccTab(true); }
+function accVType(t) { ACC.vt = t; ACC.vlines = accVDefaults(t); renderAccTab(true); }
+function accVSum() {
+  let dr = 0, cr = 0;
+  for (let i = 0; i < (ACC.vlines || []).length; i++) { const a = accN(($("accVa" + i) || {}).value), t = ($("accVt" + i) || {}).value; if (t === "Dr") dr += a; else cr += a; }
+  const el = $("accVsum"); if (el) el.innerHTML = "Debit " + accFmt(dr) + " · Credit " + accFmt(cr) + (Math.abs(dr - cr) < 0.005 ? " ✔ balanced" : " · difference " + accFmt(dr - cr));
+}
+function accSaveVoucher() {
+  if (!accCanPost()) return alert("Only Admin, Super Admin or Accountant can post vouchers.");
+  accCollectLines();
+  const date = $("accVDate").value, names = accLedgers().map(l => l.name), lines = [];
+  if (!date) return alert("Enter the voucher date.");
+  if (date < (ACCT_CFG.from || "")) return alert("Voucher date is before the books start date (" + ACCT_CFG.from + ").");
+  let dr = 0, cr = 0;
+  for (const x of ACC.vlines) {
+    const a = accN(x.a);
+    if (!x.l && !a) continue;
+    if (!names.includes(x.l)) return alert("Ledger not found: \"" + x.l + "\". Create it first in Masters.");
+    if (a <= 0) return alert("Enter an amount for " + x.l + ".");
+    lines.push({ l: x.l, dr: x.t === "Dr" ? a : 0, cr: x.t === "Cr" ? a : 0 });
+    if (x.t === "Dr") dr += a; else cr += a;
+  }
+  if (lines.length < 2) return alert("A voucher needs at least two ledger lines.");
+  if (Math.abs(dr - cr) > 0.005) return alert("Debit (" + accFmt(dr) + ") and Credit (" + accFmt(cr) + ") must be equal.");
+  const type = ACC.vt, prefix = { Receipt: "RV", Payment: "PV", Contra: "CV", Journal: "JV" }[type] || "V";
+  const count = (vouchers || []).filter(v => v.type === type).length + 1;
+  const v = { id: "V_" + Date.now(), date, type, number: prefix + "-" + String(count).padStart(4, "0"), ref: ($("accVRef").value || "").trim(), narration: ($("accVNarr").value || "").trim(), by: USER ? USER.name : "", at: istNow(), status: "ACTIVE", lines };
+  vouchers.unshift(v); saveLocalAll(); enqueuePost({ __voucher: v });
+  ACC.vlines = accVDefaults(type);
+  alert("✔ " + type + " voucher " + v.number + " saved (" + accFmt(dr) + ").");
+  renderAccTab(true);
+}
+function accVoid(id) {
+  if (!isAdminOrSuper()) return alert("Only Admin or Super Admin can cancel a voucher.");
+  const v = vouchers.find(x => x.id === id); if (!v) return;
+  const why = prompt("Reason for cancelling voucher " + v.number + ":"); if (!why) return;
+  v.status = "DELETED"; v.reason = why; v.voidedBy = USER.name;
+  saveLocalAll(); enqueuePost({ __voucher: v }); renderAccTab(true);
+}
+const accKey = nm => String(nm).replace(/\W/g, "_");
+function accCollectMasters() {
+  ACCT_CFG.ledgers = accLedgers().map(l => {
+    const o = $("accOp_" + accKey(l.name)), t = $("accOt_" + accKey(l.name)), s = $("accSh_" + accKey(l.name));
+    const amt = o ? accN(o.value) : Math.abs(l.open);
+    return { name: l.name, group: l.group, open: o ? (t && t.value === "Cr" ? -amt : amt) : l.open, share: s ? accN(s.value) : l.share };
+  });
+}
+function accSaveMasters() {
+  if (!accCanPost()) return alert("Only Admin, Super Admin or Accountant can change masters.");
+  accCollectMasters();
+  ACCT_CFG.from = $("accStart").value || ACCT_CFG.from;
+  ACCT_CFG.company = ($("accCompany").value || "").trim();
+  Object.keys(ACCT_CFG.modeMap).forEach((k, i) => { const e = $("accMode" + i); if (e && e.value) ACCT_CFG.modeMap[k] = e.value; });
+  syncConfigToCloud({ acct: ACCT_CFG }, "Accounts"); alert("✔ Masters saved."); renderAccTab(true);
+}
+function accAddLedger() {
+  if (!accCanPost()) return alert("Only Admin, Super Admin or Accountant can add ledgers.");
+  const name = ($("accNewName").value || "").trim(), group = $("accNewGroup").value, amt = accN($("accNewOpen").value);
+  if (!name) return alert("Enter the ledger name.");
+  if (accLedgers().some(l => l.name.toLowerCase() === name.toLowerCase())) return alert("A ledger with this name already exists.");
+  accCollectMasters();
+  ACCT_CFG.ledgers.push({ name, group, open: $("accNewDc").value === "Cr" ? -amt : amt, share: accN($("accNewShare").value) });
+  syncConfigToCloud({ acct: ACCT_CFG }, "Accounts"); alert("✔ Ledger added: " + name); renderAccTab(true);
+}
+function accRemoveLedger(name) {
+  if (!accCanPost()) return;
+  if (accAllVouchers().some(v => v.lines.some(x => x.l === name))) return alert("This ledger has vouchers and cannot be removed.");
+  if (!confirm("Remove ledger " + name + "?")) return;
+  accCollectMasters(); ACCT_CFG.ledgers = ACCT_CFG.ledgers.filter(l => l.name !== name);
+  syncConfigToCloud({ acct: ACCT_CFG }, "Accounts"); renderAccTab(true);
+}
+function accTallyMasters() {
+  if (!ACCT_CFG.company) return alert("Enter the Tally company name first (Masters → Tally company name). It must match Tally exactly.");
+  accDownload("SVIMS_Tally_Masters_" + today() + ".xml", tallyMastersXml($("accTallyOpen") && $("accTallyOpen").checked), "text/xml");
+}
+function accTallyVouchers() {
+  if (!ACCT_CFG.company) return alert("Enter the Tally company name first (Masters → Tally company name). It must match Tally exactly.");
+  const r = tallyVouchersXml(ACC.from, ACC.to, $("accTallyAuto").checked, $("accTallyMan").checked);
+  if (!r.count) return alert("No vouchers in this period.");
+  accDownload("SVIMS_Tally_Vouchers_" + ACC.from + "_to_" + ACC.to + ".xml", r.xml, "text/xml");
+  alert("✔ " + r.count + " vouchers exported. Import masters first, then these vouchers (Tally: Import → Data).");
+}
+
+function renderAccTab(force) {
+  const box = $("accBox");
+  if (!box || !USER) return;
+  const ae = document.activeElement;
+  if (!force && ae && box.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return;   // never wipe what is being typed
+  if (!ACC.from) { const ms = today().slice(0, 8) + "01"; ACC.from = ACCT_CFG.from > ms ? ACCT_CFG.from : ms; ACC.to = today(); }
+  const vs = accAllVouchers(), v = ACC.view, canPost = accCanPost();
+  const nav = ACC_NAV.map(x => `<button type="button" class="b s ${x[0] === v ? "gbtn" : ""}" onclick="accGo('${x[0]}')">${x[1]}</button>`).join(" ");
+  const range = `<div class="g" style="align-items:end;margin:8px 0"><div><label>From</label><input type="date" id="accFrom" value="${esc(ACC.from)}"></div><div><label>To</label><input type="date" id="accTo" value="${esc(ACC.to)}"></div>
+    <div><button class="b" type="button" onclick="accSetRange()">Apply</button> <button class="b s" type="button" onclick="accExportCsv()">⬇ CSV</button> <button class="b s" type="button" onclick="accPrint()">🖨 Print</button></div></div>`;
+  let body = "";
+  if (v === "summary") {
+    const bal = accBalanceMap(ACC.to, vs), pl = accPL(ACC.from, ACC.to, vs), led = accLedgers();
+    const k = (l, x) => `<div>${l}<b>${x}</b></div>`;
+    const banks = led.filter(l => l.group === "Bank Accounts").map(l => k(esc(l.name), accDC(bal[l.name] || 0))).join("");
+    const group = g => led.filter(l => l.group === g).reduce((s, l) => s + (bal[l.name] || 0), 0);
+    body = `<div class="kpi">${k("Cash", accDC(bal["Cash"] || 0))}${banks}${k("Trip Receivables", accDC(bal["Trip Receivables (Debtors)"] || 0))}${k("Vendors (Creditors)", accDC(group("Sundry Creditors")))}${k("Partners' Capital", accDC(group("Capital Account")))}</div>
+      <div class="kpi">${k("Income (period)", accFmt(pl.income))}${k("Expenses (period)", accFmt(pl.expense))}${k("Net Profit (period)", accFmt(pl.net))}</div>
+      <p style="font-size:12px;color:#47607b">Books start ${esc(ACCT_CFG.from)} · ${vs.length} vouchers · Shortcuts: F4 Contra · F5 Payment · F6 Receipt · F7 Journal</p>`;
+    ACC_LAST = { title: "Summary", headers: [], rows: [], foot: null };
+  } else if (v === "daybook") {
+    const list = vs.filter(x => x.date >= ACC.from && x.date <= ACC.to && (ACC.vtype === "All" || x.type === ACC.vtype));
+    const rows = list.map(x => { const d = x.lines.filter(l => l.dr > 0).map(l => l.l).join(", "), c = x.lines.filter(l => l.cr > 0).map(l => l.l).join(", "); return [x.date, x.number, x.type, "Dr: " + d + " | Cr: " + c, x.lines.reduce((s, l) => s + l.dr, 0), x.narration]; });
+    const extra = list.map(x => x.source === "MANUAL" && isAdminOrSuper() ? `<button class="b s wbtn" onclick="accVoid('${esc(x.id)}')">Cancel</button>` : "");
+    const sel = `<select onchange="ACC.vtype=this.value;renderAccTab(true)">${["All", "Sales", "Receipt", "Payment", "Contra", "Journal"].map(t => `<option ${t === ACC.vtype ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+    body = `<div style="margin:6px 0">${sel}</div>` + accTbl(["Date", "Voucher No.", "Type", "Particulars", "Amount", "Narration"], rows, ["", "", "", "Total", rows.reduce((s, r) => s + r[4], 0), ""], extra);
+  } else if (v === "voucher") {
+    if (!canPost) body = `<p>Only Admin, Super Admin or Accountant can post vouchers.</p>`;
+    else {
+      if (!ACC.vlines) ACC.vlines = accVDefaults(ACC.vt);
+      body = accLedgerOptions() + `<div class="g"><div><label>Voucher Type (F4 Contra · F5 Payment · F6 Receipt · F7 Journal)</label><select onchange="accVType(this.value)">${["Receipt", "Payment", "Contra", "Journal"].map(t => `<option ${t === ACC.vt ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+        <div><label>Date</label><input type="date" id="accVDate" value="${esc(today())}"></div><div><label>Reference (bill / bank ref)</label><input id="accVRef"></div></div>
+        <div class="wrap"><table><tr><th>Dr / Cr</th><th>Ledger (type to search)</th><th>Amount ₹</th><th></th></tr>${ACC.vlines.map((x, i) => `<tr><td><select id="accVt${i}" onchange="accVSum()"><option ${x.t === "Dr" ? "selected" : ""}>Dr</option><option ${x.t === "Cr" ? "selected" : ""}>Cr</option></select></td>
+          <td><input id="accVl${i}" list="accLedgerList" value="${esc(x.l)}"></td><td><input id="accVa${i}" type="number" min="0" step="0.01" value="${esc(x.a)}" oninput="accVSum()"></td><td><button class="b s wbtn" type="button" onclick="accDelLine(${i})">✕</button></td></tr>`).join("")}</table></div>
+        <div id="accVsum" style="margin:6px 0;font-weight:700"></div><div><label>Narration</label><input id="accVNarr"></div>
+        <button class="b" type="button" onclick="accAddLine()">+ Add line</button> <button class="b gbtn" type="button" onclick="accSaveVoucher()">Save Voucher</button>`;
+      setTimeout(accVSum, 0);
+    }
+    ACC_LAST = { title: "Voucher", headers: [], rows: [], foot: null };
+  } else if (v === "ledger") {
+    const names = accLedgers().map(l => l.name);
+    const prev = new Date(new Date(ACC.from).getTime() - 86400000).toISOString().slice(0, 10);
+    const op = accBalanceMap(prev, vs)[ACC.ledger] || 0;
+    let run = op;
+    const rows = [["", "", "Opening Balance", "", "", accDC(op)]];
+    vs.filter(x => x.date >= ACC.from && x.date <= ACC.to && x.lines.some(l => l.l === ACC.ledger)).forEach(x => {
+      x.lines.filter(l => l.l === ACC.ledger).forEach(l => { run += l.dr - l.cr; const opp = x.lines.filter(o => o.l !== ACC.ledger).map(o => o.l).join(", "); rows.push([x.date, x.number, opp + (x.narration ? " · " + x.narration : ""), l.dr || "", l.cr || "", accDC(run)]); });
+    });
+    const dr = rows.reduce((s, r) => s + accN(r[3]), 0), cr = rows.reduce((s, r) => s + accN(r[4]), 0);
+    body = `<div style="margin:6px 0"><label>Ledger</label><select onchange="ACC.ledger=this.value;renderAccTab(true)">${names.map(nm => `<option ${nm === ACC.ledger ? "selected" : ""}>${esc(nm)}</option>`).join("")}</select></div>` + accTbl(["Date", "Voucher", "Particulars", "Debit", "Credit", "Balance"], rows, ["", "", "Closing Balance", dr, cr, accDC(run)]);
+  } else if (v === "trial") {
+    const t = accTrial(ACC.to, vs);
+    body = accTbl(["Group", "Ledger", "Debit", "Credit"], t.rows.map(r => [r.group, r.name, r.dr || "", r.cr || ""]), ["", "Total", t.dr, t.cr]) +
+      (Math.abs(t.diff) > 0.005 ? `<div class="box warn">Difference in opening balances: ${accFmt(t.diff)} — set the opening balances in Masters so they balance.</div>` : `<div class="box ok">Trial Balance tallies ✔</div>`);
+  } else if (v === "pl") {
+    const p = accPL(ACC.from, ACC.to, vs), rows = [];
+    ["Sales Accounts", "Direct Incomes", "Direct Expenses"].forEach(g => p.sec[g].forEach(x => rows.push([g, x.name, x.amt])));
+    rows.push(["", "GROSS PROFIT", p.gross]);
+    ["Indirect Incomes", "Indirect Expenses"].forEach(g => p.sec[g].forEach(x => rows.push([g, x.name, x.amt])));
+    rows.push(["", "NET PROFIT", p.net]);
+    const partners = accLedgers().filter(l => l.group === "Capital Account" && l.share > 0);
+    const share = partners.length ? `<h4>Partners' share of net profit</h4><div class="wrap"><table><tr><th>Partner</th><th>Share %</th><th>Amount</th></tr>${partners.map(l => `<tr><td>${esc(l.name)}</td><td style="text-align:right">${accFmt(l.share)}</td><td style="text-align:right">${accFmt(p.net * l.share / 100)}</td></tr>`).join("")}</table></div>` : "";
+    body = accTbl(["Group", "Ledger", "Amount"], rows, null) + share;
+  } else if (v === "bs") {
+    const b = accBS(ACC.to, vs);
+    const L = b.liabilities.map(x => [x.group, x.name, x.amt]).concat([["Profit & Loss", "Net profit to date", b.profit]]);
+    const A = b.assets.map(x => [x.group, x.name, x.amt]);
+    if (Math.abs(b.diff) > 0.005) (b.diff > 0 ? L : A).push(["", "Difference in opening balances", Math.abs(b.diff)]);
+    const totL = L.reduce((s, r) => s + r[2], 0), totA = A.reduce((s, r) => s + r[2], 0);
+    const hl = accTbl(["Group", "Ledger", "Amount"], L, ["", "Total", totL]), ha = accTbl(["Group", "Ledger", "Amount"], A, ["", "Total", totA]);
+    ACC_LAST = { title: "Balance Sheet", headers: ["Side", "Group", "Ledger", "Amount"], rows: L.map(r => ["Liabilities"].concat(r)).concat(A.map(r => ["Assets"].concat(r))), foot: ["", "", "Total Liabilities | Total Assets", accFmt(totL) + " | " + accFmt(totA)] };
+    body = `<div class="g"><div><h4>Liabilities &amp; Capital</h4>${hl}</div><div><h4>Assets</h4>${ha}</div></div>`;
+  } else if (v === "recv") {
+    const r = accReceivables(), rows = r.map(x => [x.serial, x.date, x.customer, x.phone, x.total, x.received, x.due, x.age + " days"]);
+    body = accTbl(["Bill No.", "Date", "Patient", "Mobile", "Billed", "Received", "Outstanding", "Age"], rows, ["", "", "", "Total", r.reduce((s, x) => s + x.total, 0), r.reduce((s, x) => s + x.received, 0), r.reduce((s, x) => s + x.due, 0), ""]);
+  } else if (v === "masters") {
+    const led = accLedgers(), groups = Object.keys(ACC_GROUPS);
+    const modeSel = Object.keys(ACCT_CFG.modeMap).map((m, i) => `<div><label>${esc(m)} → ledger</label><select id="accMode${i}">${led.filter(l => ["Cash-in-Hand", "Bank Accounts", "Sundry Creditors", "Current Assets"].includes(l.group)).map(l => `<option ${l.name === ACCT_CFG.modeMap[m] ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select></div>`).join("");
+    body = `<div class="g"><div><label>Books start date</label><input type="date" id="accStart" value="${esc(ACCT_CFG.from)}"></div><div><label>Tally company name (exactly as in Tally)</label><input id="accCompany" value="${esc(ACCT_CFG.company)}"></div></div>
+      <h4>Payment mode → bank / ledger</h4><div class="g">${modeSel}</div>
+      <h4>Ledgers — banks, vendors, partners, income, expenses</h4>
+      <div class="wrap"><table><tr><th>Ledger</th><th>Group</th><th>Opening</th><th>Dr/Cr</th><th>Share %</th><th></th></tr>${led.map(l => `<tr><td>${esc(l.name)}</td><td>${esc(l.group)}</td><td><input type="number" step="0.01" style="width:110px" id="accOp_${accKey(l.name)}" value="${Math.abs(l.open) || ""}"></td>
+        <td><select id="accOt_${accKey(l.name)}"><option ${l.open >= 0 ? "selected" : ""}>Dr</option><option ${l.open < 0 ? "selected" : ""}>Cr</option></select></td>
+        <td>${l.group === "Capital Account" ? `<input type="number" step="0.01" style="width:80px" id="accSh_${accKey(l.name)}" value="${l.share || ""}">` : ""}</td><td>${l.custom ? `<button class="b s wbtn" type="button" data-led="${esc(l.name)}" onclick="accRemoveLedger(this.dataset.led)">Remove</button>` : ""}</td></tr>`).join("")}</table></div>
+      <button class="b gbtn" type="button" onclick="accSaveMasters()">Save Masters</button>
+      <h4>Add ledger (bank account · vendor · partner · any)</h4><div class="g"><div><label>Name</label><input id="accNewName" placeholder="e.g. SBI A/c 1234 · Sri Lakshmi Fuels · Partner – Ramesh"></div>
+      <div><label>Group</label><select id="accNewGroup">${groups.map(g => `<option>${g}</option>`).join("")}</select></div><div><label>Opening ₹</label><input type="number" step="0.01" id="accNewOpen"></div>
+      <div><label>Dr / Cr</label><select id="accNewDc"><option>Dr</option><option>Cr</option></select></div><div><label>Partner share % (Capital Account)</label><input type="number" step="0.01" id="accNewShare"></div></div>
+      <button class="b" type="button" onclick="accAddLedger()">+ Add Ledger</button>`;
+    ACC_LAST = { title: "Masters", headers: [], rows: [], foot: null };
+  } else if (v === "tally") {
+    body = `<div class="box">Export your books to <b>Tally</b>. Step 1: in Tally create the company (same name as set in Masters). Step 2: import <b>Masters</b> first, then <b>Vouchers</b> (Tally Prime: <i>Import → Data</i>, choose the XML file).</div>
+      <div class="g"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="accTallyOpen" style="width:auto"> Include opening balances in masters</label></div>
+      <button class="b gbtn" type="button" onclick="accTallyMasters()">⬇ Tally Masters XML</button>
+      <h4>Vouchers for the selected period</h4>
+      <div class="g"><div><label>From</label><input type="date" id="accFrom" value="${esc(ACC.from)}"></div><div><label>To</label><input type="date" id="accTo" value="${esc(ACC.to)}"></div><div><button class="b s" type="button" onclick="accSetRange()">Apply</button></div></div>
+      <div class="g"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="accTallyAuto" checked style="width:auto"> Bills, receipts &amp; expenses from the app</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="accTallyMan" checked style="width:auto"> Vouchers entered here</label></div>
+      <button class="b gbtn" type="button" onclick="accTallyVouchers()">⬇ Tally Vouchers XML</button>
+      <p style="font-size:12px;color:#47607b">Period: ${esc(ACC.from)} to ${esc(ACC.to)}. Export each period once — importing the same period again creates duplicate vouchers in Tally.</p>`;
+    ACC_LAST = { title: "Tally Export", headers: [], rows: [], foot: null };
+  }
+  box.innerHTML = `<div style="display:flex;gap:4px;flex-wrap:wrap">${nav}</div>${["voucher", "masters", "tally"].includes(v) ? "" : range}<div style="margin-top:8px">${body}</div>`;
+}
+document.addEventListener("keydown", e => {
+  const tab = $("tab-acc");
+  if (!tab || !tab.classList.contains("on") || !accCanPost()) return;
+  const map = { F4: "Contra", F5: "Payment", F6: "Receipt", F7: "Journal" };
+  if (map[e.key]) { e.preventDefault(); accNewVoucher(map[e.key]); }
+});
+Object.assign(TE_MAP, {
+  "Accounts": "అకౌంట్స్", "Summary": "సారాంశం", "Day Book": "డే బుక్", "Voucher Entry": "వౌచర్ ఎంట్రీ", "Ledger": "లెడ్జర్", "Trial Balance": "ట్రయల్ బ్యాలెన్స్", "Profit & Loss": "లాభ నష్టాలు", "Balance Sheet": "బ్యాలెన్స్ షీట్",
+  "Receivables": "రావలసినవి", "Masters": "మాస్టర్స్", "Tally Export": "టాలీ ఎగుమతి", "Receipt": "రసీదు", "Payment": "చెల్లింపు", "Contra": "కాంట్రా", "Journal": "జర్నల్", "Debit": "డెబిట్", "Credit": "క్రెడిట్",
+  "Narration": "వివరణ", "Save Voucher": "వౌచర్ సేవ్", "+ Add line": "+ లైన్ జోడించండి", "Save Masters": "మాస్టర్స్ సేవ్", "+ Add Ledger": "+ లెడ్జర్ జోడించండి", "From": "నుండి", "To": "వరకు", "Apply": "వర్తింపజేయి",
+  "Closing Balance": "ముగింపు నిల్వ", "Particulars": "వివరాలు", "Voucher No.": "వౌచర్ నం.", "Books start date": "పుస్తకాలు ప్రారంభ తేదీ", "Outstanding": "బాకీ", "Billed": "బిల్లు", "Age": "వయస్సు",
+  "⬇ Tally Masters XML": "⬇ టాలీ మాస్టర్స్ XML", "⬇ Tally Vouchers XML": "⬇ టాలీ వౌచర్స్ XML", "Group": "గ్రూప్", "Share %": "వాటా %", "Ledger (type to search)": "లెడ్జర్ (టైప్ చేసి వెతకండి)", "Opening": "ప్రారంభ నిల్వ"
+});
 
 if (document.readyState === "loading") {
   window.addEventListener("DOMContentLoaded", bootV8App, { once: true });
