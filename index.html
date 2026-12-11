@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f3b57">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V8.8</title>
+<title>Tirupati Ambulance (SVIMS Unit) — Fleet & Billing V9.0 Beta</title>
 <style>
 :root{
   --ink:#1f3b57;--brand:#2f6fed;--red:#e5484d;--bg:#eef3fb;--card:#ffffff;
@@ -97,7 +97,7 @@ th{background:#f0f5fd;font-size:12px;color:#47607b}tr:last-child td{border-botto
 }
 </style>
 <style id="uxStyle">
-/* V8.8 — friendlier, larger touch targets, clearer tables */
+/* V9.0 Beta — friendlier, larger touch targets, clearer tables */
 body{font-size:15px;-webkit-text-size-adjust:100%}
 .card{border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 6px rgba(20,50,90,.10)}
 .b{min-height:42px;border-radius:10px;font-weight:700}
@@ -117,13 +117,108 @@ td .acts{display:flex;flex-wrap:wrap;gap:4px;min-width:170px}
 #printSheet table th{position:static}
 @media (max-width:640px){ h3{font-size:17px} .b{width:auto} td .acts .b{flex:1 1 44%} }
 </style>
+<style id="betaTheme">
+/* ===== V9.0 BETA — themes, modern buttons, friendlier layout (look only; same data & logic) ===== */
+:root{--hdr1:#1f3b57;--hdr2:#2f6fed;--soft:#f4f8ff;--soft2:#f0f5fd;--muted:#47607b;--field:#fbfcff;--tint:rgba(47,111,237,.12);--r:18px;--sh:0 6px 22px rgba(31,59,87,.10)}
+html[data-theme="ocean"]{--ink:#1b3350;--brand:#2563eb;--bg:#eef4ff;--line:#d8e3f5;--hdr1:#16325c;--hdr2:#2563eb}
+html[data-theme="emerald"]{--ink:#14342b;--brand:#0f9d77;--bg:#edf9f4;--card:#fff;--line:#d3eadf;--hdr1:#0b5d49;--hdr2:#13b88a;--soft:#f0fbf6;--soft2:#e4f6ee;--muted:#3d6b5c;--field:#fbfffd;--tint:rgba(15,157,119,.13)}
+html[data-theme="sunset"]{--ink:#4a2418;--brand:#f26a21;--bg:#fff5ec;--line:#f3dccd;--hdr1:#b4410f;--hdr2:#f59e0b;--soft:#fff7ef;--soft2:#ffeadb;--muted:#8a5a44;--field:#fffdfb;--tint:rgba(242,106,33,.14)}
+html[data-theme="violet"]{--ink:#2b2250;--brand:#6d4aff;--bg:#f3f0ff;--line:#dfd8fb;--hdr1:#3b2a8f;--hdr2:#7c5cff;--soft:#f6f3ff;--soft2:#ebe6ff;--muted:#5b5090;--field:#fcfbff;--tint:rgba(109,74,255,.13)}
+html[data-theme="midnight"]{--ink:#e6edf7;--brand:#4c8dff;--bg:#0e1626;--card:#162033;--line:#27364d;--red:#ff6b70;--ok:#34d399;--warn:#fbbf24;--hdr1:#0a101c;--hdr2:#1d3a6b;--soft:#1b2840;--soft2:#202f4a;--muted:#9fb2cc;--field:#101a2b;--tint:rgba(76,141,255,.18);--sh:0 6px 22px rgba(0,0,0,.5);color-scheme:dark}
+
+html,body{background:linear-gradient(180deg,var(--soft) 0,var(--bg) 280px);color:var(--ink);letter-spacing:.1px}
+header{background:linear-gradient(120deg,var(--hdr1),var(--hdr2));backdrop-filter:blur(10px)}
+header h1::after{content:"BETA";margin-left:8px;font-size:10px;font-weight:800;background:#fff;color:var(--hdr1);padding:2px 8px;border-radius:999px;vertical-align:middle}
+.hbtn{border-radius:12px;padding:7px 12px;backdrop-filter:blur(6px);transition:transform .12s,background .12s}
+.hbtn:active{transform:scale(.95)}
+.hbtn.lang{color:var(--hdr1)}
+
+/* surfaces */
+.card,.set-sec,.pbox,.qr-card,.lbox,#drawer,.ditem,.chkitem,.chg-row{background:var(--card);color:var(--ink);border-color:var(--line)}
+.card{border-radius:var(--r);box-shadow:var(--sh);transition:box-shadow .2s}
+.box{background:var(--soft);border-color:var(--line);color:var(--ink)}
+html[data-theme="midnight"] .box.warn{background:#3a2e0e;color:#fde68a;border-color:#7c5e10}
+html[data-theme="midnight"] .box.bad{background:#3a1519;color:#fecaca;border-color:#7f1d1d}
+html[data-theme="midnight"] .box.ok{background:#0f3328;color:#a7f3d0;border-color:#14684e}
+label{color:var(--muted)}
+input,select,textarea{background:var(--field);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 4px var(--tint);background:var(--card)}
+input[readonly]{background:var(--soft2)}
+::placeholder{color:var(--muted);opacity:.6}
+h2,h3,h4{color:var(--ink);font-weight:800}
+
+/* modern buttons */
+button.b{background:var(--brand);background-image:linear-gradient(135deg,rgba(255,255,255,.22),rgba(0,0,0,.10));color:#fff;border:0;border-radius:14px;padding:11px 18px;font-weight:800;letter-spacing:.2px;box-shadow:0 6px 14px -6px var(--brand),0 1px 0 rgba(255,255,255,.25) inset;transition:transform .12s,box-shadow .12s,filter .12s}
+button.b:hover{filter:brightness(1.07);box-shadow:0 10px 18px -8px var(--brand)}
+button.b:active{transform:translateY(1px) scale(.97);box-shadow:0 3px 8px -4px var(--brand)}
+button.b:focus-visible,.tile:focus-visible,.hbtn:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+button.r{background-color:var(--red);box-shadow:0 6px 14px -6px var(--red)}
+button.gbtn{background-color:var(--ok);box-shadow:0 6px 14px -6px var(--ok)}
+button.wbtn{background-color:var(--warn);box-shadow:0 6px 14px -6px var(--warn)}
+button.b.wa{background-color:#1fb455;box-shadow:0 6px 14px -6px #1fb455}
+button.s{border-radius:11px;padding:7px 12px;font-size:12px}
+button.b[disabled]{opacity:.55;filter:grayscale(.4);cursor:not-allowed}
+
+/* home tiles */
+.tiles{gap:12px}
+.tile{background:linear-gradient(165deg,var(--card),var(--soft2));color:var(--ink);border:1.5px solid var(--line);border-radius:20px;padding:16px 10px;box-shadow:var(--sh)}
+.tile:hover{border-color:var(--brand);transform:translateY(-3px);box-shadow:0 14px 26px -12px var(--brand)}
+.tile:active{transform:scale(.97)}
+.tile .ico{width:54px;height:54px;border-radius:18px;background:var(--tint);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:27px}
+.tile.alert{background:linear-gradient(165deg,var(--card),rgba(229,72,77,.12));border-color:var(--red)}
+.kpi div{background:linear-gradient(135deg,var(--soft),var(--card));border:1px solid var(--line);color:var(--ink);border-radius:16px}
+.kpi b{color:var(--brand)}
+
+/* tables */
+table{background:var(--card);border-color:var(--line);border-radius:14px}
+th{background:var(--soft2);color:var(--muted);font-weight:800}
+td{color:var(--ink);border-bottom-color:var(--line)}
+.shell table tr:nth-child(even) td{background:var(--soft)}
+.shell table tr:hover td{background:var(--tint)}
+.badge{background:var(--tint);color:var(--ink)}
+html[data-theme="midnight"] .badge.ok{background:#0f3328;color:#a7f3d0}
+html[data-theme="midnight"] .badge.warn{background:#3a2e0e;color:#fde68a}
+html[data-theme="midnight"] .badge.bad{background:#3a1519;color:#fecaca}
+
+/* drawer / login / floating button */
+#drawer .ditem:hover{background:var(--tint);border-color:var(--brand)}
+#loginOverlay{background:radial-gradient(1200px 600px at 20% -10%,var(--hdr2),transparent 60%),linear-gradient(135deg,var(--hdr1),var(--hdr2))}
+.lbox{border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.fab-refresh{background:linear-gradient(135deg,var(--hdr1),var(--hdr2));border-radius:16px}
+.steppill{background:var(--soft2);color:var(--muted)}.steppill.on{background:var(--brand);color:#fff}.steppill.done{background:var(--ok);color:#fff}
+.chkitem select{background:var(--field);color:var(--ink)}
+.pbox.sel{background:rgba(229,72,77,.10)}
+
+/* motion */
+.tab.on{animation:betaTabIn .22s ease both}
+@keyframes betaTabIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* text size (Aa) */
+html[data-fs="lg"] .scroll{zoom:1.12}
+html[data-fs="xl"] .scroll{zoom:1.25}
+
+/* theme picker + message dialog */
+.bt-ov{position:fixed;inset:0;background:rgba(10,18,32,.55);z-index:200;display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px)}
+.bt-box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:18px;width:min(440px,100%);max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.4);animation:betaTabIn .2s ease both}
+.bt-box h3{margin:0 0 10px;font-size:17px}
+.bt-themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}
+.bt-theme{border:2px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;background:var(--soft);color:var(--ink);font:inherit;font-weight:800;text-align:left}
+.bt-theme.on{border-color:var(--brand);box-shadow:0 0 0 4px var(--tint)}
+.bt-dots{display:flex;gap:4px;margin-bottom:6px}.bt-dots i{width:22px;height:22px;border-radius:50%;display:block;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.bt-sizes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.bt-msg{white-space:pre-wrap;font-size:15px;line-height:1.5;margin:6px 0 14px;word-break:break-word}
+.bt-ico{font-size:30px;line-height:1}
+@media print{.bt-ov{display:none!important} #printSheet table,#printSheet td,#printSheet th{color:#000} #printSheet table{background:#fff}}
+@media (max-width:680px){.bt-box{border-radius:20px}}
+</style>
 </head>
 <body>
 
 <div id="loginOverlay">
   <div class="lbox">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
-      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V8.8 · Internet Required)</small></h2>
+      <h2 style="margin:0;font-size:18px">TIRUPATI AMBULANCE<br><small style="font-size:13px;color:#47607b">SVIMS Unit · Staff Sign In (V9.0 Beta · Internet Required)</small></h2>
       <button type="button" class="b s" id="loginLangBtn" onclick="toggleLang()">తెలుగు</button>
     </div>
     <form id="lf" method="post" action="javascript:void(0);" onsubmit="event.preventDefault();doLogin();return false;" autocomplete="off">
@@ -140,7 +235,7 @@ td .acts{display:flex;flex-wrap:wrap;gap:4px;min-width:170px}
 <div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
 <aside id="drawer">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <b>SVIMS Menu V8.8</b>
+    <b>SVIMS Menu V9.0 Beta</b>
     <button class="b s r" type="button" onclick="toggleDrawer(false)">✕</button>
   </div>
   <div id="drawerList"></div>
@@ -155,7 +250,7 @@ td .acts{display:flex;flex-wrap:wrap;gap:4px;min-width:170px}
       <button type="button" class="hbtn" onclick="goBack()" data-en="← Back" data-te="← వెనక్కి">← Back</button>
       <button type="button" class="hbtn" onclick="goHome()" data-en="Home" data-te="హోమ్">Home</button>
       <button type="button" class="hbtn" onclick="toggleDrawer(true)">☰ Menu</button>
-      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V8.8</h1>
+      <h1 onclick="goHome()" style="cursor:pointer">SVIMS FLEET V9.0 Beta</h1>
     </div>
     <div class="hright">
       <select id="paper" style="width:auto;padding:4px 8px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)">
@@ -1276,7 +1371,7 @@ function openSyncDiagnosticModal() {
   const qCount = Array.isArray(offlineQueue) ? offlineQueue.length : 0;
   const errMsg = lastSyncInfo.lastError || (lastSyncInfo.state === "bad" ? lastSyncInfo.label : "None");
   const summary =
-    "V8.8 ONLINE-ONLY SYNC STATUS\n" +
+    "V9.0 Beta ONLINE-ONLY SYNC STATUS\n" +
     "---------------------------\n" +
     "Status: " + lastSyncInfo.label + " (" + lastSyncInfo.state.toUpperCase() + ")\n" +
     "Internet (navigator.onLine): " + (lastSyncInfo.online ? "Online" : "Offline") + "\n" +
@@ -1298,7 +1393,10 @@ function purgePcStorage() {
     if (window.localStorage) {
       const keepSess = localStorage.getItem(KEEP_SESSION_KEY);
       const keepLang = localStorage.getItem("svims_lang");
+      const keepTheme = localStorage.getItem("svims_theme"), keepFs = localStorage.getItem("svims_fs");
       localStorage.clear();
+      if (keepTheme) localStorage.setItem("svims_theme", keepTheme);
+      if (keepFs) localStorage.setItem("svims_fs", keepFs);
       if (keepSess) localStorage.setItem(KEEP_SESSION_KEY, keepSess);
       if (keepLang) localStorage.setItem("svims_lang", keepLang);
     }
@@ -2432,10 +2530,10 @@ function printDocument(t, kind) {
     <table style="width:100%;border-collapse:collapse;margin:8px 0">
       <tr><td style="border:1px solid #000;padding:5px"><b>${kind === "req" ? "Req No:" : "Bill No:"}</b> ${esc(t.serial)}</td><td style="border:1px solid #000;padding:5px"><b>Date:</b> ${esc(t.date)}</td></tr>
       <tr><td style="border:1px solid #000;padding:5px"><b>Patient:</b> ${esc(t.customer)}</td><td style="border:1px solid #000;padding:5px"><b>Mobile:</b> ${esc(t.phone)}</td></tr>
-      <tr><td style="border:1px solid #000;padding:5px"><b>Service:</b> ${esc(t.service)}</td><td style="border:1px solid #000;padding:5px"><b>Vehicle:</b> ${esc(t.vehicle)}</td></tr>
-      <tr><td style="border:1px solid #000;padding:5px"><b>Driver:</b> ${esc(t.driver || t.actingDriver || "—")}</td><td style="border:1px solid #000;padding:5px"><b>Route:</b> ${esc(t.pickup)} → ${esc(t.drop)} (${esc(t.distance)} KM)</td></tr>
-      ${extrasRows}
-      <tr><td style="border:1px solid #000;padding:5px"><b>Net Total:</b> ${inr(t.total)}</td><td style="border:1px solid #000;padding:5px"><b>Received:</b> ${inr(t.received)} · <b>Due:</b> ${inr(t.due)}</td></tr>
+      <tr><td style="border:1px solid #000;padding:5px" colspan="2"><b>Service:</b> Ambulance Service from ${esc(t.pickup || "SVIMS")} to ${esc(t.drop)}</td></tr>
+      <tr><td style="border:1px solid #000;padding:5px"><b>Vehicle:</b> ${esc(t.vehicle)}</td><td style="border:1px solid #000;padding:5px"><b>Driver:</b> ${esc(t.driver || t.actingDriver || "—")}</td></tr>
+      <tr><td style="border:1px solid #000;padding:5px" colspan="2"><b>Estimated Distance:</b> ${esc(t.distance)} KM</td></tr>
+      <tr><td style="border:1px solid #000;padding:5px"><b>Estimate Total:</b> ${inr(t.total)}</td><td style="border:1px solid #000;padding:5px"><b>Received:</b> ${inr(t.received)} · <b>Due:</b> ${inr(t.due)}</td></tr>
     </table>
     <div style="border:1px solid #000;padding:6px 8px;margin:8px 0;font-size:10.5px;background:#fafafa">
       <b>Terms &amp; Conditions:</b>
@@ -3947,7 +4045,7 @@ function pull(manual) {
   purgePcStorage();
   recordSyncDiagnostic({ lastAction: manual ? "Manual Cloud Sync" : "Auto Cloud Sync" });
   if (!hasActiveInternet()) {
-    setSyncBadge("bad", "Internet Required", "Device is offline; active internet required for V8.8 sync.");
+    setSyncBadge("bad", "Internet Required", "Device is offline; active internet required for V9.0 Beta sync.");
     if (manual) alert("Active internet connection required to sync. No data is stored on this PC.");
     return;
   }
@@ -4145,7 +4243,7 @@ function renderDashTab() {
 let DIAG_ROWS = [];
 function dg(group, name, status, detail, fix) { DIAG_ROWS.push({ group, name, status, detail: detail || "", fix: fix || "" }); }
 function diagText() {
-  return "SVIMS V8.8 diagnosis " + new Date().toISOString() + " by " + (USER ? USER.name : "-") + "\n" +
+  return "SVIMS V9.0 Beta diagnosis " + new Date().toISOString() + " by " + (USER ? USER.name : "-") + "\n" +
     DIAG_ROWS.map(r => "[" + r.status.toUpperCase() + "] " + r.group + " / " + r.name + ": " + r.detail + (r.fix && r.status !== "ok" ? "  -> " + r.fix : "")).join("\n");
 }
 function copyDiagReport() {
@@ -4219,7 +4317,7 @@ async function quickConnTest() {
 
 /* BACKUP & RESTORE */
 function buildBackupObject() {
-  return { app: "SVIMS-V8.8", at: istNow(), by: USER ? USER.name : "", trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, mechanicHolds,
+  return { app: "SVIMS-V9.0 Beta", at: istNow(), by: USER ? USER.name : "", trips, expenses, shifts, washes, o2Logs, swaps, tasks, verifications, cashHandovers, hrRecords, vehDocs, mechanicHolds,
     config: { users: USERS.map(u => ({ name: u.name, role: u.role, h: u.h })), rates: RATES, mp: MP, frz: FRZ, bat: BAT, meal: MEAL, upiId: UPI_ID, upiName: UPI_NAME, overridePin: OVERRIDE_PIN, vehicles: VEH, drv: DRV, para: PARA, serialStart: SERIAL_START, logo: LOGO_DATA_URL, driveUrl: DRIVE_FOLDER_URL } };
 }
 function downloadBackup() {
@@ -4480,7 +4578,7 @@ function autoOpenDriverCheck() {
   if (!has) showTab("shift");
 }
 
-/* ===== V8.8: THREE-READING ODOMETER WORKFLOW (Start KM / Drop KM / End KM) ===== */
+/* ===== V9.0 Beta: THREE-READING ODOMETER WORKFLOW (Start KM / Drop KM / End KM) ===== */
 const okm = v => (v === "" || v == null || isNaN(parseFloat(v))) ? null : parseFloat(v);
 const isAutoExtra = c => Boolean(c) && (c.auto === "EXTRA_KM" || /^Extra KM \(odometer\)/.test(String(c.label || "")));
 function odoGet(t) { const s = okm(t.startKm); return { start: s != null ? s : okm(t.startOdo), drop: okm(t.dropKm), end: okm(t.endKm) }; }
@@ -4703,7 +4801,7 @@ function buildTripWa(o) {
 }
 
 
-/* ===== V8.8: TELUGU FOR EVERY LABEL (auto-translator), WHATSAPP PAYMENT MODES, SUPERVISOR EDIT ===== */
+/* ===== V9.0 Beta: TELUGU FOR EVERY LABEL (auto-translator), WHATSAPP PAYMENT MODES, SUPERVISOR EDIT ===== */
 const TE_MAP = {
   "+ Add Additional Charge":"+ అదనపు ఛార్జీ జోడించండి","+ Add Payment":"+ చెల్లింపు జోడించండి","+ Add to Expense (Post Voucher to Accounts)":"+ ఖర్చుకు జోడించండి (అకౌంట్స్‌కు వౌచర్)",
   "1. Dispatched":"1. బయలుదేరింది","2. Arrived Pickup":"2. పికప్ చేరుకుంది","3. Patient Onboard / In Progress":"3. రోగి ఎక్కారు / ప్రయాణంలో","4. Dropped at Destination":"4. గమ్యస్థానంలో దించారు",
@@ -4736,7 +4834,7 @@ const TE_MAP = {
   "Payment & GST Bill — Pending & Active Trips":"చెల్లింపు & GST బిల్లు — పెండింగ్ & ప్రస్తుత ట్రిప్పులు","Payment Mode":"చెల్లింపు విధానం","Petrol / Fuel":"పెట్రోల్ / ఇంధనం","Pickup Location *":"పికప్ స్థలం *","Ping My GPS Now":"నా GPS ఇప్పుడు పంపండి","Portable Cylinder Swapped":"పోర్టబుల్ సిలిండర్ మార్చారు",
   "Post-MLC / Biohazard Sanitization":"MLC తర్వాత / బయోహజార్డ్ శానిటైజేషన్","Pressure Reading (PSI / Bar)":"ప్రెషర్ రీడింగ్ (PSI / బార్)","Print Monthly Report":"నెలవారీ నివేదిక ప్రింట్","RC Expiry":"RC గడువు","Recent Shift Logs":"ఇటీవలి షిఫ్ట్ లాగ్‌లు","Record Mid-Trip Vehicle Swap":"ప్రయాణంలో వాహనం మార్పు నమోదు",
   "Refill Dispatched":"రీఫిల్ పంపారు","Refresh Server Audit Log":"సర్వర్ ఆడిట్ లాగ్ రిఫ్రెష్","Regular Exterior & Cabin Wash":"సాధారణ బాహ్య & క్యాబిన్ వాష్","Replacement Vehicle":"ప్రత్యామ్నాయ వాహనం","Restore from backup file (Super Admin)":"బ్యాకప్ ఫైల్ నుండి రీస్టోర్ (సూపర్ అడ్మిన్)","Role *":"పాత్ర *",
-  "Run Full Diagnosis":"పూర్తి డయాగ్నోసిస్ నడపండి","SVIMS Unit · Staff Sign In (V8.8 · Internet Required)":"SVIMS యూనిట్ · సిబ్బంది సైన్ ఇన్ (V8.8 · ఇంటర్నెట్ అవసరం)","Salaried Driver":"జీతం డ్రైవర్","Save O2 Cylinder Log":"O2 సిలిండర్ లాగ్ సేవ్","Save Payment (Keep Pending)":"చెల్లింపు సేవ్ (పెండింగ్‌లో ఉంచండి)",
+  "Run Full Diagnosis":"పూర్తి డయాగ్నోసిస్ నడపండి","SVIMS Unit · Staff Sign In (V9.0 Beta · Internet Required)":"SVIMS యూనిట్ · సిబ్బంది సైన్ ఇన్ (V9.0 Beta · ఇంటర్నెట్ అవసరం)","Salaried Driver":"జీతం డ్రైవర్","Save O2 Cylinder Log":"O2 సిలిండర్ లాగ్ సేవ్","Save Payment (Keep Pending)":"చెల్లింపు సేవ్ (పెండింగ్‌లో ఉంచండి)",
   "Save Staff & Sync Login":"సిబ్బందిని సేవ్ చేసి లాగిన్ సింక్ చేయండి","Save Vehicle Compliance":"వాహన పత్రాలు సేవ్","Save Voucher":"వౌచర్ సేవ్","Save Wash Stage (Before / After)":"వాష్ దశ సేవ్ (ముందు / తర్వాత)","Scan to Pay Balance Due (UPI Default)":"బాకీ చెల్లించడానికి స్కాన్ చేయండి (UPI)",
   "Select Available Ambulance Vehicle *":"అందుబాటులో ఉన్న అంబులెన్స్ ఎంచుకోండి *","Select Service Category (Filtered by Vehicle Class)":"సేవ వర్గం ఎంచుకోండి (వాహన తరగతి ప్రకారం)","Select Trip":"ట్రిప్ ఎంచుకోండి","Select Trip (optional — auto-fills KM & Driver)":"ట్రిప్ ఎంచుకోండి (ఐచ్ఛికం — కి.మీ. & డ్రైవర్ ఆటో)",
   "Select Trip from End Trip Logs *":"ఎండ్ ట్రిప్ లాగ్ నుండి ట్రిప్ ఎంచుకోండి *","Settle Balance & Close Trip (Admin / Super Admin)":"బాకీ చెల్లింపు & ట్రిప్ ముగింపు (అడ్మిన్ / సూపర్ అడ్మిన్)","Staff / Driver Full Name *":"సిబ్బంది / డ్రైవర్ పూర్తి పేరు *","Staff Passwords & Accounts (Managed in HR Portal)":"సిబ్బంది పాస్‌వర్డ్‌లు & ఖాతాలు (HR పోర్టల్‌లో)",
@@ -4765,7 +4863,7 @@ const TE_MAP = {
   "Supervisor Geofence Override PIN":"సూపర్‌వైజర్ జియోఫెన్స్ ఓవరైడ్ PIN","TIRUPATI AMBULANCE (SVIMS UNIT)":"తిరుపతి అంబులెన్స్ (SVIMS యూనిట్)","Terms & Conditions:":"నిబంధనలు & షరతులు:","Time":"సమయం","Total":"మొత్తం","Trip":"ట్రిప్","Trips":"ట్రిప్పులు","Trips (month)":"ట్రిప్పులు (నెల)","Type":"రకం","UPI ID (Auto End-Trip QR)":"UPI ID (ఆటో ఎండ్-ట్రిప్ QR)",
   "UPI Merchant Name":"UPI వ్యాపారి పేరు","UPI Settled":"UPI చెల్లింపు పూర్తి","Updated":"నవీకరించబడింది","User":"వినియోగదారు","Vehicle Class":"వాహన తరగతి","Vehicle:":"వాహనం:","Voucher":"వౌచర్","💾 Save Folder & Serial":"💾 ఫోల్డర్ & సీరియల్ సేవ్","💾 Save Freezer Rates":"💾 ఫ్రీజర్ రేట్లు సేవ్","💾 Save Mahaprasthanam":"💾 మహాప్రస్థానం సేవ్",
   "💾 Save Tariff Rates":"💾 ధరలు సేవ్","💾 Save UPI & PIN":"💾 UPI & PIN సేవ్","📟 Odo":"📟 ఓడో","🚑 Dispatch":"🚑 డిస్పాచ్",
-  /* new in V8.8 */
+  /* new in V9.0 Beta */
   "Balance Settlements (Default UPI: TRP4556@FBL)":"బాకీ చెల్లింపులు (డిఫాల్ట్ UPI: TRP4556@FBL)",
   "Balance":"బ్యాలెన్స్","WhatsApp":"వాట్సాప్","📲 WhatsApp":"📲 వాట్సాప్","✏ Edit Bill":"✏ బిల్లు సవరణ","✖ Cancel Bill":"✖ బిల్లు రద్దు","Edit Bill":"బిల్లు సవరణ","Cancel Bill":"బిల్లు రద్దు","Payments:":"చెల్లింపులు:","Total received":"మొత్తం అందినది",
   "Download Backup":"బ్యాకప్ డౌన్‌లోడ్","Odometer Details":"ఓడోమీటర్ వివరాలు","Start KM":"ప్రారంభ కి.మీ.","Drop KM":"డ్రాప్ కి.మీ.","End KM":"ముగింపు కి.మీ.","Collect":"వసూలు","Home":"హోమ్","Back":"వెనుకకు","Save":"సేవ్","Search":"వెతకండి","Settings":"సెట్టింగ్స్","Fleet":"వాహనాలు"
@@ -4831,7 +4929,7 @@ function canEditTripRole() { return isAdminOrSuper() || odoRole().sup; }
   renderAll = function () { const r = orig.apply(this, arguments); if (LANG === "te") translateDom(); return r; };
 })();
 
-/* ===== V8.8: FINAL GST BILL — extra charges, total, From & To only ===== */
+/* ===== V9.0 Beta: FINAL GST BILL — extra charges, total, From & To only ===== */
 function buildInvoiceHtml(t, isThermal, logoSrc) {
   const wide = isThermal ? "74mm" : (($("paper") && $("paper").value === "a5") ? "136mm" : "190mm");
   const cell = "border:1px solid #000;padding:8px 10px;background:#fff";
@@ -4856,6 +4954,84 @@ function buildInvoiceHtml(t, isThermal, logoSrc) {
     <div style="display:flex;justify-content:flex-end;margin-top:34px"><span>Authorised Signatory</span></div>
   </div>`;
 }
+
+
+/* ===== V9.0 BETA: THEMES, TEXT SIZE, FRIENDLY MESSAGE DIALOGS (look & feel only) ===== */
+const BT_THEMES = [
+  { id: "ocean", name: "Ocean", dots: ["#2563eb", "#16325c", "#eef4ff"], meta: "#16325c" },
+  { id: "emerald", name: "Emerald", dots: ["#0f9d77", "#0b5d49", "#edf9f4"], meta: "#0b5d49" },
+  { id: "sunset", name: "Sunset", dots: ["#f26a21", "#b4410f", "#fff5ec"], meta: "#b4410f" },
+  { id: "violet", name: "Violet", dots: ["#6d4aff", "#3b2a8f", "#f3f0ff"], meta: "#3b2a8f" },
+  { id: "midnight", name: "Midnight", dots: ["#4c8dff", "#0a101c", "#162033"], meta: "#0a101c" }
+];
+function btApplyTheme(id) {
+  const t = BT_THEMES.find(x => x.id === id) || BT_THEMES[0];
+  document.documentElement.setAttribute("data-theme", t.id);
+  try { localStorage.setItem("svims_theme", t.id); } catch (e) {}
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", t.meta);
+}
+function btApplySize(v) {
+  if (v === "lg" || v === "xl") document.documentElement.setAttribute("data-fs", v);
+  else { v = "md"; document.documentElement.removeAttribute("data-fs"); }
+  try { localStorage.setItem("svims_fs", v); } catch (e) {}
+}
+(function btInit() {
+  let th = "ocean", fs = "md";
+  try { th = localStorage.getItem("svims_theme") || "ocean"; fs = localStorage.getItem("svims_fs") || "md"; } catch (e) {}
+  btApplyTheme(th); btApplySize(fs);
+})();
+function closeThemePicker() { const d = document.getElementById("btPicker"); if (d) d.remove(); }
+function openThemePicker() {
+  closeThemePicker();
+  const cur = document.documentElement.getAttribute("data-theme") || "ocean";
+  const fs = document.documentElement.getAttribute("data-fs") || "md";
+  const d = document.createElement("div");
+  d.className = "bt-ov"; d.id = "btPicker";
+  d.innerHTML = `<div class="bt-box"><h3>🎨 Choose Theme</h3>
+    <div class="bt-themes">${BT_THEMES.map(t => `<button type="button" class="bt-theme ${t.id === cur ? "on" : ""}" onclick="btApplyTheme('${t.id}');openThemePicker()"><div class="bt-dots">${t.dots.map(c => `<i style="background:${c}"></i>`).join("")}</div>${t.name}</button>`).join("")}</div>
+    <h3>Text Size</h3>
+    <div class="bt-sizes">${[["md", "Normal"], ["lg", "Large"], ["xl", "Extra Large"]].map(([v, l]) => `<button type="button" class="b s ${v === fs ? "gbtn" : ""}" onclick="btApplySize('${v}');openThemePicker()">${l}</button>`).join("")}</div>
+    <button class="b" type="button" onclick="closeThemePicker()">Done</button></div>`;
+  d.addEventListener("click", e => { if (e.target === d) closeThemePicker(); });
+  document.body.appendChild(d);
+}
+
+/* friendly, non-blocking message dialog instead of the plain browser alert */
+const BT_Q = []; let btBusy = false;
+window.alert = function (msg) { BT_Q.push(String(msg == null ? "" : msg)); if (!btBusy) btNextMsg(); };
+function btNextMsg() {
+  if (!BT_Q.length) { btBusy = false; return; }
+  btBusy = true;
+  const m = BT_Q.shift();
+  const bad = /✘|fail|wrong|blocked|cannot|not allowed|only admin|only super|only supervisor|missing|invalid|must be|required|error|unpaid/i.test(m);
+  const good = !bad && /^\s*(✔|✅)|saved|success|confirmed|copied|complete|done/i.test(m);
+  const d = document.createElement("div");
+  d.className = "bt-ov"; d.style.zIndex = 300;
+  d.innerHTML = `<div class="bt-box" role="alertdialog"><div class="bt-ico">${bad ? "⚠️" : (good ? "✅" : "ℹ️")}</div><div class="bt-msg">${esc(m)}</div><button class="b" type="button" id="btOk">OK</button></div>`;
+  document.body.appendChild(d);
+  const close = () => { d.remove(); document.removeEventListener("keydown", key); btNextMsg(); };
+  const key = e => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); close(); } };
+  d.querySelector("#btOk").onclick = close;
+  document.addEventListener("keydown", key);
+  setTimeout(() => { const b = d.querySelector("#btOk"); if (b) b.focus(); }, 30);
+}
+
+Object.assign(TE_MAP, {
+  "🎨 Choose Theme": "🎨 థీమ్ ఎంచుకోండి", "Text Size": "అక్షర పరిమాణం", "Normal": "సాధారణం", "Large": "పెద్దది", "Extra Large": "అదనపు పెద్దది",
+  "Done": "పూర్తయింది", "OK": "సరే", "Ocean": "సముద్రం", "Emerald": "పచ్చ", "Sunset": "సూర్యాస్తమయం", "Violet": "ఊదా", "Midnight": "అర్ధరాత్రి"
+});
+
+(function btInjectButtons() {
+  const add = (anchorId, btnId) => {
+    const a = document.getElementById(anchorId);
+    if (a && !document.getElementById(btnId)) {
+      a.insertAdjacentHTML("beforebegin", `<button type="button" id="${btnId}" class="${a.className}" onclick="openThemePicker()" title="Theme & text size" aria-label="Theme" style="margin-right:6px">🎨</button>`);
+    }
+  };
+  add("topLangBtn", "btThemeBtnTop");
+  add("loginLangBtn", "btThemeBtnLogin");
+})();
 
 if (document.readyState === "loading") {
   window.addEventListener("DOMContentLoaded", bootV8App, { once: true });
